@@ -103,8 +103,9 @@ NGINX_TEMPLATES = {
 class WAFService:
 
     def __init__(self):
-        from packages.ai.llm_router import LLMRouter
-        self.llm = LLMRouter()
+        from packages.ai.orchestrator import ai_orchestrator, AIRole
+        self.orchestrator = ai_orchestrator
+        self.role = AIRole.WAF_GEN
 
     def generate_rules(self, finding: dict) -> dict:
         vuln_type = finding.get("vuln_type", "")
@@ -224,10 +225,10 @@ Respond with ONLY this JSON:
 }}"""
 
         try:
-            from packages.ai.llm_router import LLMRouter
-            result = LLMRouter().chat_json(
-                [{"role": "user", "content": prompt}],
-                system,
+            result = self.orchestrator.chat_json(
+                role=self.role,
+                messages=[{"role": "user", "content": prompt}],
+                system_prompt=system,
                 max_tokens=600,
             )
             if base_modsec and (

@@ -2,14 +2,6 @@ import { Link } from "react-router-dom";
 import { Shield } from "lucide-react";
 
 export function LandingFooter() {
-  const handleScrollTo = (id: string) => {
-    const el = document.querySelector(id);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
-    } else {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  };
 
   return (
     <footer className="relative border-t border-border bg-surface">
@@ -35,18 +27,32 @@ export function LandingFooter() {
             <h4 className="text-[10px] text-muted uppercase tracking-[0.2em] font-black mb-6">Experience</h4>
             <ul className="space-y-4">
               {[
-                { id: "#features", label: "Features" },
-                { id: "#attacks", label: "Attack Vectors" },
-                { id: "#pricing", label: "Pricing" },
-                { id: "#faq", label: "Common Questions" },
-              ].map(({ id, label }) => (
-                <li key={id}>
-                  <button 
-                    onClick={() => handleScrollTo(id)}
-                    className="text-sm font-bold text-dim hover:text-accent transition-colors duration-200"
-                  >
-                    {label}
-                  </button>
+                { to: "/#features", label: "Features" },
+                { to: "/#attacks", label: "Attack Vectors" },
+                { to: "/pricing", label: "Pricing" },
+                { to: "/faq", label: "Common Questions" },
+              ].map(({ to, label }) => (
+                <li key={to}>
+                  {to.startsWith("/#") ? (
+                    <button 
+                      onClick={() => {
+                        const id = to.split("#")[1];
+                        const el = document.getElementById(id);
+                        if (el) el.scrollIntoView({ behavior: "smooth" });
+                        else window.location.href = to;
+                      }}
+                      className="text-sm font-bold text-dim hover:text-accent transition-colors duration-200"
+                    >
+                      {label}
+                    </button>
+                  ) : (
+                    <Link 
+                      to={to}
+                      className="text-sm font-bold text-dim hover:text-accent transition-colors duration-200"
+                    >
+                      {label}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>

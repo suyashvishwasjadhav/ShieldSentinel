@@ -63,11 +63,15 @@ async def get_finding_fix(
         raise HTTPException(403, "Access denied")
 
     if not finding.ai_fix:
+        # Mark as pending immediately so the frontend knows it's working
+        finding.ai_fix = {"status": "pending"}
+        db.commit()
+
         # Trigger async generation
         from workers.tasks.ai_tasks \
             import generate_ai_fixes
         generate_ai_fixes.apply_async(
-            args=[str(finding.scan_id)],
+            args=[str(finding.scan_id), str(finding.id)],
             queue="ai",
             countdown=1,
         )
@@ -76,6 +80,15 @@ async def get_finding_fix(
             "message":     "AI fix is being generated",
             "retry_after": 5,
             "ai_fix":      None,
+            "waf_rule":    finding.waf_rule,
+        }
+
+    if finding.ai_fix and finding.ai_fix.get("status") == "pending":
+        return {
+            "status":      "generating",
+            "message":     "AI fix is being generated",
+            "retry_after": 5,
+            "ai_fix":      finding.ai_fix,
             "waf_rule":    finding.waf_rule,
         }
 

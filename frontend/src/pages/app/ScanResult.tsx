@@ -8,13 +8,14 @@ import {
   Terminal, Wifi, WifiOff,
   Eye, Smartphone, Monitor, ShieldCheck,
   MousePointer2, GitCommit, History,
+  Volume2, ExternalLink, List, FileText,
+  Sparkles, Layers,
 } from "lucide-react";
 import { Navbar } from "../../components/post_login/Navbar";
 import { FindingDetail } from "../../components/post_login/FindingDetail";
 import { ScanAskAIChat } from "../../components/post_login/ScanAskAIChat";
 import { ComplianceTab } from "../../components/post_login/ComplianceTab";
 import { SecurityBenchmark } from "../../components/post_login/SecurityBenchmark";
-import { ReconTab } from "../../components/post_login/ReconTab";
 import { Card } from "../../components/ui/Card";
 import { SeverityBadge, StatusBadge } from "../../components/ui/Badge";
 import { ProgressBar } from "../../components/ui/ProgressBar";
@@ -27,11 +28,6 @@ import {
 import { clsx } from "clsx";
 import toast from "react-hot-toast";
 import { pushNotification } from "../../components/post_login/NotificationBell";
-
-const AttackSurfaceMap = lazy(() =>
-  import("../../components/post_login/AttackSurfaceMap")
-    .then((m) => ({ default: m.AttackSurfaceMap }))
-);
 
 const VulnHeatmap = lazy(() =>
   import("../../components/post_login/VulnHeatmap")
@@ -223,7 +219,6 @@ export default function ScanResult() {
     useState<
       | "findings"
       | "compliance"
-      | "surface"
       | "stack"
       | "heatmap"
       | "benchmark"
@@ -235,6 +230,28 @@ export default function ScanResult() {
   const terminalRef = useRef<HTMLDivElement>(null);
   const wsRef = useRef<WebSocket | null>(null);
   const pollRef = useRef<ReturnType<typeof setInterval>>();
+  const lastFindingsCount = useRef<number>(0);
+
+  // Audio for scan complete
+  const playCompleteSound = () => {
+    try {
+      const audio = new Audio("https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3");
+      audio.volume = 0.4;
+      audio.play();
+    } catch (e) {
+      console.warn("Audio playback failed", e);
+    }
+  };
+
+  const playStartSound = () => {
+    try {
+      const audio = new Audio("https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3");
+      audio.volume = 0.3;
+      audio.play();
+    } catch (e) {
+      console.warn("Audio playback failed", e);
+    }
+  };
 
   // ── Fetch scan data ───────────────────────────────
 
@@ -307,6 +324,46 @@ export default function ScanResult() {
               ev.event_type === (data.type || "progress")
           );
           if (exists) return prev;
+
+          // Start sound trigger
+          if (data.message && data.message.includes("🚀 Scan started")) {
+            playStartSound();
+          }
+
+          // If it's a vulnerability, trigger a fetch to update the summary counts (C, H, M, L)
+          if (data.result === "vulnerable") {
+            fetchScan();
+            toast.custom((t) => (
+              <div className={`${t.visible ? 'animate-enter' : 'animate-leave'} max-w-md w-full bg-card/90 backdrop-blur-xl border border-danger/20 shadow-2xl rounded-2xl pointer-events-auto flex ring-1 ring-black ring-opacity-5`}>
+                <div className="flex-1 w-0 p-4">
+                  <div className="flex items-start">
+                    <div className="flex-shrink-0 pt-0.5">
+                      <div className="h-10 w-10 rounded-full bg-danger/10 flex items-center justify-center">
+                        <AlertTriangle className="h-5 w-5 text-danger" />
+                      </div>
+                    </div>
+                    <div className="ml-3 flex-1">
+                      <p className="text-sm font-bold text-text">
+                        Vulnerability Discovered
+                      </p>
+                      <p className="mt-1 text-xs text-muted truncate">
+                        {data.message || "New security finding detected"}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex border-l border-[rgba(255,255,255,0.06)]">
+                  <button
+                    onClick={() => toast.dismiss(t.id)}
+                    className="w-full border border-transparent rounded-none rounded-r-lg p-4 flex items-center justify-center text-xs font-medium text-dim hover:text-text focus:outline-none"
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+            ), { duration: 4000, position: 'bottom-right' });
+          }
+
           return [...prev, {
             id: makeEventId(),
             event_type: data.type || "progress",
@@ -329,6 +386,7 @@ export default function ScanResult() {
         if (data.type === "complete" ||
           data.type === "error") {
           if (data.type === "complete") {
+            playCompleteSound();
             pushNotification({
               type: "success",
               title: "Scan Complete",
@@ -519,115 +577,85 @@ export default function ScanResult() {
     <div className="min-h-screen bg-bg">
       <Navbar />
 
-      <main className="pt-20 pb-16 max-w-6xl
-                       mx-auto px-4">
+      <main className="pt-16 sm:pt-20 pb-20 sm:pb-16 max-w-6xl mx-auto px-3 sm:px-4">
 
-        {/* Header */}
+        {/* Header — compact mobile strip */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-8 pt-4 flex flex-col md:flex-row md:items-end md:justify-between gap-4"
+          className="mb-4 sm:mb-8 pt-3 sm:pt-4"
         >
-          <div>
+          {/* Top row: back + actions */}
+          <div className="flex items-center justify-between gap-2 mb-2">
             <button
               onClick={() => navigate("/dashboard")}
-              className="flex items-center gap-1.5
-                           text-sm text-muted
-                           hover:text-text transition-colors
-                           mb-3"
+              className="flex items-center gap-1 text-xs text-muted hover:text-text transition-colors flex-shrink-0"
             >
-              <ArrowLeft className="w-4 h-4" />
-              Dashboard
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Dashboard</span>
             </button>
-
-            <div className="flex flex-col sm:flex-row
-                              sm:items-start justify-between
-                              gap-4">
-              <div className="min-w-0">
-                <div className="flex items-center
-                                  gap-2 mb-1 flex-wrap">
-                  <StatusBadge
-                    status={scan.status as any} />
-                  <span className={clsx(
-                    "text-xs px-2 py-0.5 rounded font-mono",
-                    scan.scan_type === "url"
-                      ? "bg-blue-500/10 text-blue-400"
-                      : scan.scan_type === "github"
-                        ? "bg-purple-500/10 text-purple-400"
-                        : "bg-green-500/10 text-green-400",
-                  )}>
-                    {scan.scan_type.toUpperCase()}
-                  </span>
-                  <span className="text-xs text-dim">
-                    {formatDistanceToNow(
-                      new Date(scan.created_at),
-                      { addSuffix: true }
-                    )}
-                  </span>
-                  {scan.duration_seconds && (
-                    <span className="text-xs text-dim">
-                      • {formatSecs(scan.duration_seconds)}
-                    </span>
-                  )}
-                  {scan.waf_detected && (
-                    <span
-                      className="inline-flex items-center gap-1 text-xs
-                                 text-success bg-success/10
-                                 px-2 py-0.5 rounded-full border border-success/20"
-                    >
-                      <Shield className="w-3.5 h-3.5 flex-shrink-0" />
-                      {scan.waf_name || "WAF active"}
-                    </span>
-                  )}
-                </div>
-                <h1 className="text-xl font-head
-                                 font-bold text-text
-                                 font-mono truncate">
-                  {scan.target}
-                </h1>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            {canShowIdeButton && (
-              <button
-                onClick={openIdeWorkspace}
-                className="flex items-center gap-2 px-4 py-2 bg-accent text-white hover:bg-accent/90 rounded-xl text-sm font-medium transition-all active:scale-95"
-              >
-                Open IDE Workspace
-              </button>
-            )}
-            {isRunning && (
-              <button
-                onClick={handleCancel}
-                className="flex items-center gap-2 px-4 py-2
-                               bg-red-500/10 border border-red-500/20
-                               text-red-400 hover:bg-red-500/20
-                               rounded-xl text-sm font-medium
-                               transition-all active:scale-95"
-              >
-                <XCircle className="w-4 h-4" />
-                Stop Scan
-              </button>
-            )}
 
             <div className="flex items-center gap-2">
               {wsConnected ? (
-                <span className="flex items-center
-                                   gap-1.5 text-xs
-                                   text-success">
-                  <Wifi className="w-3.5 h-3.5" />
-                  Live
+                <span className="flex items-center gap-1 text-[10px] text-success">
+                  <Wifi className="w-3 h-3" /> Live
                 </span>
               ) : isRunning ? (
-                <span className="flex items-center
-                                   gap-1.5 text-xs
-                                   text-muted">
-                  <WifiOff className="w-3.5 h-3.5" />
-                  Connecting
+                <span className="flex items-center gap-1 text-[10px] text-muted">
+                  <WifiOff className="w-3 h-3" /> Connecting
                 </span>
               ) : null}
+              {canShowIdeButton && (
+                <button
+                  onClick={openIdeWorkspace}
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-accent text-white hover:bg-accent/90 rounded-lg text-xs font-medium transition-all active:scale-95"
+                >
+                  Open IDE
+                </button>
+              )}
+              {isRunning && (
+                <button
+                  onClick={handleCancel}
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-red-500/10 border border-red-500/20 text-red-400 hover:bg-red-500/20 rounded-lg text-xs font-medium transition-all active:scale-95"
+                >
+                  <XCircle className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Stop</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Target + badges row */}
+          <div className="flex items-start gap-3">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5 flex-wrap mb-1">
+                <StatusBadge status={scan.status as any} />
+                <span className={clsx(
+                  "text-[10px] px-1.5 py-0.5 rounded font-mono",
+                  scan.scan_type === "url"
+                    ? "bg-blue-500/10 text-blue-400"
+                    : scan.scan_type === "github"
+                      ? "bg-purple-500/10 text-purple-400"
+                      : "bg-green-500/10 text-green-400",
+                )}>
+                  {scan.scan_type.toUpperCase()}
+                </span>
+                <span className="text-[10px] text-dim">
+                  {formatDistanceToNow(new Date(scan.created_at), { addSuffix: true })}
+                </span>
+                {scan.duration_seconds && (
+                  <span className="text-[10px] text-dim">• {formatSecs(scan.duration_seconds)}</span>
+                )}
+                {scan.waf_detected && (
+                  <span className="inline-flex items-center gap-1 text-[10px] text-success bg-success/10 px-1.5 py-0.5 rounded-full border border-success/20">
+                    <Shield className="w-2.5 h-2.5" />
+                    {scan.waf_name || "WAF"}
+                  </span>
+                )}
+              </div>
+              <h1 className="text-base sm:text-xl font-head font-bold text-text font-mono truncate">
+                {scan.target}
+              </h1>
             </div>
           </div>
         </motion.div>
@@ -728,6 +756,45 @@ export default function ScanResult() {
                 </Card>
               ))}
             </div>
+
+            {/* Live Vulnerability Feed */}
+            {events.filter(ev => ev.result === "vulnerable").length > 0 && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="space-y-2"
+              >
+                <div className="flex items-center gap-2 px-1">
+                  <Activity className="w-3.5 h-3.5 text-danger animate-pulse" />
+                  <span className="text-[10px] text-muted uppercase tracking-wider font-medium">Recent Vulnerabilities</span>
+                </div>
+                <div className="space-y-2">
+                  {events
+                    .filter(ev => ev.result === "vulnerable")
+                    .slice(-3)
+                    .reverse()
+                    .map((ev, i) => (
+                      <motion.div
+                        key={ev.id || i}
+                        initial={{ x: -20, opacity: 0 }}
+                        animate={{ x: 0, opacity: 1 }}
+                        className="bg-danger/5 border border-danger/10 rounded-xl p-3 flex items-center gap-3"
+                      >
+                        <div className="w-8 h-8 rounded-full bg-danger/10 flex items-center justify-center flex-shrink-0">
+                          <AlertTriangle className="w-4 h-4 text-danger" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-bold text-text truncate">{ev.message}</p>
+                          <p className="text-[10px] text-muted truncate">Found by {ev.tool || "Scanner"}</p>
+                        </div>
+                        <div className="text-[10px] text-dim font-mono">
+                          {new Date(ev.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                        </div>
+                      </motion.div>
+                    ))}
+                </div>
+              </motion.div>
+            )}
           </motion.div>
         )}
 
@@ -765,14 +832,14 @@ export default function ScanResult() {
             animate={{ opacity: 1 }}
             className="space-y-6"
           >
-            {/* Attack results counters */}
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
-              <Card className="p-4 lg:col-span-1">
-                <h3 className="text-xs font-medium text-muted mb-3 uppercase tracking-wider">Reliability</h3>
-                <div className="space-y-3">
+            {/* Attack results — mobile-first */}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+              <Card className="p-3 sm:p-4 sm:col-span-1">
+                <h3 className="text-[10px] font-medium text-muted mb-2 uppercase tracking-wider">Reliability</h3>
+                <div className="space-y-2">
                   <div className="flex justify-between items-center">
-                    <span className="text-xs text-dim">Attack Success Rate</span>
-                    <span className="text-sm font-mono text-danger">
+                    <span className="text-[10px] text-dim">Attack Success Rate</span>
+                    <span className="text-xs font-mono text-danger">
                       {summary.total > 0 ? Math.round((summary.attacked / summary.total) * 100) : 0}%
                     </span>
                   </div>
@@ -780,95 +847,51 @@ export default function ScanResult() {
                 </div>
               </Card>
 
-              <Card className="p-5 lg:col-span-3">
-                <h3 className="text-sm font-medium
-                               text-muted mb-4 uppercase
-                               tracking-wider">
-                  Attack Results
-                </h3>
-                <div className="grid grid-cols-3 gap-3">
+              <Card className="p-3 sm:p-5 sm:col-span-3">
+                <h3 className="text-[10px] sm:text-sm font-medium text-muted mb-3 uppercase tracking-wider">Attack Results</h3>
+                <div className="grid grid-cols-3 gap-2">
                   {[
-                    ["Vulnerable", summary.attacked,
-                      "#ef4444", "attacked"],
-                    ["Defended", summary.defended,
-                      "#22c55e", "defended"],
-                    ["Not Tested", summary.not_tested,
-                      "#6b7280", "not_tested"],
+                    ["Vulnerable", summary.attacked, "#ef4444", "attacked"],
+                    ["Defended", summary.defended, "#22c55e", "defended"],
+                    ["Not Tested", summary.not_tested, "#6b7280", "not_tested"],
                   ].map(([label, count, color, filt]) => (
                     <button
                       key={label as string}
-                      onClick={() =>
-                        setFilter(filter === filt
-                          ? "all"
-                          : filt as string)}
+                      onClick={() => setFilter(filter === filt ? "all" : filt as string)}
                       className={clsx(
-                        "p-3 rounded-xl border text-center",
-                        "transition-all",
+                        "p-2 sm:p-3 rounded-xl border text-center transition-all",
                         filter === filt
                           ? "border-[2px]"
                           : "border-[rgba(255,255,255,0.06)] hover:border-[rgba(255,255,255,0.12)]",
                       )}
-                      style={
-                        filter === filt
-                          ? {
-                            borderColor: color as string,
-                            background: `${color}15`,
-                          }
-                          : {}
-                      }
+                      style={filter === filt ? { borderColor: color as string, background: `${color}15` } : {}}
                     >
-                      <p className="text-2xl font-head
-                                    font-bold font-mono"
-                        style={{ color: color as string }}>
+                      <p className="text-lg sm:text-2xl font-head font-bold font-mono" style={{ color: color as string }}>
                         {count as number}
                       </p>
-                      <p className="text-xs text-muted mt-1">
-                        {label as string}
-                      </p>
+                      <p className="text-[10px] sm:text-xs text-muted mt-0.5">{label as string}</p>
                     </button>
                   ))}
                 </div>
 
-                <div className="grid grid-cols-4 gap-2 mt-3">
+                <div className="grid grid-cols-4 gap-1.5 mt-3">
                   {[
-                    ["C", summary.critical, "#ef4444",
-                      "critical"],
-                    ["H", summary.high, "#f97316",
-                      "high"],
-                    ["M", summary.medium, "#eab308",
-                      "medium"],
-                    ["L", summary.low, "#3b82f6",
-                      "low"],
+                    ["C", summary.critical, "#ef4444", "critical"],
+                    ["H", summary.high, "#f97316", "high"],
+                    ["M", summary.medium, "#eab308", "medium"],
+                    ["L", summary.low, "#3b82f6", "low"],
                   ].map(([label, count, color, filt]) => (
                     <button
                       key={label as string}
-                      onClick={() =>
-                        setFilter(filter === filt
-                          ? "all"
-                          : filt as string)}
+                      onClick={() => setFilter(filter === filt ? "all" : filt as string)}
                       className={clsx(
-                        "py-2 rounded-lg border text-center",
-                        "transition-all text-xs",
-                        filter === filt
-                          ? "border-[2px]"
-                          : "border-[rgba(255,255,255,0.06)]",
+                        "py-1.5 rounded-lg border text-center transition-all text-xs",
+                        filter === filt ? "border-[2px]" : "border-[rgba(255,255,255,0.06)]",
                       )}
-                      style={
-                        filter === filt
-                          ? {
-                            borderColor: color as string,
-                            background: `${color}15`,
-                          }
-                          : {}
-                      }
+                      style={filter === filt ? { borderColor: color as string, background: `${color}15` } : {}}
                     >
-                      <span className="font-mono font-bold"
-                        style={{ color: color as string }}>
-                        {count as number}
-                      </span>
-                      <span className="text-dim ml-1">
-                        {label as string}
-                      </span>
+                      <span className="font-mono font-bold" style={{ color: color as string }}>{count as number}</span>
+                      <span className="text-dim ml-1">{label as string}</span>
                     </button>
                   ))}
                 </div>
@@ -926,78 +949,95 @@ export default function ScanResult() {
                 </Card>
               )}
 
-            <div className="flex gap-1 border-b
-                            border-[rgba(255,255,255,0.06)]">
-              {[
-                ["findings", "🔍 Findings"],
-                ["compliance", "📋 Compliance"],
-                ...(scan.scan_type === "url"
-                  ? [["surface", "🗺️ Attack Surface"]]
-                  : []),
-                ["stack", "🛠️ Security Stack"],
-                ["heatmap", "🔥 Heatmap"],
-                ["logs", "📜 Log Stream"],
-                ["benchmark", "📊 Benchmark"],
-                ["ask-ai", "✨ Ask AI"],
-                ...(scan.scan_type === "url" && scan.visual_intelligence
-                  ? [["visual", "🤖 Visual Intel"]]
-                  : []),
-              ].map(([id, label]) => {
-                const isAskAi = id === "ask-ai";
-                const tabActive = activeTab === id;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() =>
-                      setActiveTab(id as typeof activeTab)}
-                    className={clsx(
-                      "px-4 py-2.5 text-sm relative",
-                      "transition-all duration-300",
-                      !isAskAi && tabActive && "text-text",
-                      !isAskAi && !tabActive &&
-                        "text-muted hover:text-text",
-                      isAskAi && "mx-0.5 rounded-lg font-medium",
-                      isAskAi && tabActive && "ask-ai-tab-active text-text",
-                      isAskAi && !tabActive &&
-                        "ask-ai-tab-idle text-text/90 hover:text-text",
-                    )}
-                  >
-                    {label}
-                    {tabActive && !isAskAi && (
-                      <motion.div
-                        layoutId="scan-tab"
-                        className="absolute bottom-0 left-0
-                                   right-0 h-0.5 bg-accent"
-                        transition={{
-                          type: "spring",
-                          stiffness: 400,
-                          damping: 30,
-                        }}
-                      />
-                    )}
-                    {tabActive && isAskAi && (
-                      <motion.div
-                        layoutId="scan-tab-ask-ai"
-                        className="absolute bottom-1 left-1/2
-                                   -translate-x-1/2 w-[72%]
-                                   h-[3px] rounded-full bg-accent"
-                        style={{
-                          boxShadow:
-                            "0 0 14px 3px rgba(20, 184, 166, 0.55), " +
-                            "0 0 28px 4px rgba(20, 184, 166, 0.25)",
-                        }}
-                        transition={{
-                          type: "spring",
-                          stiffness: 400,
-                          damping: 28,
-                        }}
-                      />
-                    )}
-                  </button>
-                );
-              })}
+            {/* Tabs: scrollable on desktop, sticky bottom bar on mobile */}
+            <div className="relative">
+              {/* Desktop horizontal tab bar */}
+              <div className="hidden sm:flex gap-1 border-b border-[rgba(255,255,255,0.06)] overflow-x-auto no-scrollbar">
+                {[
+                  ["findings", "🔍 Findings"],
+                  ["compliance", "📋 Compliance"],
+                  ["stack", "🛠️ Stack"],
+                  ["heatmap", "🔥 Heatmap"],
+                  ["logs", "📜 Logs"],
+                  ["benchmark", "📊 Benchmark"],
+                  ["ask-ai", "✨ Ask AI"],
+                  ...(scan.scan_type === "url" && scan.visual_intelligence ? [["visual", "🤖 Visual"]] : []),
+                ].map(([id, label]) => {
+                  const isAskAi = id === "ask-ai";
+                  const tabActive = activeTab === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setActiveTab(id as typeof activeTab)}
+                      className={clsx(
+                        "px-3 py-2.5 text-xs whitespace-nowrap relative flex-shrink-0",
+                        "transition-all duration-300",
+                        !isAskAi && tabActive && "text-text",
+                        !isAskAi && !tabActive && "text-muted hover:text-text",
+                        isAskAi && "mx-0.5 rounded-lg font-medium",
+                        isAskAi && tabActive && "ask-ai-tab-active text-text",
+                        isAskAi && !tabActive && "ask-ai-tab-idle text-text/90 hover:text-text",
+                      )}
+                    >
+                      {label}
+                      {tabActive && !isAskAi && (
+                        <motion.div
+                          layoutId="scan-tab"
+                          className="absolute bottom-0 left-0 right-0 h-0.5 bg-accent"
+                          transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                        />
+                      )}
+                      {tabActive && isAskAi && (
+                        <motion.div
+                          layoutId="scan-tab-ask-ai"
+                          className="absolute bottom-1 left-1/2 -translate-x-1/2 w-[72%] h-[3px] rounded-full bg-accent"
+                          style={{ boxShadow: "0 0 14px 3px rgba(20, 184, 166, 0.55), 0 0 28px 4px rgba(20, 184, 166, 0.25)" }}
+                          transition={{ type: "spring", stiffness: 400, damping: 28 }}
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Mobile sticky bottom tab bar */}
+              <div className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface/95 backdrop-blur-xl border-t border-[rgba(255,255,255,0.08)]">
+                <div className="flex overflow-x-auto no-scrollbar px-1 py-1">
+                  {[
+                    ["findings", "Findings", "🔍"],
+                    ["compliance", "Comply", "📋"],
+                    ["stack", "Stack", "🛠️"],
+                    ["heatmap", "Heat", "🔥"],
+                    ["logs", "Logs", "📜"],
+                    ["benchmark", "Stats", "📊"],
+                    ["ask-ai", "Ask AI", "✨"],
+                    ...(scan.scan_type === "url" && scan.visual_intelligence ? [["visual", "Visual", "🤖"]] : []),
+                  ].map(([id, label, icon]) => {
+                    const tabActive = activeTab === id;
+                    const isAskAi = id === "ask-ai";
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => setActiveTab(id as typeof activeTab)}
+                        className={clsx(
+                          "flex flex-col items-center gap-0.5 px-3 py-2 rounded-xl flex-shrink-0 transition-all min-w-[52px]",
+                          tabActive
+                            ? isAskAi ? "ask-ai-tab-active" : "bg-accent/10 text-accent"
+                            : "text-muted",
+                        )}
+                      >
+                        <span className="text-sm leading-none">{icon}</span>
+                        <span className="text-[9px] leading-tight font-medium whitespace-nowrap">{label}</span>
+                        {tabActive && !isAskAi && <div className="w-1 h-1 rounded-full bg-accent mt-0.5" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
+
 
             <AnimatePresence mode="wait">
               {activeTab === "findings" && (
@@ -1145,20 +1185,7 @@ export default function ScanResult() {
                 </motion.div>
               )}
 
-              {activeTab === "surface" && scan.scan_type === "url" && (
-                <motion.div
-                  key="surface"
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                >
-                  <Card className="p-5">
-                    <Suspense fallback={<TabFallback />}>
-                      <AttackSurfaceMap scanId={scan.id} />
-                    </Suspense>
-                  </Card>
-                </motion.div>
-              )}
+
 
               {activeTab === "heatmap" && (
                 <motion.div

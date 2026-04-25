@@ -248,8 +248,9 @@ FALLBACK_FIXES = {
 class AIFixService:
 
     def __init__(self):
-        from packages.ai.llm_router import LLMRouter
-        self.llm = LLMRouter()
+        from packages.ai.orchestrator import ai_orchestrator, AIRole
+        self.orchestrator = ai_orchestrator
+        self.role = AIRole.AI_FIX
         self._breach_db = self._load_breach_db()
 
     def _load_breach_db(self) -> dict:
@@ -331,12 +332,14 @@ Evidence: {evidence}
 Description: {description}"""
 
         try:
-            result = self.llm.chat_json(
-                [{"role": "user", "content": prompt}],
-                system,
+            result = self.orchestrator.chat_json(
+                role=self.role,
+                messages=[{"role": "user", "content": prompt}],
+                system_prompt=system,
                 max_tokens=1800,
             )
             if "error" not in result:
+                result["status"] = "ready"
                 result = self._enrich_with_breach(
                     result, vuln_type
                 )
@@ -395,6 +398,7 @@ Description: {description}"""
 
         return {
             **base,
+            "status": "ready",
             "ai_suggestion":
                 f"Fix the {vuln_type} by applying "
                 f"secure coding best practices",

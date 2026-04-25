@@ -120,7 +120,7 @@ export function AttackVectors() {
           style={{ width: "max-content", paddingLeft: "8vw", paddingRight: "8vw", gap: "2rem" }}
         >
 
-          <div className="flex-shrink-0 w-[42vw] max-w-lg mr-16">
+          <div className="flex-shrink-0 w-[85vw] sm:w-[42vw] max-w-lg mr-8 sm:mr-16">
             <div
               className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border text-[10px] font-bold uppercase tracking-[0.2em] mb-8"
               style={{ borderColor: "rgba(var(--accent-rgb),0.3)", background: "rgba(var(--accent-rgb),0.08)", color: "var(--accent)" }}
@@ -161,7 +161,7 @@ export function AttackVectors() {
                 key={i}
                 className="attack-card flex-shrink-0 group"
                 style={{
-                  width: 420,
+                  width: "min(85vw, 420px)",
                   opacity: 0,
                 }}
               >
@@ -261,7 +261,7 @@ export function AttackVectors() {
             );
           })}
 
-          <div className="flex-shrink-0 w-[38vw] max-w-md ml-8 flex flex-col justify-center">
+          <div className="flex-shrink-0 w-[85vw] sm:w-[38vw] max-w-md ml-4 sm:ml-8 flex flex-col justify-center">
             <div
               className="rounded-[2.5rem] p-12 flex flex-col gap-6"
               style={{ border: "1px solid rgba(var(--accent-rgb),0.2)", background: "rgba(var(--accent-rgb),0.03)", boxShadow: "0 10px 40px -10px rgba(var(--accent-rgb),0.1)" }}

@@ -21,22 +21,7 @@ from models.scan import Scan, Finding
 from models.ide import IDESession, IDEAnnotation
 from models.user import User
 from core.dependencies import get_current_user
-
-# OpenRouter model for IDE "Fix with AI" (single-line replacement).
-IDE_FIX_MODEL = os.getenv(
-    "IDE_FIX_MODEL",
-    "google/gemma-4-31b-it:free",
-)
-# Used when the primary is rate-limited (429) after internal retries.
-IDE_FIX_MODEL_FALLBACK = os.getenv(
-    "IDE_FIX_MODEL_FALLBACK",
-    "meta-llama/llama-3.1-8b-instruct:free",
-)
-OPENROUTER_MAX_RETRIES = int(os.getenv("OPENROUTER_MAX_RETRIES", "6"))
-OPENROUTER_BASE = os.getenv(
-    "OPENROUTER_BASE_URL",
-    "https://openrouter.ai/api/v1",
-)
+from packages.ai.orchestrator import ai_orchestrator, AIRole
 
 router = APIRouter(
     prefix="/api/v1/ide",
@@ -59,46 +44,6 @@ def _resolve_path_in_contents(
     return None, None
 
 
-def _openrouter_retry_wait_s(response: httpx.Response, attempt: int) -> float:
-    ra = (response.headers.get("Retry-After") or "").strip()
-    if ra:
-        try:
-            return min(float(ra), 120.0)
-        except ValueError:
-            pass
-    return min(2.0 ** attempt + 0.5, 60.0)
-
-
-def _openrouter_post_chat(
-    client: httpx.Client,
-    *,
-    url: str,
-    headers: dict,
-    body: dict,
-) -> httpx.Response:
-    """
-    POST to OpenRouter; retry on 429 / transient 5xx with backoff
-    and Retry-After when present.
-    """
-    last_resp: httpx.Response | None = None
-    for attempt in range(OPENROUTER_MAX_RETRIES):
-        resp = client.post(url, headers=headers, json=body)
-        last_resp = resp
-        if resp.status_code < 400:
-            return resp
-        if (
-            resp.status_code in (429, 500, 502, 503, 504)
-            and attempt < OPENROUTER_MAX_RETRIES - 1
-        ):
-            wait = _openrouter_retry_wait_s(resp, attempt)
-            time.sleep(wait)
-            continue
-        return resp
-    if last_resp is not None:
-        return last_resp
-    raise HTTPException(502, "OpenRouter: empty response to chat request")
-
-
 def _openrouter_ide_suggest_line(
     *,
     file_path: str,
@@ -109,12 +54,6 @@ def _openrouter_ide_suggest_line(
     context_before: str,
     context_after: str,
 ) -> str:
-    key = os.getenv("OPENROUTER_API_KEY", "")
-    if not key:
-        raise HTTPException(
-            503, "OPENROUTER_API_KEY not configured for AI fixes"
-        )
-
     system = (
         "You are an expert appsec engineer. The user will fix exactly ONE line "
         "in a source file, or remove it if the safest action is to delete a "
@@ -133,75 +72,18 @@ def _openrouter_ide_suggest_line(
         "Write the one replacement line (same language), or __DELETE_LINE__ "
         "if removal is the correct fix."
     )
-    url = f"{OPENROUTER_BASE.rstrip('/')}/chat/completions"
-    headers = {
-        "Authorization":  f"Bearer {key}",
-        "HTTP-Referer":  "https://shieldsentinel.io",
-        "X-Title":        "ShieldSentinel",
-        "Content-Type":  "application/json",
-    }
-    body_base = {
-        "messages": [
-            {"role": "system", "content": system},
-            {"role": "user", "content": user},
-        ],
-        "max_tokens":  1500,
-        "temperature": 0.15,
-    }
-    models_order = [m for m in (IDE_FIX_MODEL, IDE_FIX_MODEL_FALLBACK) if m]
-    seen: set[str] = set()
-    models: list[str] = []
-    for m in models_order:
-        if m not in seen:
-            seen.add(m)
-            models.append(m)
 
-    last_error = ""
-    with httpx.Client(timeout=90.0) as client:
-        for midx, model in enumerate(models):
-            body = {**body_base, "model": model}
-            resp = _openrouter_post_chat(client, url=url, headers=headers, body=body)
-            if resp.status_code == 429 and midx + 1 < len(models):
-                time.sleep(1.0)
-                continue
-            if resp.status_code >= 400:
-                try:
-                    err = resp.json().get("error", {})
-                    last_error = err.get("message", resp.text)[:500]
-                except Exception:
-                    last_error = (resp.text or str(resp.status_code))[:500]
-                if (
-                    midx + 1 < len(models)
-                    and resp.status_code in (429, 503, 502, 500)
-                ):
-                    time.sleep(0.8)
-                    continue
-                if resp.status_code == 429:
-                    raise HTTPException(
-                        503,
-                        "OpenRouter rate limit after retries. Wait 1–2 minutes, "
-                        "or set IDE_FIX_MODEL / IDE_FIX_MODEL_FALLBACK to another free model.",
-                    )
-                raise HTTPException(
-                    502, f"OpenRouter error: {last_error or resp.status_code}"
-                )
-            data = resp.json()
-            break
-        else:
-            raise HTTPException(
-                502, last_error or "OpenRouter: no successful response"
-            )
+    try:
+        raw = ai_orchestrator.chat(
+            role=AIRole.IDE_FIX,
+            messages=[{"role": "user", "content": user}],
+            system_prompt=system,
+            max_tokens=1500,
+            temperature=0.15,
+        )
+    except Exception as e:
+        raise HTTPException(502, f"AI suggest failed: {str(e)[:200]}")
 
-    if "error" in data:
-        err = data["error"].get("message", "OpenRouter error")
-        raise HTTPException(502, err)
-
-    raw = (
-        data.get("choices", [{}])[0]
-        .get("message", {})
-        .get("content", "")
-        or ""
-    ).strip()
     if not raw:
         raise HTTPException(502, "Model returned an empty response")
 
@@ -485,7 +367,7 @@ async def suggest_fix(
         "fixed_line":  fixed,
         "file_path":   can_path,
         "line_number": line_number,
-        "model":       IDE_FIX_MODEL,
+        "role":        "IDE_FIX",
     }
 
 
@@ -833,11 +715,11 @@ async def ide_chat(
         "role": "user", "content": message
     })
 
-    from packages.ai.llm_router import LLMRouter
     try:
-        reply = LLMRouter().chat(
+        reply = ai_orchestrator.chat(
+            role=AIRole.IDE_CHAT,
             messages=history,
-            system=system,
+            system_prompt=system,
             max_tokens=1500,
         )
     except Exception as e:
@@ -919,4 +801,4 @@ async def ide_chat_apply(
         None,
         db,
     )
-    return {**out, "model": IDE_FIX_MODEL}
+    return {**out, "role": "IDE_FIX"}

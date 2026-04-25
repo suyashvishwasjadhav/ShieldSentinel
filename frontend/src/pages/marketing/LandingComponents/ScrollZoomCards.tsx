@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useRef } from "react";
 import { motion, useScroll, useTransform, useSpring, MotionValue } from "framer-motion";
 import gsap from "gsap";
@@ -61,15 +59,18 @@ function useLenis() {
 
         const initLenis = async () => {
             try {
+                const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+                if (isMobile) return;
+
                 const LenisModule = await import("lenis");
                 const Lenis = LenisModule.default;
 
                 lenis = new Lenis({
-                    duration: 1.4,
+                    duration: 1.2,
                     easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
                     smoothWheel: true,
                     wheelMultiplier: 1,
-                    touchMultiplier: 2,
+                    touchMultiplier: 1.5,
                 });
 
                 lenis.on("scroll", ScrollTrigger.update);
@@ -79,8 +80,8 @@ function useLenis() {
                 };
                 gsap.ticker.add(raf);
                 gsap.ticker.lagSmoothing(0);
-            } catch {
-                console.info("Lenis not found; using native scroll.");
+            } catch (err) {
+                console.info("Lenis not found; using native scroll.", err);
             }
         };
 
@@ -294,11 +295,6 @@ export default function ScrollZoomCards() {
     const sectionY = useTransform(scrollYProgress, [0.5, 0.85], [80, 0]);
 
     return (
-        <>
-            <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap');
-      `}</style>
-
             <div
                 ref={containerRef}
                 style={{
@@ -307,6 +303,7 @@ export default function ScrollZoomCards() {
                     minHeight: "300vh",
                     fontFamily: "'DM Sans', sans-serif",
                     overflowX: "hidden",
+                    touchAction: "pan-y",
                 }}
             >
                 <div
@@ -325,7 +322,7 @@ export default function ScrollZoomCards() {
                             flexDirection: "column",
                             alignItems: "center",
                             justifyContent: "center",
-                            overflow: "hidden",
+                            overflow: "visible",
                         }}
                     >
                         {/* Noise texture overlay */}
@@ -381,7 +378,7 @@ export default function ScrollZoomCards() {
                             <span
                                 style={{
                                     fontFamily: "'DM Mono', monospace",
-                                    fontSize: "11px",
+                                    fontSize: "clamp(12px, 2vw, 14px)",
                                     letterSpacing: "0.25em",
                                     color: "var(--accent)",
                                     textTransform: "uppercase",
@@ -424,7 +421,7 @@ export default function ScrollZoomCards() {
                                     style={{
                                         fontFamily: "'Syne', sans-serif",
                                         fontWeight: 800,
-                                        fontSize: "clamp(64px, 13vw, 160px)",
+                                        fontSize: "clamp(48px, 12vw, 160px)",
                                         color: "var(--text)",
                                         letterSpacing: "-0.03em",
                                         lineHeight: 0.9,
@@ -436,11 +433,11 @@ export default function ScrollZoomCards() {
                                     style={{
                                         fontFamily: "'Syne', sans-serif",
                                         fontWeight: 800,
-                                        fontSize: "clamp(64px, 13vw, 160px)",
+                                        fontSize: "clamp(48px, 12vw, 160px)",
                                         color: "transparent",
                                         letterSpacing: "-0.03em",
                                         lineHeight: 0.9,
-                                        WebkitTextStroke: "1.5px rgba(0,0,0,0.1)",
+                                        WebkitTextStroke: "1px rgba(0,0,0,0.1)",
                                     }}
                                 >
                                     EXPLOIT
@@ -449,7 +446,7 @@ export default function ScrollZoomCards() {
                                     style={{
                                         fontFamily: "'Syne', sans-serif",
                                         fontWeight: 800,
-                                        fontSize: "clamp(64px, 13vw, 160px)",
+                                        fontSize: "clamp(48px, 12vw, 160px)",
                                         color: "var(--accent)",
                                         letterSpacing: "-0.03em",
                                         lineHeight: 0.9,
@@ -580,9 +577,7 @@ export default function ScrollZoomCards() {
                 {/* 
                   Removed the bottom footer strip as it generally isn't needed 
                   in the middle of a continuous landing page with other components. 
-                  (Leaving it empty for a clean seam) 
                 */}
             </div>
-        </>
     );
 }

@@ -961,16 +961,15 @@ def run_url_scan(
         )
         save_findings(scan_id, all_findings, db)
 
-        # 14 ── AI fixes ────────────────────────────
-        emit("🤖 Queuing AI fix generation...",
-             93, tool="ai")
-        from workers.tasks.ai_tasks \
-            import generate_ai_fixes
-        generate_ai_fixes.apply_async(
-            args=[scan_id],
-            queue="ai",
-            countdown=3,
-        )
+        # AI fixes (Disabled: now user-triggered)
+        # emit("🤖 Queuing AI fix generation...", 93, tool="ai")
+        # from workers.tasks.ai_tasks \
+        #     import generate_ai_fixes
+        # generate_ai_fixes.apply_async(
+        #     args=[scan_id],
+        #     queue="ai",
+        #     countdown=3,
+        # )
 
         # Finalize
         start_t = scan.started_at or datetime.utcnow()

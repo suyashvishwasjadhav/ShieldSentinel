@@ -431,30 +431,26 @@ def _generate_exec_summary(
     scan, attacked, critical, high, medium
 ) -> str:
     try:
-        from packages.ai.llm_router import LLMRouter
+        from packages.ai.orchestrator import ai_orchestrator, AIRole
         top = [
             f.get("vuln_type", "")
             for f in attacked
-            if f.get("severity") in
-            ["critical", "high"]
+            if f.get("severity") in ["critical", "high"]
         ][:5]
         prompt = (
-            f"Write a 3-paragraph executive summary "
-            f"for a security report.\n"
+            f"Write a 3-paragraph executive summary for a security report.\n"
             f"Target: {scan.target}\n"
             f"Risk Score: {scan.risk_score}/100\n"
-            f"Critical: {critical}, "
-            f"High: {high}, Medium: {medium}\n"
-            f"Top issues: "
-            f"{', '.join(top) or 'none'}\n\n"
+            f"Critical: {critical}, High: {high}, Medium: {medium}\n"
+            f"Top issues: {', '.join(top) or 'none'}\n\n"
             f"Para 1: Overall security posture.\n"
-            f"Para 2: Most critical findings and "
-            f"their business impact.\n"
+            f"Para 2: Most critical findings and their business impact.\n"
             f"Para 3: Recommended immediate actions.\n"
             f"Plain text only. No markdown."
         )
-        return LLMRouter().chat(
-            [{"role": "user", "content": prompt}],
+        return ai_orchestrator.chat(
+            role=AIRole.PDF_SUMMARY,
+            messages=[{"role": "user", "content": prompt}],
             max_tokens=400,
         )
     except Exception:

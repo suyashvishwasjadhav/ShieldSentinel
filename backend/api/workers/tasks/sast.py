@@ -501,13 +501,13 @@ def run_sast_scan(
         )
         save_findings(scan_id, all_findings, db)
 
-        # AI fixes
-        emit("🤖 Queuing AI fixes...", 93, tool="ai")
-        from workers.tasks.ai_tasks \
-            import generate_ai_fixes
-        generate_ai_fixes.apply_async(
-            args=[scan_id], queue="ai", countdown=3
-        )
+        # AI fixes (Disabled: now user-triggered)
+        # emit("🤖 Queuing AI fixes...", 93, tool="ai")
+        # from workers.tasks.ai_tasks \
+        #     import generate_ai_fixes
+        # generate_ai_fixes.apply_async(
+        #     args=[scan_id], queue="ai", countdown=3
+        # )
 
         # Finalize
         start_t = (
@@ -1027,11 +1027,12 @@ def run_github_scan(
             session.languages_detected = languages
             db.commit()
 
-        from workers.tasks.ai_tasks \
-            import generate_ai_fixes
-        generate_ai_fixes.apply_async(
-            args=[scan_id], queue="ai", countdown=3
-        )
+        # AI fixes (Disabled: now user-triggered)
+        # from workers.tasks.ai_tasks \
+        #     import generate_ai_fixes
+        # generate_ai_fixes.apply_async(
+        #     args=[scan_id], queue="ai", countdown=3
+        # )
 
         start_t = (
             scan.started_at or datetime.utcnow()

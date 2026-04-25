@@ -52,6 +52,15 @@ function scoreColor(score: number): string {
   return SCORE_COLORS.bad;
 }
 
+function formatTarget(target: string): string {
+  try {
+    const url = new URL(target.startsWith("http") ? target : `https://${target}`);
+    return url.hostname.replace("www.", "");
+  } catch {
+    return target.replace(/^.*[\\\/]/, "").split("-")[0].split("_")[0].substring(0, 20);
+  }
+}
+
 function StatCard({
   label, value, icon: Icon,
   color, delay, sub,
@@ -710,23 +719,15 @@ export default function Dashboard() {
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
-                    <tr className="border-b
-                                   border-[rgba(255,255,255,0.06)]">
-                      {[
-                        ...(compareMode ? [""] : []),
-                        "Type", "Target", "Status",
-                        "Risk", "Findings",
-                        "Date", "",
-                      ].map(h => (
-                        <th key={h}
-                          className="px-4 py-3
-                                       text-left text-xs
-                                       text-dim uppercase
-                                       tracking-wider
-                                       font-medium">
-                          {h}
-                        </th>
-                      ))}
+                    <tr className="border-b border-[rgba(255,255,255,0.06)]">
+                      {compareMode && <th className="px-4 py-2.5 w-10"></th>}
+                      <th className="px-4 py-2.5 text-left text-[10px] text-dim uppercase tracking-wider font-semibold">Type</th>
+                      <th className="px-4 py-2.5 text-left text-[10px] text-dim uppercase tracking-wider font-semibold">Target</th>
+                      <th className="px-4 py-2.5 text-left text-[10px] text-dim uppercase tracking-wider font-semibold">Status</th>
+                      <th className="px-4 py-2.5 text-left text-[10px] text-dim uppercase tracking-wider font-semibold">Risk</th>
+                      <th className="px-4 py-2.5 text-left text-[10px] text-dim uppercase tracking-wider font-semibold hidden sm:table-cell">Findings</th>
+                      <th className="px-4 py-2.5 text-left text-[10px] text-dim uppercase tracking-wider font-semibold hidden lg:table-cell">Date</th>
+                      <th className="px-4 py-2.5 w-10"></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -765,113 +766,75 @@ export default function Dashboard() {
                             />
                           </td>
                         )}
-                        <td className="px-4 py-3">
+                        <td className="px-4 py-2.5">
                           <span className={clsx(
-                            "text-xs px-2 py-0.5",
-                            "rounded font-mono",
+                            "text-[10px] px-1.5 py-0.5",
+                            "rounded-lg font-mono border",
                             scan.scan_type === "url"
-                              ? "bg-blue-500/10 text-blue-400"
+                              ? "bg-blue-500/10 text-blue-400 border-blue-500/20"
                               : scan.scan_type === "github"
-                                ? "bg-purple-500/10 text-purple-400"
-                                : "bg-green-500/10 text-green-400",
+                                ? "bg-purple-500/10 text-purple-400 border-purple-500/20"
+                                : "bg-green-500/10 text-green-400 border-green-500/20",
                           )}>
                             {scan.scan_type.toUpperCase()}
                           </span>
                         </td>
-                        <td className="px-4 py-3">
-                          <p className="text-sm
-                                        text-text
-                                        font-mono
-                                        truncate
-                                        max-w-[200px]">
-                            {scan.target}
+                        <td className="px-4 py-2.5">
+                          <p className="text-xs sm:text-sm text-text font-mono truncate max-w-[120px] sm:max-w-[180px] group-hover:text-accent transition-colors">
+                            {formatTarget(scan.target)}
                           </p>
                         </td>
-                        <td className="px-4 py-3">
-                          <StatusBadge
-                            status={scan.status}
-                          />
+                        <td className="px-4 py-2.5 scale-90 origin-left">
+                          <StatusBadge status={scan.status} />
                         </td>
-                        <td className="px-4 py-3">
+                        <td className="px-4 py-2.5">
                           {scan.risk_score != null ? (
-                            <div className="flex
-                                            items-center
-                                            gap-2">
-                              <div className="w-20 h-1.5
-                                              bg-surface
-                                              rounded-full
-                                              overflow-hidden">
+                            <div className="flex items-center gap-2">
+                              <div className="w-12 sm:w-16 h-1 bg-surface rounded-full overflow-hidden">
                                 <div
-                                  className="h-full
-                                             rounded-full"
+                                  className="h-full rounded-full"
                                   style={{
-                                    width:
-                                      `${scan.risk_score}%`,
-                                    background:
-                                      scoreColor(
-                                        scan.risk_score
-                                      ),
+                                    width: `${scan.risk_score}%`,
+                                    background: scoreColor(scan.risk_score),
                                   }}
                                 />
                               </div>
-                              <span className="text-xs
-                                               font-mono
-                                               text-muted">
+                              <span className="text-[10px] font-mono text-muted">
                                 {scan.risk_score}
                               </span>
                             </div>
                           ) : (
-                            <span className="text-xs
-                                             text-dim">
-                              —
-                            </span>
+                            <span className="text-xs text-dim">—</span>
                           )}
                         </td>
-                        <td className="px-4 py-3">
-                          <div className="flex
-                                          items-center
-                                          gap-1.5
-                                          text-xs">
+                        <td className="px-4 py-2.5 hidden sm:table-cell">
+                          <div className="flex items-center gap-1.5 text-[10px]">
                             {scan.summary?.critical > 0 && (
-                              <span className="text-red-400
-                                               font-mono">
+                              <span className="text-red-400 font-mono">
                                 {scan.summary.critical}C
                               </span>
                             )}
                             {scan.summary?.high > 0 && (
-                              <span className="text-orange-400
-                                               font-mono">
+                              <span className="text-orange-400 font-mono">
                                 {scan.summary.high}H
                               </span>
                             )}
-                            {scan.summary?.medium > 0 && (
-                              <span className="text-yellow-400
-                                               font-mono">
-                                {scan.summary.medium}M
-                              </span>
+                            {(!scan.summary || scan.summary.total === 0) && (
+                              <span className="text-dim">—</span>
                             )}
-                            {(!scan.summary ||
-                              scan.summary.total === 0) && (
-                                <span className="text-dim">
-                                  —
-                                </span>
-                              )}
                           </div>
                         </td>
-                        <td className="px-4 py-3">
-                          <span className="text-xs
-                                           text-muted">
+                        <td className="px-4 py-2.5 hidden lg:table-cell">
+                          <span className="text-[10px] text-muted">
                             {formatDistanceToNow(
                               new Date(scan.created_at),
                               { addSuffix: true }
                             )}
                           </span>
                         </td>
-                        <td className="px-4 py-3">
+                        <td className="px-4 py-2.5 text-right">
                           <ChevronRight
-                            className="w-4 h-4 text-dim
-                                       group-hover:text-accent
-                                       transition-colors"
+                            className="w-3.5 h-3.5 text-dim group-hover:text-accent transition-colors ml-auto"
                           />
                         </td>
                       </tr>

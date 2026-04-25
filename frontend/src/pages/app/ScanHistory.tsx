@@ -54,6 +54,16 @@ function formatDuration(secs: number): string {
   return `${Math.floor(m / 60)}h ${m % 60}m`;
 }
 
+function formatTarget(target: string): string {
+  try {
+    const url = new URL(target.startsWith("http") ? target : `https://${target}`);
+    return url.hostname.replace("www.", "");
+  } catch {
+    // If not a URL, just clean up paths
+    return target.replace(/^.*[\\\/]/, "").split("-")[0].split("_")[0].substring(0, 20);
+  }
+}
+
 export default function ScanHistory() {
   const navigate = useNavigate();
   const [scans, setScans] = useState<Scan[]>([]);
@@ -135,17 +145,17 @@ export default function ScanHistory() {
   return (
     <div className="min-h-screen bg-bg">
       <Navbar />
-      <main className="pt-20 pb-16 max-w-7xl mx-auto px-4 sm:px-6">
+      <main className="pt-16 sm:pt-20 pb-8 sm:pb-16 max-w-7xl mx-auto px-4 sm:px-6">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pt-4"
+          className="flex items-end justify-between gap-4 mb-6 pt-2 sm:pt-4"
         >
           <div>
-            <h1 className="text-2xl font-head font-bold text-text">Scan History</h1>
-            <p className="text-muted text-sm mt-0.5">{total} total scans</p>
+            <h1 className="text-xl sm:text-2xl font-head font-bold text-text">Scan History</h1>
+            <p className="text-muted text-[10px] sm:text-sm mt-0.5">{total} total scans</p>
           </div>
-          <Button variant="primary" size="sm" onClick={() => navigate("/scan/new")}>
+          <Button variant="primary" size="xs" className="sm:text-sm h-8 sm:h-9 px-3 sm:px-4" onClick={() => navigate("/scan/new")}>
             New Scan
           </Button>
         </motion.div>
@@ -154,33 +164,33 @@ export default function ScanHistory() {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="flex flex-wrap gap-3 mb-5"
+          className="flex flex-nowrap sm:flex-wrap gap-2 overflow-x-auto pb-2 mb-4 scrollbar-hide no-scrollbar"
         >
-          <div className="relative flex-1 min-w-48">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-dim pointer-events-none" />
+          <div className="relative flex-1 min-w-[200px] sm:min-w-48">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-dim pointer-events-none" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search targets..."
-              className="w-full bg-card border border-[rgba(255,255,255,0.08)] rounded-xl pl-9 pr-4 py-2 text-sm text-text placeholder-dim outline-none focus:border-accent transition-colors"
+              className="w-full bg-card border border-[rgba(255,255,255,0.08)] rounded-xl pl-9 pr-4 py-1.5 text-xs sm:text-sm text-text placeholder-dim outline-none focus:border-accent transition-colors"
             />
           </div>
 
-          <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="bg-card border border-[rgba(255,255,255,0.08)] rounded-xl px-3 py-2 text-sm text-text outline-none focus:border-accent">
+          <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="bg-card border border-[rgba(255,255,255,0.08)] rounded-xl px-2.5 py-1.5 text-xs text-text outline-none focus:border-accent whitespace-nowrap">
             <option value="all">All types</option>
             <option value="url">URL</option>
             <option value="zip">ZIP</option>
             <option value="github">GitHub</option>
           </select>
 
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="bg-card border border-[rgba(255,255,255,0.08)] rounded-xl px-3 py-2 text-sm text-text outline-none focus:border-accent">
+          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="bg-card border border-[rgba(255,255,255,0.08)] rounded-xl px-2.5 py-1.5 text-xs text-text outline-none focus:border-accent whitespace-nowrap">
             <option value="all">All status</option>
             <option value="complete">Complete</option>
             <option value="running">Running</option>
             <option value="failed">Failed</option>
           </select>
 
-          <select value={sortBy} onChange={(e) => setSortBy(e.target.value as typeof sortBy)} className="bg-card border border-[rgba(255,255,255,0.08)] rounded-xl px-3 py-2 text-sm text-text outline-none focus:border-accent">
+          <select value={sortBy} onChange={(e) => setSortBy(e.target.value as typeof sortBy)} className="bg-card border border-[rgba(255,255,255,0.08)] rounded-xl px-2.5 py-1.5 text-xs text-text outline-none focus:border-accent whitespace-nowrap">
             <option value="date">Sort: Date</option>
             <option value="score">Sort: Score</option>
             <option value="findings">Sort: Findings</option>
@@ -200,9 +210,15 @@ export default function ScanHistory() {
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-[rgba(255,255,255,0.06)]">
-                    {["Type", "Target", "Status", "Intensity", "Risk", "Findings", "Duration", "Date", ""].map((h) => (
-                      <th key={h} className="px-4 py-3 text-left text-xs text-dim uppercase tracking-wider font-medium">{h}</th>
-                    ))}
+                    <th className="px-4 py-2.5 text-left text-[10px] text-dim uppercase tracking-wider font-semibold">Type</th>
+                    <th className="px-4 py-2.5 text-left text-[10px] text-dim uppercase tracking-wider font-semibold">Target</th>
+                    <th className="px-4 py-2.5 text-left text-[10px] text-dim uppercase tracking-wider font-semibold">Status</th>
+                    <th className="px-4 py-2.5 text-left text-[10px] text-dim uppercase tracking-wider font-semibold hidden md:table-cell">Intensity</th>
+                    <th className="px-4 py-2.5 text-left text-[10px] text-dim uppercase tracking-wider font-semibold">Risk</th>
+                    <th className="px-4 py-2.5 text-left text-[10px] text-dim uppercase tracking-wider font-semibold hidden sm:table-cell">Findings</th>
+                    <th className="px-4 py-2.5 text-left text-[10px] text-dim uppercase tracking-wider font-semibold hidden lg:table-cell">Duration</th>
+                    <th className="px-4 py-2.5 text-left text-[10px] text-dim uppercase tracking-wider font-semibold hidden xl:table-cell">Date</th>
+                    <th className="px-4 py-2.5 text-left text-[10px] text-dim uppercase tracking-wider font-semibold"></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -215,50 +231,53 @@ export default function ScanHistory() {
                         onClick={() => navigate(`/scan/${scan.id}`)}
                         className="border-b border-[rgba(255,255,255,0.04)] hover:bg-card-hover transition-colors cursor-pointer group"
                       >
-                        <td className="px-4 py-3">
-                          <span className={clsx("inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-xs font-mono", typeColor)}>
-                            <TypeIcon className="w-3 h-3" />
+                        <td className="px-4 py-2.5">
+                          <span className={clsx("inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded-lg text-[10px] font-mono", typeColor)}>
+                            <TypeIcon className="w-2.5 h-2.5" />
                             {scan.scan_type.toUpperCase()}
                           </span>
                         </td>
-                        <td className="px-4 py-3 max-w-[200px]"><p className="text-sm text-text font-mono truncate">{scan.target}</p></td>
-                        <td className="px-4 py-3"><StatusBadge status={scan.status as any} /></td>
-                        <td className="px-4 py-3"><span className="text-xs text-muted capitalize">{scan.intensity}</span></td>
-                        <td className="px-4 py-3">
+                        <td className="px-4 py-2.5 max-w-[120px] sm:max-w-[200px]">
+                          <p className="text-xs sm:text-sm text-text font-mono truncate group-hover:text-accent transition-colors">
+                            {formatTarget(scan.target)}
+                          </p>
+                        </td>
+                        <td className="px-4 py-2.5 scale-90 origin-left"><StatusBadge status={scan.status as any} /></td>
+                        <td className="px-4 py-2.5 hidden md:table-cell"><span className="text-[10px] text-muted capitalize">{scan.intensity}</span></td>
+                        <td className="px-4 py-2.5">
                           {scan.risk_score != null ? (
                             <div className="flex items-center gap-2">
-                              <div className="w-16 h-1.5 bg-surface rounded-full overflow-hidden">
+                              <div className="w-12 sm:w-16 h-1 bg-surface rounded-full overflow-hidden">
                                 <div className="h-full rounded-full" style={{ width: `${scan.risk_score}%`, background: scoreColor(scan.risk_score) }} />
                               </div>
-                              <span className="text-xs font-mono text-muted">{scan.risk_score}</span>
+                              <span className="text-[10px] font-mono text-muted">{scan.risk_score}</span>
                             </div>
                           ) : <span className="text-xs text-dim">—</span>}
                         </td>
-                        <td className="px-4 py-3">
-                          <div className="flex items-center gap-1 text-xs">
+                        <td className="px-4 py-2.5 hidden sm:table-cell">
+                          <div className="flex items-center gap-1 text-[10px]">
                             {scan.summary?.critical > 0 && <span className="text-red-400 font-mono">{scan.summary.critical}C</span>}
                             {scan.summary?.high > 0 && <span className="text-orange-400 font-mono">{scan.summary.high}H</span>}
                             {(!scan.summary || scan.summary.total === 0) && <span className="text-dim">—</span>}
                           </div>
                         </td>
-                        <td className="px-4 py-3"><span className="text-xs text-muted font-mono">{scan.duration_seconds ? formatDuration(scan.duration_seconds) : "—"}</span></td>
-                        <td className="px-4 py-3">
+                        <td className="px-4 py-2.5 hidden lg:table-cell"><span className="text-[10px] text-muted font-mono">{scan.duration_seconds ? formatDuration(scan.duration_seconds) : "—"}</span></td>
+                        <td className="px-4 py-2.5 hidden xl:table-cell">
                           <div>
-                            <p className="text-xs text-muted">{formatDistanceToNow(new Date(scan.created_at), { addSuffix: true })}</p>
-                            <p className="text-[10px] text-dim">{format(new Date(scan.created_at), "MMM dd HH:mm")}</p>
+                            <p className="text-[10px] text-muted">{formatDistanceToNow(new Date(scan.created_at), { addSuffix: true })}</p>
                           </div>
                         </td>
-                        <td className="px-4 py-3">
-                          <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <td className="px-4 py-2.5 text-right">
+                          <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                             {scan.scan_type === "url" && (
-                              <button onClick={(e) => handleRescan(scan, e)} className="p-1.5 rounded-lg text-dim hover:text-accent hover:bg-accent/10 transition-colors" title="Re-scan">
-                                <RefreshCw className="w-3.5 h-3.5" />
+                              <button onClick={(e) => handleRescan(scan, e)} className="p-1 rounded-lg text-dim hover:text-accent hover:bg-accent/10 transition-colors" title="Re-scan">
+                                <RefreshCw className="w-3 h-3" />
                               </button>
                             )}
-                            <button onClick={(e) => handleDelete(scan.id, e)} className="p-1.5 rounded-lg text-dim hover:text-danger hover:bg-danger/10 transition-colors" title="Delete">
-                              <Trash2 className="w-3.5 h-3.5" />
+                            <button onClick={(e) => handleDelete(scan.id, e)} className="p-1 rounded-lg text-dim hover:text-danger hover:bg-danger/10 transition-colors" title="Delete">
+                              <Trash2 className="w-3 h-3" />
                             </button>
-                            <ChevronRight className="w-4 h-4 text-dim" />
+                            <ChevronRight className="w-3.5 h-3.5 text-dim" />
                           </div>
                         </td>
                       </tr>

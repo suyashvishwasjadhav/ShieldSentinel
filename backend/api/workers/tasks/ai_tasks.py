@@ -7,161 +7,107 @@ from models.scan import Finding
 
 logger = logging.getLogger(__name__)
 
-
-@celery_app.task(
-    name="workers.tasks.ai_tasks.generate_ai_fixes",
-    queue="ai",
-    max_retries=2,
-    default_retry_delay=30,
-)
-def generate_ai_fixes(scan_id: str):
+@celery_app.task(name="workers.tasks.ai_tasks.generate_scan_ai_fixes", queue="ai")
+def generate_scan_ai_fixes(scan_id: str):
     """
-    Generate AI code fixes for all critical/high/medium
-    findings. Runs after scan completes.
+    Fan-out task: Queues individual AI fix tasks for every finding in a scan.
     """
     db = SessionLocal()
     try:
-        from packages.ai.ai_fix_service \
-            import AIFixService
-        from packages.ai.waf_service \
-            import WAFService
-
-        fix_svc = AIFixService()
-        waf_svc = WAFService()
-
-        findings = db.query(Finding).filter(
+        from sqlalchemy import or_
+        query = db.query(Finding).filter(
             Finding.scan_id == uuid.UUID(scan_id),
             Finding.attack_worked == True,
-            Finding.severity.in_(
-                ["critical", "high", "medium"]
-            ),
-            Finding.ai_fix == None,
-        ).all()
-
-        logger.info(
-            f"Generating AI fixes for "
-            f"{len(findings)} findings "
-            f"in scan {scan_id}"
+            Finding.severity.in_(["critical", "high", "medium"]),
+            or_(
+                Finding.ai_fix == None,
+                Finding.ai_fix["status"].astext == "pending"
+            )
         )
-
-        for finding in findings:
-            try:
-                fix = fix_svc.generate_fix({
-                    "vuln_type":   finding.vuln_type,
-                    "severity":    finding.severity,
-                    "url":         finding.url,
-                    "file_path":   finding.file_path,
-                    "line_number": finding.line_number,
-                    "evidence":    finding.evidence or "",
-                    "description": finding.description or "",
-                    "money_loss_min":
-                        finding.money_loss_min,
-                    "money_loss_max":
-                        finding.money_loss_max,
-                })
-
-                finding.ai_fix = fix
-
-                # Update money loss from breach DB
-                if fix.get("money_loss_min") and \
-                   not finding.money_loss_min:
-                    finding.money_loss_min = \
-                        fix["money_loss_min"]
-                if fix.get("money_loss_max") and \
-                   not finding.money_loss_max:
-                    finding.money_loss_max = \
-                        fix["money_loss_max"]
-
-                if fix.get("layman_explanation") and \
-                   not finding.layman_explanation:
-                    finding.layman_explanation = \
-                        fix["layman_explanation"]
-
-                if fix.get("cvss_score") and \
-                   not finding.cvss_score:
-                    finding.cvss_score = \
-                        fix["cvss_score"]
-
-                db.commit()
-                logger.info(
-                    f"AI fix saved for "
-                    f"{finding.id} "
-                    f"({finding.vuln_type})"
-                )
-
-                # Rate limit — respect API quotas
-                time.sleep(1.2)
-
-            except Exception as e:
-                logger.error(
-                    f"AI fix failed for "
-                    f"{finding.id}: {e}"
-                )
-                # Always save fallback —
-                # never leave ai_fix=None
-                try:
-                    from packages.ai.ai_fix_service \
-                        import AIFixService
-                    finding.ai_fix = \
-                        AIFixService()._fallback_fix({
-                            "vuln_type":
-                                finding.vuln_type,
-                            "severity":
-                                finding.severity,
-                            "url":
-                                finding.url,
-                            "file_path":
-                                finding.file_path,
-                            "evidence":
-                                finding.evidence,
-                        })
-                    db.commit()
-                except Exception:
-                    pass
-                continue
-
-        # WAF rules for critical+high findings
-        waf_findings = db.query(Finding).filter(
-            Finding.scan_id == uuid.UUID(scan_id),
-            Finding.attack_worked == True,
-            Finding.severity.in_(
-                ["critical", "high"]
-            ),
-            Finding.waf_rule == None,
-        ).all()
-
-        logger.info(
-            f"Generating WAF rules for "
-            f"{len(waf_findings)} findings"
-        )
-
-        for finding in waf_findings:
-            try:
-                rules = waf_svc.generate_rules({
-                    "vuln_type":   finding.vuln_type,
-                    "url":         finding.url,
-                    "parameter":   finding.parameter,
-                    "evidence":    finding.evidence or "",
-                })
-                finding.waf_rule = rules
-                db.commit()
-                time.sleep(0.5)
-            except Exception as e:
-                logger.warning(
-                    f"WAF rule failed for "
-                    f"{finding.id}: {e}"
-                )
-                continue
-
-        logger.info(
-            f"AI fix generation complete "
-            f"for scan {scan_id}"
-        )
-
-    except Exception as e:
-        logger.error(
-            f"AI task failed for scan {scan_id}: {e}",
-            exc_info=True,
-        )
+        findings = query.all()
+        logger.info(f"🚀 Fan-out: Queuing {len(findings)} individual AI fixes for scan {scan_id}")
+        
+        for f in findings:
+            generate_single_finding_fix.apply_async(
+                args=[scan_id, str(f.id)],
+                queue="ai"
+            )
+        return {"status": "fan-out_complete", "count": len(findings)}
     finally:
         db.close()
+
+@celery_app.task(
+    name="workers.tasks.ai_tasks.generate_single_finding_fix",
+    queue="ai",
+    max_retries=2,
+    default_retry_delay=10
+)
+def generate_single_finding_fix(scan_id: str, finding_id: str):
+    """
+    Worker task: Performs actual AI analysis for ONE specific finding.
+    """
+    db = SessionLocal()
+    try:
+        from packages.ai.ai_fix_service import AIFixService
+        finding = db.query(Finding).filter(Finding.id == uuid.UUID(finding_id)).first()
+        if not finding:
+            return {"status": "error", "message": "Finding not found"}
+
+        # Prevent double-processing
+        if finding.ai_fix and finding.ai_fix.get("status") == "ready":
+            return {"status": "skipped", "reason": "already_ready"}
+
+        fix_svc = AIFixService()
+        logger.info(f"🧠 Processing AI fix for {finding.vuln_type} ({finding.id})")
+
+        try:
+            fix = fix_svc.generate_fix({
+                "vuln_type":   finding.vuln_type,
+                "severity":    finding.severity,
+                "url":         finding.url,
+                "file_path":   finding.file_path,
+                "line_number": finding.line_number,
+                "evidence":    finding.evidence or "",
+                "description": finding.description or "",
+                "money_loss_min": finding.money_loss_min,
+                "money_loss_max": finding.money_loss_max,
+            })
+
+            finding.ai_fix = fix
+            
+            # Metadata sync
+            if fix.get("money_loss_min") and not finding.money_loss_min:
+                finding.money_loss_min = fix["money_loss_min"]
+            if fix.get("money_loss_max") and not finding.money_loss_max:
+                finding.money_loss_max = fix["money_loss_max"]
+            if fix.get("layman_explanation") and not finding.layman_explanation:
+                finding.layman_explanation = fix["layman_explanation"]
+            if fix.get("cvss_score") and not finding.cvss_score:
+                finding.cvss_score = fix["cvss_score"]
+
+            db.commit()
+            logger.info(f"✅ Saved AI fix for {finding.id}")
+            return {"status": "completed", "finding_id": finding_id}
+
+        except Exception as e:
+            logger.error(f"❌ AI Fix Error: {e}")
+            # Fallback
+            fallback = fix_svc._fallback_fix({
+                "vuln_type": finding.vuln_type,
+                "severity": finding.severity,
+                "evidence": finding.evidence or ""
+            })
+            finding.ai_fix = fallback
+            db.commit()
+            return {"status": "fallback_saved"}
+
+    finally:
+        db.close()
+
+# Legacy entry point for compatibility with old code calls
+@celery_app.task(name="workers.tasks.ai_tasks.generate_ai_fixes", queue="ai")
+def generate_ai_fixes(scan_id: str, finding_id: str = None):
+    if finding_id:
+        return generate_single_finding_fix(scan_id, finding_id)
+    else:
+        return generate_scan_ai_fixes(scan_id)

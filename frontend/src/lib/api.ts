@@ -1,10 +1,10 @@
 import axios from "axios";
 import { auth } from "./auth";
 
-const API_URL = import.meta.env.VITE_API_URL || "";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
 export const api = axios.create({
-  baseURL: "/api/v1",
+  baseURL: `${API_URL}/api/v1`,
   headers: { "Content-Type": "application/json" },
   timeout: 30000,
   withCredentials: true,

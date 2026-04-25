@@ -5,7 +5,7 @@ import asyncio
 from datetime import datetime
 from typing import Dict, Any, Optional
 from playwright.async_api import async_playwright
-from packages.ai.llm_router import LLMRouter
+
 
 logger = logging.getLogger(__name__)
 
@@ -15,7 +15,9 @@ class VisualBotService:
     """
     
     def __init__(self):
-        self.router = LLMRouter()
+        from packages.ai.orchestrator import ai_orchestrator, AIRole
+        self.orchestrator = ai_orchestrator
+        self.role = AIRole.VISUAL_AUDIT
         self.upload_dir = os.getenv("UPLOAD_DIR", "/tmp/shieldsentinel/uploads")
         self.screenshot_dir = os.path.join(self.upload_dir, "screenshots")
         os.makedirs(self.screenshot_dir, exist_ok=True)
@@ -119,12 +121,11 @@ class VisualBotService:
         )
 
         try:
-            # Groq or OpenRouter via LLMRouter
-            # We wrap the sync chat_json in a thread if needed, but the router seems to use httpx synchronously.
-            # For simplicity in this env, we'll call it directly.
-            response = self.router.chat_json(
+            # Groq or OpenRouter via Orchestrator
+            response = self.orchestrator.chat_json(
+                role=self.role,
                 messages=[{"role": "user", "content": user_prompt}],
-                system=system_prompt
+                system_prompt=system_prompt
             )
             
             return {

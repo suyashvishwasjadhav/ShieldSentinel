@@ -17,6 +17,7 @@ from models.base import get_db
 from models.scan import Scan, Finding
 from models.user import User
 from core.dependencies import get_current_user
+from packages.ai.orchestrator import ai_orchestrator, AIRole
 
 logger = logging.getLogger(__name__)
 
@@ -30,15 +31,6 @@ REDIS_URL = os.getenv(
 )
 CHAT_TTL  = 86400  # 24 hours
 MAX_HIST  = 20
-
-OPENROUTER_BASE = os.getenv(
-    "OPENROUTER_BASE_URL",
-    "https://openrouter.ai/api/v1",
-).rstrip("/")
-SCAN_CHAT_OPENROUTER_MODEL = os.getenv(
-    "SCAN_CHAT_OPENROUTER_MODEL",
-    "nvidia/llama-3.1-nemotron-ultra-253b-v1:free",
-)
 
 redis_client = redis.from_url(
     REDIS_URL, decode_responses=True
@@ -78,97 +70,6 @@ def _save_history_safe(scan_id: str, history: list):
             "chat history write failed: %s",
             str(e)[:120],
         )
-
-
-def _openrouter_headers() -> dict:
-    return {
-        "Authorization":
-            f"Bearer {os.getenv('OPENROUTER_API_KEY', '')}",
-        "HTTP-Referer":
-            "https://shieldsentinel.io",
-        "X-Title": "ShieldSentinel",
-        "Content-Type": "application/json",
-    }
-
-
-async def _openrouter_chat_completion(
-    messages: list, system: str, max_tokens: int,
-) -> str:
-    msgs = []
-    if system:
-        msgs.append({
-            "role":    "system",
-            "content": system,
-        })
-    msgs.extend(messages)
-    async with httpx.AsyncClient(timeout=120.0) as client:
-        r = await client.post(
-            f"{OPENROUTER_BASE}/chat/completions",
-            headers=_openrouter_headers(),
-            json={
-                "model":       SCAN_CHAT_OPENROUTER_MODEL,
-                "messages":    msgs,
-                "max_tokens":  max_tokens,
-                "temperature": 0.2,
-            },
-        )
-        r.raise_for_status()
-        data = r.json()
-        if "error" in data:
-            raise RuntimeError(
-                data["error"].get("message", "OpenRouter error")
-            )
-        return (
-            data["choices"][0]
-                ["message"]["content"]
-        )
-
-
-async def _openrouter_stream_tokens(
-    history: list,
-    system: str,
-    max_tokens: int,
-    temperature: float,
-):
-    msgs = [{"role": "system", "content": system}] + history
-    async with httpx.AsyncClient(timeout=180.0) as client:
-        async with client.stream(
-            "POST",
-            f"{OPENROUTER_BASE}/chat/completions",
-            headers=_openrouter_headers(),
-            json={
-                "model":       SCAN_CHAT_OPENROUTER_MODEL,
-                "messages":    msgs,
-                "max_tokens":  max_tokens,
-                "temperature": temperature,
-                "stream":      True,
-            },
-        ) as resp:
-            resp.raise_for_status()
-            async for line in resp.aiter_lines():
-                if not line:
-                    continue
-                if line.startswith("data: "):
-                    payload = line[6:].strip()
-                elif line.startswith("data:"):
-                    payload = line[5:].strip()
-                else:
-                    continue
-                if payload == "[DONE]":
-                    break
-                try:
-                    obj = json.loads(payload)
-                except json.JSONDecodeError:
-                    continue
-                ch = obj.get("choices") or []
-                if not ch:
-                    continue
-                delta = ch[0].get("delta") or {}
-                piece = delta.get("content") or ""
-                if piece:
-                    yield piece
-
-
 def _build_context(
     scan: Scan, findings: list
 ) -> str:
@@ -297,38 +198,24 @@ async def chat(
         "content": req.message,
     })
 
-    reply = None
-    if os.getenv("OPENROUTER_API_KEY"):
-        try:
-            reply = await _openrouter_chat_completion(
-                history, system, 800,
-            )
-        except Exception as e:
-            logger.warning(
-                "OpenRouter scan chat failed, "
-                "fallback to router: %s",
-                str(e)[:120],
-            )
-
-    if reply is None:
-        from packages.ai.llm_router import LLMRouter
-        try:
-            reply = LLMRouter().chat(
-                messages=history,
-                system=system,
-                max_tokens=800,
-            )
-        except Exception as e:
-            err_detail = str(e)[:150]
-            logger.error(
-                "Chat failed for scan %s: %s",
-                scan_id, err_detail,
-            )
-            raise HTTPException(
-                500,
-                f"AI analysis temporarily unavailable: "
-                f"{err_detail}",
-            ) from e
+    try:
+        reply = ai_orchestrator.chat(
+            role=AIRole.SCAN_CHAT,
+            messages=history,
+            system_prompt=system,
+            max_tokens=800,
+            temperature=0.3,
+        )
+    except Exception as e:
+        err_detail = str(e)[:150]
+        logger.error(
+            "Chat failed for scan %s: %s",
+            scan_id, err_detail,
+        )
+        raise HTTPException(
+            500,
+            f"AI analysis temporarily unavailable: {err_detail}",
+        ) from e
 
     history.append({
         "role":    "assistant",
@@ -373,79 +260,18 @@ async def chat_stream(
 
     async def event_stream():
         full_response = ""
-        or_key = os.getenv("OPENROUTER_API_KEY", "")
-
-        if or_key:
-            try:
-                async for token in _openrouter_stream_tokens(
-                    history, system, 800, 0.3,
-                ):
-                    full_response += token
-                    yield (
-                        f"data: "
-                        f"{json.dumps({'token': token})}"
-                        f"\n\n"
-                    )
-            except Exception as e:
-                logger.warning(
-                    "OpenRouter stream failed: %s",
-                    str(e)[:120],
-                )
-                if not full_response:
-                    full_response = ""
-
-        if not full_response and os.getenv(
-            "GROQ_API_KEY", ""
-        ):
-            try:
-                from groq import Groq
-                client = Groq(
-                    api_key=os.getenv("GROQ_API_KEY", ""),
-                )
-                msgs = [
-                    {"role": "system", "content": system}
-                ] + history
-
-                stream = client.chat.completions.create(
-                    model="llama-3.3-70b-versatile",
-                    messages=msgs,
-                    max_tokens=800,
-                    stream=True,
-                    temperature=0.3,
-                )
-                for chunk in stream:
-                    delta = (
-                        chunk.choices[0]
-                             .delta.content or ""
-                    )
-                    if delta:
-                        full_response += delta
-                        yield (
-                            f"data: "
-                            f"{json.dumps({'token': delta})}"
-                            f"\n\n"
-                        )
-
-            except Exception:
-                try:
-                    from packages.ai.llm_router \
-                        import LLMRouter
-                    full_response = LLMRouter().chat(
-                        history, system, 800
-                    )
-                    for char in full_response:
-                        yield (
-                            f"data: "
-                            f"{json.dumps({'token': char})}"
-                            f"\n\n"
-                        )
-                        await asyncio.sleep(0.008)
-                except Exception as e:
-                    yield (
-                        f"data: "
-                        f"{json.dumps({'error': str(e)})}"
-                        f"\n\n"
-                    )
+        try:
+            async for token in ai_orchestrator.stream_tokens(
+                role=AIRole.SCAN_CHAT,
+                messages=history,
+                system_prompt=system,
+                max_tokens=800,
+                temperature=0.3,
+            ):
+                full_response += token
+                yield f"data: {json.dumps({'token': token})}\n\n"
+        except Exception as e:
+            yield f"data: {json.dumps({'error': str(e)})}\n\n"
 
         if full_response:
             history.append({

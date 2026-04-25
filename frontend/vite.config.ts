@@ -16,6 +16,7 @@ export default defineConfig({
     port: 9998,
     strictPort: true,
     host: "0.0.0.0",
+    allowedHosts: ["avulsed-jenine-jurally.ngrok-free.dev"],
     proxy: {
       "/api": {
         target: (typeof process !== "undefined" ? process.env.VITE_PROXY_TARGET : null) || "http://127.0.0.1:9997",

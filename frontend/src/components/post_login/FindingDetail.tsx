@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Copy, Check, AlertTriangle, Shield,
@@ -116,62 +116,94 @@ export function FindingDetail({
   finding,
 }: FindingDetailProps) {
   const [fixData, setFixData] = useState<any>(
-    finding.ai_fix && finding.ai_fix.status !==
-    "pending"
-      ? {
-          status: "ready",
-          ai_fix: finding.ai_fix,
-          waf_rule: finding.waf_rule,
-        }
+    finding.ai_fix && finding.ai_fix.status === "ready"
+      ? { status: "ready", ai_fix: finding.ai_fix, waf_rule: finding.waf_rule }
       : null
   );
-  const [loadingFix, setLoadingFix] = useState(
-    !fixData && finding.attack_worked &&
-    ["critical", "high", "medium"].includes(
-      finding.severity
-    )
-  );
-  const [activeWafTab, setActiveWafTab] =
-    useState("modsecurity");
-  const [markedFixed, setMarkedFixed] =
-    useState(!!finding.marked_fixed_at);
-  const [verifyResult, setVerifyResult] =
-    useState<any>(null);
-  const [verifying, setVerifying] = useState(false);
 
-  const fix = fixData?.ai_fix;
+  // ── Manual generation state (NOT auto-triggered) ──────────────
+  const [loadingFix, setLoadingFix] = useState(
+    finding.ai_fix && finding.ai_fix.status === "pending"
+  );
+  const [generating, setGenerating] = useState(false);
+  const canGenerate =
+    !fixData &&
+    !loadingFix &&
+    !generating &&
+    finding.attack_worked &&
+    ["critical", "high", "medium"].includes(finding.severity);
+
+  const [activeWafTab, setActiveWafTab] = useState("modsecurity");
+  const [markedFixed, setMarkedFixed] = useState(!!finding.marked_fixed_at);
+  const [verifyResult, setVerifyResult] = useState<any>(null);
+  const [verifying, setVerifying] = useState(false);
+  const [pollError, setPollError] = useState(false);
+
+  // Auto-poll if we start in a pending state
+  useState(() => {
+    if (loadingFix) {
+      startPolling();
+    }
+  });
+
+  const fix = fixData?.ai_fix || (finding.ai_fix?.status === "ready" ? finding.ai_fix : null);
   const waf = fixData?.waf_rule || finding.waf_rule;
 
-  // Poll for AI fix
-  useEffect(() => {
-    if (!loadingFix) return;
+  async function startPolling() {
+    setPollError(false);
     let attempts = 0;
-    const MAX = 24;
+    const MAX = 24; // 120s timeout (24 attempts * 5s)
 
     const poll = async () => {
       try {
-        const { data } = await api.get(
-          `/findings/${finding.id}/fix`
-        );
-        if (data.status === "ready" && data.ai_fix &&
-            data.ai_fix.status !== "pending") {
-          setFixData(data);
+        const { data: d } = await api.get(`/findings/${finding.id}/fix`);
+        if (d.status === "ready" && d.ai_fix && d.ai_fix.status === "ready") {
+          setFixData(d);
           setLoadingFix(false);
+          setGenerating(false);
           return;
         }
         attempts++;
         if (attempts >= MAX) {
           setLoadingFix(false);
+          setGenerating(false);
+          setPollError(true);
           return;
         }
         setTimeout(poll, 5000);
       } catch {
         setLoadingFix(false);
+        setGenerating(false);
+        setPollError(true);
       }
     };
-
     poll();
-  }, [finding.id, loadingFix]);
+  }
+
+  // ── On-demand: called only when user clicks the button ────────
+  const handleGenerateFix = async () => {
+    if (generating || loadingFix) return;
+    setGenerating(true);
+    setPollError(false);
+
+    try {
+      const { data } = await api.get(`/findings/${finding.id}/fix`);
+      if (data.status === "ready" && data.ai_fix?.status === "ready") {
+        setFixData(data);
+        setGenerating(false);
+        return;
+      }
+
+      // Backend is generating — start polling
+      setGenerating(false);
+      setLoadingFix(true);
+      startPolling();
+    } catch {
+      toast.error("Could not start AI generation");
+      setGenerating(false);
+      setPollError(true);
+    }
+  };
 
   const handleMarkFixed = async () => {
     try {
@@ -358,21 +390,60 @@ export function FindingDetail({
         </div>
       )}
 
+      {/* ── AI Generation ─────────────────────────────────── */}
+      {(canGenerate || generating) && !loadingFix && (
+        <div className="bg-accent/5 border border-accent/20
+                        rounded-xl p-4 text-center">
+          {generating ? (
+            <div className="flex flex-col items-center gap-2">
+              <div className="w-5 h-5 border-2 border-accent border-t-transparent rounded-full animate-spin" />
+              <p className="text-xs text-muted">Preparing AI engine...</p>
+            </div>
+          ) : (
+            <>
+              <p className="text-xs text-muted mb-3">
+                🤖 AI analysis available for this finding
+              </p>
+              <button
+                onClick={handleGenerateFix}
+                className="inline-flex items-center gap-2 px-4 py-2
+                           bg-accent hover:bg-accent/90 text-white
+                           text-xs font-medium rounded-lg
+                           transition-all active:scale-95"
+              >
+                ✨ Generate AI Analysis
+              </button>
+            </>
+          )}
+        </div>
+      )}
+
       {loadingFix ? (
-        <div className="bg-accent/5 border
-                        border-accent/20 rounded-xl
-                        p-4 text-center">
-          <div className="w-5 h-5 border-2
-                          border-accent
-                          border-t-transparent
-                          rounded-full animate-spin
-                          mx-auto mb-2" />
-          <p className="text-sm text-muted">
+        <div className="bg-accent/5 border border-accent/20 rounded-xl p-6 text-center">
+          <svg className="animate-spin w-8 h-8 text-accent mx-auto mb-4" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <p className="text-sm font-medium text-text">
             Generating AI analysis...
           </p>
-          <p className="text-xs text-dim mt-0.5">
+          <p className="text-xs text-muted mt-1.5">
             Usually takes 30–60 seconds
           </p>
+        </div>
+      ) : pollError ? (
+        <div className="bg-danger/5 border border-danger/20 rounded-xl p-6 text-center">
+          <AlertTriangle className="w-8 h-8 text-danger mx-auto mb-3 opacity-50" />
+          <p className="text-sm font-medium text-text">AI Analysis timed out after 120s</p>
+          <p className="text-xs text-muted mt-1 mb-4">
+            The AI engine is busy. Please try again or check your API limits.
+          </p>
+          <button
+            onClick={handleGenerateFix}
+            className="text-xs font-bold text-accent uppercase tracking-wider hover:underline"
+          >
+            ↻ Retry Generation
+          </button>
         </div>
       ) : fix?.defense_examples?.length > 0 ? (
         <div>

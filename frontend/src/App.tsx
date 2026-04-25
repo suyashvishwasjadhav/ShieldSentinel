@@ -5,6 +5,7 @@ import { ProtectedRoute } from "./components/shared/ProtectedRoute";
 import { ErrorBoundary } from "./components/shared/ErrorBoundary";
 import { useAuth } from "./contexts/AuthContext";
 import { LandingNavbar } from "./components/pre_login/LandingNavbar";
+import ScrollToTop from "./components/shared/ScrollToTop";
 
 // Lazy pages – Marketing
 const Home         = lazy(() => import("./pages/marketing/Home"));
@@ -13,6 +14,7 @@ const Pricing      = lazy(() => import("./pages/marketing/Pricing"));
 const Login        = lazy(() => import("./pages/marketing/Login"));
 const Signup       = lazy(() => import("./pages/marketing/Signup"));
 const FAQ          = lazy(() => import("./pages/marketing/FAQ"));
+const Products     = lazy(() => import("./pages/marketing/Products"));
 const NotFound     = lazy(() => import("./pages/marketing/NotFound"));
 
 // Lazy pages – Application (Post-login)
@@ -84,10 +86,11 @@ const AppShellRoute = ({ children }: { children: React.ReactNode }) => (
 export default function App() {
   const { isLoggedIn } = useAuth();
   const location = useLocation();
-  const isMarketingPage = ["/", "/home", "/about", "/pricing", "/faq"].includes(location.pathname);
+  const isMarketingPage = ["/", "/home", "/about", "/pricing", "/faq", "/products"].includes(location.pathname);
 
   return (
     <ErrorBoundary>
+      <ScrollToTop />
       <NavigationProgress />
       {isMarketingPage && <LandingNavbar />}
       
@@ -101,6 +104,7 @@ export default function App() {
             <Route path="/about" element={<AnimatedRoute><About /></AnimatedRoute>} />
             <Route path="/pricing" element={<AnimatedRoute><Pricing /></AnimatedRoute>} />
             <Route path="/faq" element={<AnimatedRoute><FAQ /></AnimatedRoute>} />
+            <Route path="/products" element={<AnimatedRoute><Products /></AnimatedRoute>} />
 
             {/* ── Auth Pages ── */}
             <Route path="/login" element={

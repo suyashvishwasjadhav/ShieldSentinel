@@ -117,7 +117,7 @@ export function Mission() {
   return (
     <div ref={wrapperRef} style={{ height: "450vh" }}>
       <div
-        className="sticky top-0 min-h-screen flex flex-col items-center justify-center overflow-hidden"
+        className="sticky top-0 min-h-screen flex flex-col items-center justify-center overflow-visible"
         style={{ background: "transparent" }}
       >
         {/* ── Content ── */}
@@ -144,7 +144,7 @@ export function Mission() {
           <div
             ref={headingRef}
             className="mb-8 leading-[0.88] tracking-tighter font-black"
-            style={{ fontSize: "clamp(3.5rem, 11vw, 10rem)", perspective: "1000px" }}
+            style={{ fontSize: "clamp(2.5rem, 9vw, 10rem)", perspective: "1000px" }}
           >
             <div style={{ display: "block", color: "var(--text)" }}>
               <CharSpans text="Security" dataGroup="line1" />
@@ -165,7 +165,7 @@ export function Mission() {
           {/* Subtitle */}
           <p
             ref={subRef}
-            className="text-xl sm:text-2xl max-w-2xl mx-auto font-medium leading-relaxed mb-16"
+            className="text-lg sm:text-2xl max-w-2xl mx-auto font-medium leading-relaxed mb-12 sm:mb-16 px-4"
             style={{ color: "var(--muted)", willChange: "transform, opacity" }}
           >
             Our mission is to democratize offensive security — blending human-level
@@ -185,7 +185,7 @@ export function Mission() {
                 style={{ background: "var(--card)", willChange: "transform, opacity" }}
               >
                 <span
-                  className="text-4xl sm:text-5xl font-black mb-1"
+                  className="text-3xl sm:text-5xl font-black mb-1"
                   style={{ color: i === 0 ? "var(--accent)" : "var(--text)" }}
                 >
                   {s.value}
