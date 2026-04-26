@@ -22,11 +22,14 @@ const storage = (() => {
 })();
 
 export const auth = {
-  saveToken: (token: string) => {}, // Tokens are now handled via HttpOnly Cookies
+  saveToken: (token: string) =>
+    storage.setItem("ss_token", token),
 
-  getToken: (): string | null => null,
+  getToken: (): string | null =>
+    storage.getItem("ss_token"),
 
-  removeToken: () => {},
+  removeToken: () =>
+    storage.removeItem("ss_token"),
 
   saveUser: (user: User) =>
     storage.setItem(USER_KEY, JSON.stringify(user)),
