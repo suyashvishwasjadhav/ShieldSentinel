@@ -144,9 +144,16 @@ async def health_services():
     except Exception:
         pass
 
+    def fix_redis_url(url: str) -> str:
+        if url.startswith("rediss://") and "ssl_cert_reqs" not in url:
+            separator = "&" if "?" in url else "?"
+            return f"{url}{separator}ssl_cert_reqs=none"
+        return url
+
     try:
+        redis_url = fix_redis_url(os.getenv("REDIS_URL", "redis://redis:6379/0"))
         r = sync_redis.from_url(
-            os.getenv("REDIS_URL", "redis://redis:6379/0"),
+            redis_url,
             socket_timeout=2,
             socket_connect_timeout=2,
         )
@@ -198,8 +205,14 @@ async def scan_websocket(
     scan_id: str,
 ):
     await ws_manager.connect(scan_id, websocket)
+    def fix_url(url: str) -> str:
+        if url.startswith("rediss://") and "ssl_cert_reqs" not in url:
+            sep = "&" if "?" in url else "?"
+            return f"{url}{sep}ssl_cert_reqs=none"
+        return url
+
     redis_client = aioredis.from_url(
-        os.getenv("REDIS_URL", "redis://redis:6379/0")
+        fix_url(os.getenv("REDIS_URL", "redis://redis:6379/0"))
     )
 
     try:

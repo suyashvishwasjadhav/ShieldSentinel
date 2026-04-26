@@ -3,8 +3,14 @@ from celery import Celery
 from celery.schedules import crontab
 from kombu import Queue
 
-broker_url = os.getenv("CELERY_BROKER_URL", "redis://redis:6379/0")
-result_backend = os.getenv("CELERY_RESULT_BACKEND", "redis://redis:6379/1")
+def fix_redis_url(url: str) -> str:
+    if url.startswith("rediss://") and "ssl_cert_reqs" not in url:
+        separator = "&" if "?" in url else "?"
+        return f"{url}{separator}ssl_cert_reqs=none"
+    return url
+
+broker_url = fix_redis_url(os.getenv("CELERY_BROKER_URL", "redis://redis:6379/0"))
+result_backend = fix_redis_url(os.getenv("CELERY_RESULT_BACKEND", "redis://redis:6379/1"))
 
 celery_app = Celery(
     "shieldsentinel",
