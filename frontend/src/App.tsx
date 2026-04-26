@@ -1,6 +1,7 @@
 import { Suspense, lazy } from "react";
 import { Routes, Route, useLocation, Navigate } from "react-router-dom";
 import { motion } from "framer-motion";
+import { Analytics } from "@vercel/analytics/react";
 import { ProtectedRoute } from "./components/shared/ProtectedRoute";
 import { ErrorBoundary } from "./components/shared/ErrorBoundary";
 import { useAuth } from "./contexts/AuthContext";
@@ -163,6 +164,7 @@ export default function App() {
             } />
           </Routes>
       </Suspense>
+      <Analytics />
     </ErrorBoundary>
   );
 }
