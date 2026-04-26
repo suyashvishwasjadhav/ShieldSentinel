@@ -35,6 +35,7 @@ class UrlScanRequest(BaseModel):
     selected_attacks: List[str] = []
     ownership_confirmed: bool = False
     estimated_asset_value: Optional[int] = None
+    scan_password: str
 
     @field_validator("target_url")
     @classmethod
@@ -92,6 +93,7 @@ class GitHubScanRequest(BaseModel):
     selected_attacks: List[str] = []
     ownership_confirmed: bool = False
     estimated_asset_value: Optional[int] = None
+    scan_password: str
 
     @field_validator("repo_url")
     @classmethod

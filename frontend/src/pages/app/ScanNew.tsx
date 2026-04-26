@@ -111,6 +111,7 @@ export default function ScanNew() {
     });
   const [attackSearch, setAttackSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const [scanPassword, setScanPassword] = useState("");
 
   // URL tab state
   const [url, setUrl] = useState("");
@@ -191,9 +192,9 @@ export default function ScanNew() {
     if (file) handleFile(file);
   };
 
-  // ── Submit handlers ───────────────────────────────
   const canSubmit = () => {
     if (!confirmed) return false;
+    if (!scanPassword) return false;
     if (scanMode === "custom" && selectedAttacks[tab].length === 0) return false;
     if (tab === "url") return !!url && !urlError;
     if (tab === "zip") return !!zipFile && !zipError;
@@ -247,6 +248,7 @@ export default function ScanNew() {
           selected_attacks: scanMode === "custom" ? selectedAttacks.url : [],
           ownership_confirmed: true,
           estimated_asset_value: isNaN(av as any) ? null : av,
+          scan_password: scanPassword,
         });
 
       } else if (tab === "zip") {
@@ -260,6 +262,7 @@ export default function ScanNew() {
         if (av !== null && !isNaN(av)) {
           form.append("estimated_asset_value", av.toString());
         }
+        form.append("scan_password", scanPassword);
         resp = await api.post("/scans/zip", form, {
           headers: { "Content-Type": "multipart/form-data" },
         });
@@ -271,6 +274,7 @@ export default function ScanNew() {
           selected_attacks: scanMode === "custom" ? selectedAttacks.github : [],
           ownership_confirmed: true,
           estimated_asset_value: isNaN(av as any) ? null : av,
+          scan_password: scanPassword,
         });
       }
 
@@ -651,6 +655,21 @@ export default function ScanNew() {
                   </div>
                 </div>
               )}
+
+              {/* ── Scan Password ─────── */}
+              <div>
+                <label className="block text-xs text-muted uppercase tracking-wider mb-2">Scan Passcode (Required)</label>
+                <div className="relative">
+                  <Shield className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-dim" />
+                  <input
+                    type="password"
+                    value={scanPassword}
+                    onChange={e => setScanPassword(e.target.value)}
+                    placeholder="Enter scan password"
+                    className="w-full bg-surface border border-white/10 rounded-xl pl-9 pr-4 py-2.5 text-sm outline-none focus:border-accent"
+                  />
+                </div>
+              </div>
 
               {/* ── Asset value (optional) ─────── */}
               <div>

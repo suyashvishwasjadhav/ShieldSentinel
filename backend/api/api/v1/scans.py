@@ -243,6 +243,18 @@ def _get_or_create_ide_session_for_scan(
     return session
 
 
+def _verify_scan_password(password: Optional[str]):
+    required_password = os.getenv("SCAN_PASSWORD")
+    if not required_password:
+        # If not set in env, we allow it (for local dev) or you can choose to block it
+        return
+    if password != required_password:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Invalid scan password. Access denied."
+        )
+
+
 # ── POST /api/v1/scans/url ────────────────────────────
 @router.post("/url", response_model=ScanResponse)
 async def start_url_scan(
@@ -250,6 +262,7 @@ async def start_url_scan(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    _verify_scan_password(payload.scan_password)
     try:
         try:
             scan_mode, selected_attacks = resolve_selected_attacks(
@@ -315,7 +328,9 @@ async def start_zip_scan(
     selected_attacks: Optional[str] = Form(None),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
+    scan_password: str = Form(...),
 ):
+    _verify_scan_password(scan_password)
     # Validate
     if ownership_confirmed.lower() != "true":
         raise HTTPException(
@@ -443,6 +458,7 @@ async def start_github_scan(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    _verify_scan_password(payload.scan_password)
     from packages.scanner.github_service import GitHubService
 
     try:
