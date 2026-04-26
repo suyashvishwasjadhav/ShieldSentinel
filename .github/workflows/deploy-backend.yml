@@ -47,6 +47,7 @@ jobs:
           service: shieldsentinel-api
           image: ${{ env.GAR_LOCATION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/${{ env.IMAGE }}:${{ github.sha }}
           region: ${{ env.REGION }}
+          flags: --service-account=github-deployer@${{ env.PROJECT_ID }}.iam.gserviceaccount.com
           env_vars: |
             ENVIRONMENT=production
             SERVICE_TYPE=api
@@ -69,7 +70,7 @@ jobs:
           image: ${{ env.GAR_LOCATION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/${{ env.IMAGE }}:${{ github.sha }}
           region: ${{ env.REGION }}
           # Worker needs no ingress but needs more memory/CPU for scans
-          flags: --no-allow-unauthenticated --cpu=2 --memory=4Gi --no-cpu-throttling
+          flags: --no-allow-unauthenticated --cpu=2 --memory=4Gi --no-cpu-throttling --service-account=github-deployer@${{ env.PROJECT_ID }}.iam.gserviceaccount.com
           env_vars: |
             ENVIRONMENT=production
             SERVICE_TYPE=worker
