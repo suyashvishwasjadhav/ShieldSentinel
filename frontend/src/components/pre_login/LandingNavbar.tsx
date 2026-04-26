@@ -461,7 +461,7 @@ export function LandingNavbar() {
     { name: "Products", href: "/products" },
     { name: "Pricing", href: "/pricing" },
     { name: "FAQ", href: "/faq" },
-    // { name: "About", href: "/about" },
+    { name: "About", href: "/about" },
   ];
 
   const handleScrollTo = (href: string) => {
