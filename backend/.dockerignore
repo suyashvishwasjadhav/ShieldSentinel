@@ -35,9 +35,7 @@ Thumbs.db
 # Project specific
 backend/compose/postgres_data
 backend/compose/redis_data
-backend/scripts/
 backend/k8s/
-scripts/
 api/tests/
 packages/docs/
 frontend/node_modules/
