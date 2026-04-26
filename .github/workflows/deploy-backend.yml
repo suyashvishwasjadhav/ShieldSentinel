@@ -64,6 +64,7 @@ jobs:
             NVIDIA_API_KEY=${{ secrets.NVIDIA_API_KEY }}
             MISTRAL_API_KEY=${{ secrets.MISTRAL_API_KEY }}
             SCAN_PASSWORD=${{ secrets.SCAN_PASSWORD }}
+            ALLOWED_ORIGINS=${{ secrets.ALLOWED_ORIGINS }}
 
       - name: Deploy Worker to Cloud Run
         id: deploy-worker
@@ -91,6 +92,7 @@ jobs:
             NVIDIA_API_KEY=${{ secrets.NVIDIA_API_KEY }}
             MISTRAL_API_KEY=${{ secrets.MISTRAL_API_KEY }}
             SCAN_PASSWORD=${{ secrets.SCAN_PASSWORD }}
+            ALLOWED_ORIGINS=${{ secrets.ALLOWED_ORIGINS }}
 
       - name: Show Output
         run: echo "API URL is ${{ steps.deploy-api.outputs.url }}"
