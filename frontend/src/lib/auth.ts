@@ -10,6 +10,17 @@ export interface User {
   is_verified: boolean;
 }
 
+// Use sessionStorage so login works in Private/Incognito mode too
+const storage = (() => {
+  try {
+    localStorage.setItem("__test__", "1");
+    localStorage.removeItem("__test__");
+    return localStorage;
+  } catch {
+    return sessionStorage;
+  }
+})();
+
 export const auth = {
   saveToken: (token: string) => {}, // Tokens are now handled via HttpOnly Cookies
 
@@ -18,22 +29,22 @@ export const auth = {
   removeToken: () => {},
 
   saveUser: (user: User) =>
-    localStorage.setItem(USER_KEY, JSON.stringify(user)),
+    storage.setItem(USER_KEY, JSON.stringify(user)),
 
   getUser: (): User | null => {
-    const raw = localStorage.getItem(USER_KEY);
+    const raw = storage.getItem(USER_KEY);
     if (!raw) return null;
     try { return JSON.parse(raw); }
     catch { return null; }
   },
 
   removeUser: () =>
-    localStorage.removeItem(USER_KEY),
+    storage.removeItem(USER_KEY),
 
   isLoggedIn: (): boolean =>
-    !!localStorage.getItem(USER_KEY),
+    !!storage.getItem(USER_KEY),
 
   logout: () => {
-    localStorage.removeItem(USER_KEY);
+    storage.removeItem(USER_KEY);
   },
 };
