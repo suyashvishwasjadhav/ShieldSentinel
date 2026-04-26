@@ -146,7 +146,9 @@ async def health_services():
 
     try:
         r = sync_redis.from_url(
-            os.getenv("REDIS_URL", "redis://redis:6379/0")
+            os.getenv("REDIS_URL", "redis://redis:6379/0"),
+            socket_timeout=2,
+            socket_connect_timeout=2,
         )
         r.ping()
         results["redis"] = True
