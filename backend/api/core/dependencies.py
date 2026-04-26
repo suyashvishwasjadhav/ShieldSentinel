@@ -58,7 +58,12 @@ def _extract_token(
     if credentials:
         return credentials.credentials
 
-    # 2. Check Cookie
+    # 2. Check Query Param (for images/downloads)
+    token_param = request.query_params.get("token")
+    if token_param:
+        return token_param
+
+    # 3. Check Cookie
     return request.cookies.get("ss_access_token")
 
 

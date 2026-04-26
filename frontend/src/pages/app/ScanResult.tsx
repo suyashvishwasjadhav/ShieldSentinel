@@ -21,6 +21,7 @@ import { SeverityBadge, StatusBadge } from "../../components/ui/Badge";
 import { ProgressBar } from "../../components/ui/ProgressBar";
 import { SkeletonCard } from "../../components/ui/Skeleton";
 import { api } from "../../lib/api";
+import { auth } from "../../lib/auth";
 import {
   format, formatDistanceToNow, formatDuration,
   intervalToDuration
@@ -208,6 +209,7 @@ function FindingRow({ finding }: { finding: Finding }) {
 export default function ScanResult() {
   const { scanId } = useParams<{ scanId: string }>();
   const navigate = useNavigate();
+  const token = auth.getToken();
 
   const [scan, setScan] = useState<ScanData | null>(null);
   const [findings, setFindings] = useState<Finding[]>([]);
@@ -1235,7 +1237,7 @@ export default function ScanResult() {
                       <div className="relative group aspect-video bg-black/20">
                         {scan.visual_intelligence.desktop_screenshot ? (
                           <img
-                            src={`${api.defaults.baseURL}/scans/${scan.id}/screenshot/${scan.visual_intelligence.desktop_screenshot}`}
+                            src={`${api.defaults.baseURL}/scans/${scan.id}/screenshot/${scan.visual_intelligence.desktop_screenshot}?token=${token}`}
                             alt="Desktop Preview"
                             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                           />
@@ -1262,7 +1264,7 @@ export default function ScanResult() {
                       <div className="relative group aspect-video bg-black/20 flex justify-center">
                         {scan.visual_intelligence.mobile_screenshot ? (
                           <img
-                            src={`${api.defaults.baseURL}/scans/${scan.id}/screenshot/${scan.visual_intelligence.mobile_screenshot}`}
+                            src={`${api.defaults.baseURL}/scans/${scan.id}/screenshot/${scan.visual_intelligence.mobile_screenshot}?token=${token}`}
                             alt="Mobile Preview"
                             className="h-full object-contain transition-transform duration-500 group-hover:scale-105"
                           />
@@ -1360,7 +1362,7 @@ export default function ScanResult() {
                             <div className="relative mb-3">
                               <div className="aspect-video rounded-xl border border-white/10 overflow-hidden bg-black/40">
                                 <img
-                                  src={`${api.defaults.baseURL}/scans/${scan.id}/screenshot/${step.screenshot}`}
+                                  src={`${api.defaults.baseURL}/scans/${scan.id}/screenshot/${step.screenshot}?token=${token}`}
                                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                                   alt={`Step ${idx}`}
                                 />
