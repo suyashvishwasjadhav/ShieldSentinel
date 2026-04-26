@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "react-hot-toast";
 import { GoogleOAuthProvider } from "@react-oauth/google";
+import { SpeedInsights } from "@vercel/speed-insights/react";
 import { AuthProvider } from "./contexts/AuthContext";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import App from "./App";
@@ -40,6 +41,7 @@ ReactDOM.createRoot(
             <AuthProvider>
               <ErrorBoundary>
                 <App />
+                <SpeedInsights />
                 <Toaster
                   position="bottom-right"
                   toastOptions={{
