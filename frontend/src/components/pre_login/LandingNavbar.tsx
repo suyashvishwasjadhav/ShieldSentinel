@@ -67,7 +67,7 @@ function AnimatedLogo() {
         ref={shieldRef}
         whileHover={{ rotate: [0, -12, 12, -6, 0], scale: 1.1 }}
         className="w-9 h-9 rounded-xl bg-accent/20 flex items-center justify-center
-          border border-accent/30 shadow-[0_0_20px_rgba(var(--accent-rgb),0.35)] relative z-20"
+          border border-accent/40 shadow-[0_0_30px_rgba(var(--accent-rgb),0.6)] relative z-20"
       >
         <Shield className="w-5 h-5 text-accent" />
       </motion.div>

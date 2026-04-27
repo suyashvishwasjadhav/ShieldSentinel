@@ -11,7 +11,7 @@
   --card-hover:    #e5e7eb;
   --border:        #e5e7eb;
   --border-hover:  #d1d5db;
-  --accent:        #d50707ff; /* Bright Green */
+  --accent:        #0b2803; /* Bright Green */
   /* --accent:        #14b8a6;  */
 
   --accent-rgb:    0, 255, 8;
@@ -31,9 +31,9 @@
   --card-hover:    #181818;
   --border:        #1f1f1f;
   --border-hover:  #2d2d2d;
-  --accent:        #14b8a6; /* Premium Teal */
-  --accent-rgb:    20, 184, 166;
-  --accent-glow:   rgba(20, 184, 166, 0.15);
+  --accent:        #e11d48; /* Crimson Red */
+  --accent-rgb:    225, 29, 72;
+  --accent-glow:   rgba(225, 29, 72, 0.15);
   --text:          #fafafa;
   --muted:         #a1a1aa;
   --dim:           #52525b;

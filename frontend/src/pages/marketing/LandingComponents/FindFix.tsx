@@ -94,7 +94,7 @@ function FindFix({ onComplete }: { onComplete?: () => void }) {
             transform: "translate(-50%, -50%)",
             width: 700, height: 500,
             borderRadius: "50%",
-            background: "radial-gradient(ellipse, rgba(var(--accent-rgb),0.1) 0%, transparent 68%)",
+            background: "radial-gradient(ellipse, rgba(var(--accent-rgb),0.22) 0%, transparent 68%)",
             pointerEvents: "none",
           }}
         />
@@ -119,8 +119,8 @@ function FindFix({ onComplete }: { onComplete?: () => void }) {
             style={{
               width: "100%",
               height: "100%",
-              background: "linear-gradient(90deg, transparent 0%, var(--accent) 35%, var(--accent-hover, #2dd4bf) 65%, transparent 100%)",
-              boxShadow: "0 0 18px 5px rgba(var(--accent-rgb),0.45)",
+              background: "linear-gradient(90deg, transparent 0%, var(--accent) 35%, #f43f5e 65%, transparent 100%)",
+              boxShadow: "0 0 25px 8px rgba(var(--accent-rgb),0.6)",
             }}
           />
         </div>
@@ -242,7 +242,7 @@ function FindFix({ onComplete }: { onComplete?: () => void }) {
             style={{
               height: 1,
               background:
-                "linear-gradient(90deg, transparent, rgba(var(--accent-rgb),0.45) 30%, rgba(var(--accent-hover-rgb, 45, 212, 191),0.45) 70%, transparent)",
+                "linear-gradient(90deg, transparent, rgba(var(--accent-rgb),0.45) 30%, rgba(244, 63, 94, 0.45) 70%, transparent)",
               margin: "0.4em auto 0.32em",
               maxWidth: 560,
               width: "100%"

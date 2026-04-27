@@ -248,7 +248,7 @@ export function AttackVectors() {
                         style={{
                           width: `${feat.severity}%`,
                           background: feat.severity === 100
-                            ? "linear-gradient(90deg, var(--accent), var(--accent-hover, #2dd4bf))"
+                            ? "linear-gradient(90deg, var(--accent), #f43f5e)"
                             : "linear-gradient(90deg, rgba(var(--accent-rgb),0.6), var(--accent))",
                           boxShadow: feat.severity >= 97 ? "0 0 12px rgba(var(--accent-rgb),0.4)" : "none",
                           transition: "box-shadow 0.4s",
