@@ -752,7 +752,8 @@ export default function IDEView() {
 
   useEffect(() => {
     if (!session?.scan?.id || session.status === "ready") return;
-    const wsUrl = (import.meta.env.VITE_WS_URL || "ws://localhost:8000");
+    const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
+    const wsUrl = import.meta.env.VITE_WS_URL || API_URL.replace(/^http/, "ws");
     const ws = new WebSocket(`${wsUrl}/ws/scan/${session.scan.id}`);
 
     ws.onmessage = (e) => {
