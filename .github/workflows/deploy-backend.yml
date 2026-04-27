@@ -51,6 +51,7 @@ jobs:
           env_vars: |
             ENVIRONMENT=production
             SERVICE_TYPE=api
+            WORKER_URL=https://shieldsentinel-worker-452794141095.us-central1.run.app
             DATABASE_URL=${{ secrets.DATABASE_URL }}
             REDIS_URL=${{ secrets.REDIS_URL }}
             CELERY_BROKER_URL=${{ secrets.REDIS_URL }}/0
@@ -75,7 +76,7 @@ jobs:
           region: ${{ env.REGION }}
           # Worker needs no ingress but needs more memory/CPU for scans
           # Worker needs no ingress but needs more memory/CPU for scans
-          flags: --no-allow-unauthenticated --min-instances=1 --cpu=2 --memory=4Gi --no-cpu-throttling --service-account=github-deployer@${{ env.PROJECT_ID }}.iam.gserviceaccount.com --add-cloudsql-instances=${{ env.PROJECT_ID }}:us-central1:shieldsentinel-db
+          flags: --no-allow-unauthenticated --min-instances=0 --cpu=2 --memory=4Gi --no-cpu-throttling --service-account=github-deployer@${{ env.PROJECT_ID }}.iam.gserviceaccount.com --add-cloudsql-instances=${{ env.PROJECT_ID }}:us-central1:shieldsentinel-db
           env_vars: |
             ENVIRONMENT=production
             SERVICE_TYPE=worker

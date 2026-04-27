@@ -4,6 +4,8 @@ import { Navbar } from "../../components/post_login/Navbar";
 import { Card } from "../../components/ui/Card";
 import { api } from "../../lib/api";
 import { clsx } from "clsx";
+import toast from "react-hot-toast";
+import { Zap, Power, ShieldAlert } from "lucide-react";
 
 interface ServiceStatus {
   name: string;
@@ -20,6 +22,9 @@ export default function SystemStatus() {
     { name: "Queue", status: "checking", description: "Redis + Celery" },
     { name: "ZAP Scanner", status: "checking", description: "OWASP ZAP" },
   ]);
+
+  const [passcode, setPasscode] = useState("");
+  const [actionLoading, setActionLoading] = useState(false);
 
   const checkHealth = async () => {
     setServices((prev) => prev.map((s) => ({ ...s, status: "checking" })));
@@ -48,6 +53,28 @@ export default function SystemStatus() {
       }
     } catch {
       setServices((prev) => prev.map((s) => (s.status === "checking" ? { ...s, status: "down" } : s)));
+    }
+  };
+
+  const handleWorkerAction = async (action: "warmup" | "shutdown") => {
+    if (!passcode) {
+      toast.error("Please enter the system passcode");
+      return;
+    }
+    setActionLoading(true);
+    try {
+      await api.post(`/health/worker/${action}`, { passcode });
+      toast.success(
+        action === "warmup"
+          ? "Worker warmup signal sent — waiting for status update..."
+          : "Worker shutdown command broadcasted",
+      );
+      // Wait a few seconds for the worker to respond/quit before refreshing
+      setTimeout(checkHealth, 5000);
+    } catch (err: any) {
+      toast.error(err.response?.data?.detail || "Action failed");
+    } finally {
+      setActionLoading(false);
     }
   };
 
@@ -111,6 +138,47 @@ export default function SystemStatus() {
               </div>
             </div>
           ))}
+        </Card>
+
+        <Card className="mt-8 p-6 border-accent/20 bg-accent/5 overflow-hidden relative">
+          <div className="absolute top-0 right-0 p-4 opacity-10">
+            <ShieldAlert className="w-12 h-12" />
+          </div>
+          <h3 className="text-sm font-head font-bold uppercase tracking-wider text-text mb-4">Worker Lifecycle Control</h3>
+          <p className="text-xs text-muted mb-6 leading-relaxed">
+            Manage your high-performance security workers. Use <strong>Warm Up</strong> to prepare for scans and <strong>Power Down</strong> to stop billing immediately after use.
+          </p>
+
+          <div className="space-y-4">
+            <div className="relative">
+              <input
+                type="password"
+                placeholder="Enter System Passcode"
+                value={passcode}
+                onChange={(e) => setPasscode(e.target.value)}
+                className="w-full bg-surface border border-[rgba(255,255,255,0.1)] rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-accent/50 transition-colors"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <button
+                onClick={() => handleWorkerAction("warmup")}
+                disabled={actionLoading}
+                className="flex items-center justify-center gap-2 py-2.5 rounded-xl bg-accent text-white text-xs font-bold uppercase tracking-widest hover:bg-accent/90 disabled:opacity-50 transition-all active:scale-95"
+              >
+                <Zap className={clsx("w-3.5 h-3.5", actionLoading && "animate-pulse")} />
+                Warm Up Engine
+              </button>
+              <button
+                onClick={() => handleWorkerAction("shutdown")}
+                disabled={actionLoading}
+                className="flex items-center justify-center gap-2 py-2.5 rounded-xl bg-danger/10 border border-danger/30 text-danger text-xs font-bold uppercase tracking-widest hover:bg-danger/20 disabled:opacity-50 transition-all active:scale-95"
+              >
+                <Power className={clsx("w-3.5 h-3.5", actionLoading && "animate-pulse")} />
+                Power Down
+              </button>
+            </div>
+          </div>
         </Card>
       </main>
     </div>

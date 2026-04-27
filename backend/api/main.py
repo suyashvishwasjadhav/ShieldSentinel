@@ -20,7 +20,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime
 
 import redis.asyncio as aioredis
-from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect, Body, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 import logging
@@ -183,6 +183,44 @@ async def health_services():
         pass
 
     return results
+
+
+@app.post("/api/v1/health/worker/warmup", tags=["system"])
+async def worker_warmup(payload: dict = Body(...)):
+    passcode = payload.get("passcode")
+    if passcode != os.getenv("SCAN_PASSWORD"):
+        raise HTTPException(403, "Invalid passcode")
+
+    worker_url = os.getenv("WORKER_URL")
+    if not worker_url:
+        return {"status": "error", "message": "WORKER_URL not configured"}
+
+    try:
+        import httpx
+        # We don't wait for a long timeout, just a poke is enough to wake GCP
+        async with httpx.AsyncClient() as client:
+            try:
+                await client.get(worker_url, timeout=1.0)
+            except Exception:
+                pass
+    except Exception:
+        pass
+
+    return {"status": "success", "message": "Worker warmup signal sent"}
+
+
+@app.post("/api/v1/health/worker/shutdown", tags=["system"])
+async def worker_shutdown(payload: dict = Body(...)):
+    passcode = payload.get("passcode")
+    if passcode != os.getenv("SCAN_PASSWORD"):
+        raise HTTPException(403, "Invalid passcode")
+
+    try:
+        from workers.celery_app import celery_app
+        celery_app.control.broadcast('shutdown')
+        return {"status": "success", "message": "Worker shutdown signal sent"}
+    except Exception as e:
+        raise HTTPException(500, f"Shutdown failed: {str(e)}")
 
 
 app.include_router(
