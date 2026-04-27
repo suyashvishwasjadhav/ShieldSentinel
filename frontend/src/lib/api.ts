@@ -12,7 +12,7 @@ const getBaseUrl = () => {
   return "http://localhost:8000";
 };
 
-const API_URL = getBaseUrl();
+export const API_URL = getBaseUrl();
 
 export const api = axios.create({
   baseURL: `${API_URL}/api/v1`,

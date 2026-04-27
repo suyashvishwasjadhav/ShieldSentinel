@@ -12,7 +12,7 @@ import {
 import * as monaco from "monaco-editor";
 import { loader } from "@monaco-editor/react";
 import Editor from "@monaco-editor/react";
-import { api } from "../../lib/api";
+import { api, API_URL } from "../../lib/api";
 
 loader.config({ monaco });
 import { clsx } from "clsx";
@@ -752,7 +752,6 @@ export default function IDEView() {
 
   useEffect(() => {
     if (!session?.scan?.id || session.status === "ready") return;
-    const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
     const wsUrl = import.meta.env.VITE_WS_URL || API_URL.replace(/^http/, "ws");
     const ws = new WebSocket(`${wsUrl}/ws/scan/${session.scan.id}`);
 
