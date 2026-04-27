@@ -33,8 +33,8 @@ SKIP_DIRS = {
     "coverage", ".nyc_output",
 }
 
-MAX_FILE_SIZE = 100 * 1024   # 100KB
-MAX_FILES     = 300
+MAX_FILE_SIZE = 500 * 1024   # 500KB
+MAX_FILES     = 1500
 REPO_PATH_RE = re.compile(
     r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
 )
