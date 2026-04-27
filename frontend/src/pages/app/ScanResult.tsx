@@ -239,9 +239,12 @@ export default function ScanResult() {
     try {
       const audio = new Audio("https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3");
       audio.volume = 0.4;
-      audio.play();
+      const playPromise = audio.play();
+      if (playPromise !== undefined) {
+        playPromise.catch((e) => console.warn("Audio playback blocked:", e));
+      }
     } catch (e) {
-      console.warn("Audio playback failed", e);
+      console.warn("Audio setup failed", e);
     }
   };
 
@@ -249,9 +252,12 @@ export default function ScanResult() {
     try {
       const audio = new Audio("https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3");
       audio.volume = 0.3;
-      audio.play();
+      const playPromise = audio.play();
+      if (playPromise !== undefined) {
+        playPromise.catch((e) => console.warn("Audio playback blocked:", e));
+      }
     } catch (e) {
-      console.warn("Audio playback failed", e);
+      console.warn("Audio setup failed", e);
     }
   };
 
