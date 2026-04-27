@@ -1,7 +1,18 @@
 import axios from "axios";
 import { auth } from "./auth";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
+const getBaseUrl = () => {
+  if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL;
+  
+  // Smart fallback for production deployment
+  if (typeof window !== "undefined" && window.location.hostname.includes("vercel.app")) {
+    return "https://shieldsentinel-api-452794141095.us-central1.run.app";
+  }
+  
+  return "http://localhost:8000";
+};
+
+const API_URL = getBaseUrl();
 
 export const api = axios.create({
   baseURL: `${API_URL}/api/v1`,
