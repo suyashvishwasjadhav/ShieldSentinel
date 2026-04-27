@@ -89,7 +89,40 @@ def run_sast_scan(
             "Preparing analysis",
         )
         emit("📦 Preparing code analysis...", 3)
-
+        
+        # Cross-container sync: If the code isn't here, pull it from the DB bridge
+        if not os.path.exists(code_path) or not os.listdir(code_path):
+            from models.scan import ScanArchive
+            import zipfile
+            
+            archive = db.query(ScanArchive).filter(ScanArchive.scan_id == uuid.UUID(scan_id)).first()
+            if archive:
+                os.makedirs(code_path, exist_ok=True)
+                zip_path = os.path.join(code_path, "worker_upload.zip")
+                with open(zip_path, "wb") as f:
+                    f.write(archive.data)
+                
+                with zipfile.ZipFile(zip_path, "r") as zf:
+                    zf.extractall(code_path)
+                
+                os.remove(zip_path) # Cleanup
+                
+                # Auto-dive logic to skip single top-level folders like GitHub zips
+                actual_root = str(code_path)
+                top_level_items = [
+                    item for item in os.listdir(code_path) 
+                    if not item.startswith(".") and item != "__MACOSX"
+                ]
+                if len(top_level_items) == 1:
+                    nested_dir = os.path.join(code_path, top_level_items[0])
+                    if os.path.isdir(nested_dir):
+                        actual_root = nested_dir
+                
+                code_path = actual_root
+                
+                # Clean up the DB to save space
+                db.delete(archive)
+                db.commit()
         # Language detection
         emit("📝 Detecting languages...", 8,
              tool="lang_detect")

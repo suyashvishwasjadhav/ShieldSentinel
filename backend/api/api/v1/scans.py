@@ -431,6 +431,12 @@ async def start_zip_scan(
     db.commit()
     db.refresh(scan)
 
+    # Save to ScanArchive for Celery Worker to download across containers
+    from models.scan import ScanArchive
+    archive = ScanArchive(scan_id=scan.id, data=content)
+    db.add(archive)
+    db.commit()
+
     ide_session = IDESession(
         user_id=current_user.id,
         scan_id=scan.id,
