@@ -80,7 +80,10 @@ def _extract_zip_safely(zip_path: str, dest_dir: str) -> tuple[int, str]:
 
     # Detect single top-level directory
     actual_root = str(dest_root)
-    top_level_items = [item for item in os.listdir(dest_root) if not item.startswith(".")]
+    top_level_items = [
+        item for item in os.listdir(dest_root) 
+        if not item.startswith(".") and item != "__MACOSX"
+    ]
     if len(top_level_items) == 1:
         nested_dir = os.path.join(dest_root, top_level_items[0])
         if os.path.isdir(nested_dir):
