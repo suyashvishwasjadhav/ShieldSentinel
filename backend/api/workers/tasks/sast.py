@@ -118,10 +118,7 @@ def run_sast_scan(
                     if os.path.isdir(nested_dir):
                         actual_root = nested_dir
                 
-                code_path = actual_root
-                
-                # Clean up the DB to save space
-                db.delete(archive)
+                # code_path = actual_root
                 db.commit()
         # Language detection
         emit("📝 Detecting languages...", 8,

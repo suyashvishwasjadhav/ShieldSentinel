@@ -9,6 +9,8 @@ from datetime import datetime
 from typing import Optional, Tuple, Dict, Any
 
 import httpx
+import io
+import logging
 
 from fastapi import (
     APIRouter, Depends, HTTPException,
@@ -22,6 +24,8 @@ from models.ide import IDESession, IDEAnnotation
 from models.user import User
 from core.dependencies import get_current_user
 from packages.ai.orchestrator import ai_orchestrator, AIRole
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(
     prefix="/api/v1/ide",
@@ -181,6 +185,24 @@ async def get_file(
                     )
                 except Exception:
                     pass
+
+    if content is None:
+        # Final Fallback: Try extracting from the ScanArchive stored in DB
+        from models.scan import ScanArchive
+        archive = db.query(ScanArchive).filter(ScanArchive.scan_id == session.scan_id).first()
+        if archive:
+            try:
+                with zipfile.ZipFile(io.BytesIO(archive.data)) as zf:
+                    # Try exact path, then handle nested repo-main/ folders
+                    try:
+                        content = zf.read(path).decode("utf-8", errors="replace")
+                    except KeyError:
+                        for name in zf.namelist():
+                            if name.endswith(path) or path.endswith(name):
+                                content = zf.read(name).decode("utf-8", errors="replace")
+                                break
+            except Exception as e:
+                logger.error(f"IDE fallback zip extraction failed: {e}")
 
     if content is None:
         raise HTTPException(
