@@ -93,7 +93,9 @@ class GitHubService:
 
         result = subprocess.run(
             [
-                "git", "clone",
+                "git", 
+                "-c", "credential.helper=", 
+                "clone",
                 "--depth=1",
                 "--single-branch",
                 "--filter=blob:none",
@@ -103,6 +105,7 @@ class GitHubService:
             capture_output=True,
             text=True,
             timeout=120,
+            env={**os.environ, "GIT_TERMINAL_PROMPT": "0"}
         )
 
         if result.returncode != 0:
