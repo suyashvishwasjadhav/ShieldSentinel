@@ -105,14 +105,21 @@ class GitHubService:
             capture_output=True,
             text=True,
             timeout=120,
-            env={**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+            env={
+                **os.environ, 
+                "GIT_TERMINAL_PROMPT": "0",
+                "GIT_ASKPASS": "true", # Forces failure if authentication is needed
+                "GIT_SSH_COMMAND": "ssh -o BatchMode=yes" # Same for SSH
+            }
         )
 
         if result.returncode != 0:
-            raise RuntimeError(
-                f"Git clone failed: "
-                f"{result.stderr[:200]}"
-            )
+            err = result.stderr or ""
+            if "Authentication failed" in err or "Username for" in err:
+                msg = "This repository seems to be private or requires authentication. Please make it public or use an authorized URL."
+            else:
+                msg = f"Git clone failed: {err[:200]}"
+            raise RuntimeError(msg)
 
         file_tree     = self._build_tree(clone_dir)
         file_contents = self._index_files(clone_dir)

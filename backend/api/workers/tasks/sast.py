@@ -96,9 +96,9 @@ def run_sast_scan(
         from packages.scanner.lang_detect \
             import detect_languages
         languages = detect_languages(code_path)
-        lang_str = ", ".join(languages) or "unknown"
+        lang_str = ", ".join(languages) or "none"
         emit(
-            f"✅ Languages: {lang_str}", 10,
+            f"📝 Detected languages: {lang_str}", 10,
             tool="lang_detect",
         )
 

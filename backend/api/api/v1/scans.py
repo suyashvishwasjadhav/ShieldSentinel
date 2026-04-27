@@ -48,7 +48,7 @@ MAX_ZIP_FILES = 10000
 MAX_ZIP_UNCOMPRESSED_BYTES = 500 * 1024 * 1024  # 500MB
 
 
-def _extract_zip_safely(zip_path: str, dest_dir: str) -> int:
+def _extract_zip_safely(zip_path: str, dest_dir: str) -> tuple[int, str]:
     dest_root = Path(dest_dir).resolve()
     extracted_files = 0
     total_uncompressed = 0
@@ -69,7 +69,6 @@ def _extract_zip_safely(zip_path: str, dest_dir: str) -> int:
                     detail="Invalid zip file contents",
                 )
 
-            # Guard against zip bombs by limiting expanded payload.
             total_uncompressed += int(member.file_size or 0)
             if total_uncompressed > MAX_ZIP_UNCOMPRESSED_BYTES:
                 raise HTTPException(
@@ -79,10 +78,18 @@ def _extract_zip_safely(zip_path: str, dest_dir: str) -> int:
 
         zf.extractall(dest_root)
 
-    for _, _, files in os.walk(dest_root):
+    # Detect single top-level directory
+    actual_root = str(dest_root)
+    top_level_items = [item for item in os.listdir(dest_root) if not item.startswith(".")]
+    if len(top_level_items) == 1:
+        nested_dir = os.path.join(dest_root, top_level_items[0])
+        if os.path.isdir(nested_dir):
+            actual_root = nested_dir
+
+    for _, _, files in os.walk(actual_root):
         extracted_files += len(files)
 
-    return extracted_files
+    return extracted_files, actual_root
 
 
 @router.get("/compare")
@@ -365,7 +372,9 @@ async def start_zip_scan(
     os.makedirs(code_path, exist_ok=True)
 
     try:
-        file_count = _extract_zip_safely(zip_path, code_path)
+        file_count, actual_code_root = _extract_zip_safely(zip_path, code_path)
+        # Update code_path to be the actual root for subsequent steps
+        code_path = actual_code_root
     except zipfile.BadZipFile:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
