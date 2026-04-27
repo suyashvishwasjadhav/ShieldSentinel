@@ -190,7 +190,6 @@ export function Hero({ isLoggedIn }: { isLoggedIn: boolean }) {
       animate={{ opacity: 1 }}
       transition={{ duration: 0.6 }}
     >
-      <FloatingOrbs />
       <div className="absolute inset-0 bg-grid-pattern opacity-[0.05]" />
 
       <div className="relative z-10 text-center px-4 max-w-7xl mx-auto">
@@ -237,10 +236,10 @@ export function Hero({ isLoggedIn }: { isLoggedIn: boolean }) {
         >
           <motion.button
             onClick={() => navigate(isLoggedIn ? "/dashboard" : "/signup")}
-            whileHover={{ scale: 1.05, boxShadow: "0 20px 40px -10px rgba(var(--accent-rgb), 0.4)" }}
+            whileHover={{ scale: 1.05, boxShadow: "0 20px 40px -10px rgba(var(--accent-rgb), 0.5)" }}
             whileTap={{ scale: 0.95 }}
-            className="group relative px-12 py-5 bg-gradient-to-br from-accent to-accent-secondary rounded-2xl text-white font-bold text-xl 
-                       shadow-[0_15px_30px_-10px_rgba(var(--accent-rgb),0.3)] transition-all duration-300"
+            className="group relative px-12 py-5 bg-accent rounded-2xl text-white font-bold text-xl 
+                       shadow-[0_15px_30px_-10px_rgba(var(--accent-rgb),0.4)] transition-all duration-300"
           >
             <span className="relative z-10 flex items-center gap-3">
               {isLoggedIn ? "Go to Dashboard" : "Get Started Free"}

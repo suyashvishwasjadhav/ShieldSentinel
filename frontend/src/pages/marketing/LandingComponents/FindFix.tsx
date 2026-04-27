@@ -218,7 +218,7 @@ function FindFix({ onComplete }: { onComplete?: () => void }) {
                 lineHeight: 1,
               }}
             >
-              <CharSpans text="FIX" dataGroup="ff2" style={{ background: "linear-gradient(to right, var(--accent), #ff4d7e, var(--accent-secondary))", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }} />
+              <CharSpans text="FIX" dataGroup="ff2" style={{ color: "var(--accent)" }} />
             </span>
 
             <span
@@ -242,7 +242,7 @@ function FindFix({ onComplete }: { onComplete?: () => void }) {
             style={{
               height: 1,
               background:
-                "linear-gradient(90deg, transparent, rgba(var(--accent-rgb),0.45) 30%, rgba(244, 63, 94, 0.45) 70%, transparent)",
+                "linear-gradient(90deg, transparent, rgba(var(--accent-rgb),0.5) 50%, transparent)",
               margin: "0.4em auto 0.32em",
               maxWidth: 560,
               width: "100%"

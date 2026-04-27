@@ -74,7 +74,7 @@ function AnimatedLogo() {
           ]
         }}
         transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-        className="w-9 h-9 rounded-xl bg-gradient-to-br from-accent/20 to-accent-secondary/10 flex items-center justify-center
+        className="w-9 h-9 rounded-xl bg-accent/15 flex items-center justify-center
           border border-accent/40 relative z-20"
       >
         <Shield className="w-5 h-5 text-accent drop-shadow-[0_0_8px_rgba(var(--accent-rgb),0.5)]" />
