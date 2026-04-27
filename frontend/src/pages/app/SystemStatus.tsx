@@ -19,7 +19,8 @@ export default function SystemStatus() {
   const [services, setServices] = useState<ServiceStatus[]>([
     { name: "API Server", status: "checking", description: "FastAPI backend" },
     { name: "Database", status: "checking", description: "PostgreSQL 15" },
-    { name: "Queue", status: "checking", description: "Redis + Celery" },
+    { name: "Redis Queue", status: "checking", description: "Task persistence" },
+    { name: "Security Engine", status: "checking", description: "Celery Workers" },
     { name: "ZAP Scanner", status: "checking", description: "OWASP ZAP" },
   ]);
 
@@ -31,10 +32,12 @@ export default function SystemStatus() {
 
     try {
       const start = Date.now();
-      const { data } = await api.get("/health");
+      const { data: healthData } = await api.get("/health");
       const latency = Date.now() - start;
       setServices((prev) =>
-        prev.map((s) => (s.name === "API Server" ? { ...s, status: "up", latency, version: data.version } : s)),
+        prev.map((s) =>
+          s.name === "API Server" ? { ...s, status: "up", latency, version: healthData.version } : s,
+        ),
       );
     } catch {
       setServices((prev) => prev.map((s) => (s.name === "API Server" ? { ...s, status: "down" } : s)));
@@ -42,15 +45,15 @@ export default function SystemStatus() {
 
     try {
       const { data } = await api.get("/health/services");
-      if (data.database) {
-        setServices((prev) => prev.map((s) => (s.name === "Database" ? { ...s, status: "up" } : s)));
-      }
-      if (data.redis || data.workers) {
-        setServices((prev) => prev.map((s) => (s.name === "Queue" ? { ...s, status: "up" } : s)));
-      }
-      if (data.zap) {
-        setServices((prev) => prev.map((s) => (s.name === "ZAP Scanner" ? { ...s, status: "up" } : s)));
-      }
+      setServices((prev) =>
+        prev.map((s) => {
+          if (s.name === "Database") return { ...s, status: data.database ? "up" : "down" };
+          if (s.name === "Redis Queue") return { ...s, status: data.redis ? "up" : "down" };
+          if (s.name === "Security Engine") return { ...s, status: data.workers ? "up" : "down" };
+          if (s.name === "ZAP Scanner") return { ...s, status: data.zap ? "up" : "down" };
+          return s;
+        }),
+      );
     } catch {
       setServices((prev) => prev.map((s) => (s.status === "checking" ? { ...s, status: "down" } : s)));
     }
