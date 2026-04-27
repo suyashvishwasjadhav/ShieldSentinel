@@ -45,6 +45,15 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logger.info("ShieldSentinel API starting up...")
+    # Ensure all tables are created (Alembic fallback)
+    try:
+        from models.base import engine, Base
+        import models.scan
+        Base.metadata.create_all(bind=engine)
+        logger.info("Database tables verified/created manually")
+    except Exception as e:
+        logger.error(f"Manual table creation error: {e}")
+
     # Run migrations
     try:
         from alembic.config import Config

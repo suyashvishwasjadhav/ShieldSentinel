@@ -51,6 +51,9 @@ class VisualBotService:
                 await desktop_page.screenshot(path=desktop_path, full_page=False)
                 results["desktop_screenshot"] = desktop_filename
                 
+                # Save to DB for cross-instance access
+                await self._save_screenshot_to_db(scan_id, desktop_filename, desktop_path)
+                
                 # Metadata extraction
                 results["site_title"] = await desktop_page.title()
                 results["meta_description"] = await desktop_page.evaluate(
@@ -70,6 +73,9 @@ class VisualBotService:
                 mobile_path = os.path.join(self.screenshot_dir, mobile_filename)
                 await mobile_page.screenshot(path=mobile_path, full_page=False)
                 results["mobile_screenshot"] = mobile_filename
+
+                # Save to DB for cross-instance access
+                await self._save_screenshot_to_db(scan_id, mobile_filename, mobile_path)
                 
                 await browser.close()
 
@@ -98,6 +104,34 @@ class VisualBotService:
             results["error"] = error_text
 
         return results
+
+    async def _save_screenshot_to_db(self, scan_id: str, filename: str, path: str):
+        try:
+            from models.base import SessionLocal
+            from models.scan import ScanScreenshot
+            import uuid
+            
+            with open(path, "rb") as f:
+                data = f.read()
+                
+            db = SessionLocal()
+            # Delete old one if exists to avoid dupes
+            db.query(ScanScreenshot).filter(
+                ScanScreenshot.scan_id == uuid.UUID(scan_id),
+                ScanScreenshot.filename == filename
+            ).delete()
+            
+            ss = ScanScreenshot(
+                scan_id=uuid.UUID(scan_id),
+                filename=filename,
+                data=data
+            )
+            db.add(ss)
+            db.commit()
+            db.close()
+            logger.info(f"Saved {filename} to DB for scan {scan_id}")
+        except Exception as e:
+            logger.error(f"Failed to save screenshot to DB: {e}")
 
     async def _analyze_with_ai(self, url: str, title: str, meta: str, text: str, html: str) -> Dict[str, str]:
         """

@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from sqlalchemy import (
     Column, String, Boolean, DateTime,
-    Integer, Text, ForeignKey, Float, Index
+    Integer, Text, ForeignKey, Float, Index, LargeBinary
 )
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from sqlalchemy.orm import relationship
@@ -215,3 +215,14 @@ class ScanEvent(Base):
         Index("idx_scan_events_scan_id", "scan_id"),
         Index("idx_scan_events_created_at", "created_at"),
     )
+
+
+class ScanScreenshot(Base):
+    __tablename__ = "scan_screenshots"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    scan_id = Column(UUID(as_uuid=True), ForeignKey("scans.id", ondelete="CASCADE"), nullable=False, index=True)
+    filename = Column(String(255), nullable=False, index=True)
+    content_type = Column(String(50), default="image/png")
+    data = Column(LargeBinary, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)

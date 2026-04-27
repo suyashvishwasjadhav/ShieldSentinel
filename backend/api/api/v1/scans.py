@@ -872,6 +872,18 @@ async def get_scan_screenshot(
     if ".." in image_name or "/" in image_name:
         raise HTTPException(400, "Invalid image name")
 
+    # 1. Try to fetch from DB first (Shared storage for Cloud Run)
+    from models.scan import ScanScreenshot
+    ss = db.query(ScanScreenshot).filter(
+        ScanScreenshot.scan_id == uuid.UUID(scan_id),
+        ScanScreenshot.filename == image_name
+    ).first()
+    
+    if ss:
+        from fastapi.responses import Response
+        return Response(content=ss.data, media_type=ss.content_type)
+
+    # 2. Fallback to local file (mainly for local development)
     screenshot_path = os.path.join(UPLOAD_DIR, "screenshots", image_name)
     if not os.path.exists(screenshot_path):
         raise HTTPException(404, "Screenshot not found")
