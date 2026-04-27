@@ -21,6 +21,7 @@
   --success:       #10b981;
   --danger:        #ef4444;
   --warning:       #f59e0b;
+  --orb-opacity:   0.08;
 }
 
 .dark, [data-theme="dark"] {
@@ -40,6 +41,7 @@
   --success:       #10b981;
   --danger:        #ef4444;
   --warning:       #f59e0b;
+  --orb-opacity:   0.04;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }

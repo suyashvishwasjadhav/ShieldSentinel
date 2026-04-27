@@ -38,7 +38,7 @@ export function FloatingOrbs() {
           className="absolute rounded-full animate-float-slow"
           style={{
             width: orb.w, height: orb.h, left: orb.x, top: orb.y,
-            background: `radial-gradient(circle, rgba(${orb.color},0.04) 0%, transparent 70%)`,
+            background: `radial-gradient(circle, rgba(${orb.color},var(--orb-opacity)) 0%, transparent 70%)`,
             transform: "translateZ(0)",
             animationDuration: orb.dur,
             animationDelay: `${i * 2}s`,
