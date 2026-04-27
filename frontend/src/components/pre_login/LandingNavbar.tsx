@@ -66,10 +66,18 @@ function AnimatedLogo() {
       <motion.div
         ref={shieldRef}
         whileHover={{ rotate: [0, -12, 12, -6, 0], scale: 1.1 }}
-        className="w-9 h-9 rounded-xl bg-accent/20 flex items-center justify-center
-          border border-accent/40 shadow-[0_0_30px_rgba(var(--accent-rgb),0.6)] relative z-20"
+        animate={{ 
+          boxShadow: [
+            "0 0 20px rgba(var(--accent-rgb),0.3)",
+            "0 0 40px rgba(var(--accent-rgb),0.6)",
+            "0 0 20px rgba(var(--accent-rgb),0.3)"
+          ]
+        }}
+        transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+        className="w-9 h-9 rounded-xl bg-gradient-to-br from-accent/20 to-accent-secondary/10 flex items-center justify-center
+          border border-accent/40 relative z-20"
       >
-        <Shield className="w-5 h-5 text-accent" />
+        <Shield className="w-5 h-5 text-accent drop-shadow-[0_0_8px_rgba(var(--accent-rgb),0.5)]" />
       </motion.div>
 
       <div
