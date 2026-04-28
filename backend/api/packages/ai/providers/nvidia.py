@@ -24,6 +24,7 @@ Install dependency:
 import os
 import logging
 from typing import List, Dict, Any, Optional
+import json
 
 import httpx
 from .base import BaseProvider
@@ -107,3 +108,49 @@ class NvidiaProvider(BaseProvider):
     ) -> Dict[str, Any]:
         raw = self.chat(messages, model_id, system_prompt, max_tokens)
         return self._parse_json(raw)
+
+    async def stream_tokens(
+        self,
+        messages: List[Dict[str, str]],
+        model_id: str,
+        system_prompt: Optional[str] = None,
+        max_tokens: int = 1500,
+        temperature: float = 0.2,
+    ):
+        msgs = []
+        if system_prompt:
+            msgs.append({"role": "system", "content": system_prompt})
+        msgs.extend(messages)
+
+        body = {
+            "model": model_id,
+            "messages": msgs,
+            "max_tokens": max_tokens,
+            "temperature": temperature,
+            "stream": True,
+        }
+
+        try:
+            async with httpx.AsyncClient(timeout=90.0) as client:
+                async with client.stream(
+                    "POST",
+                    f"{_NVIDIA_BASE}/chat/completions",
+                    headers=self._headers(),
+                    json=body,
+                ) as resp:
+                    resp.raise_for_status()
+                    async for line in resp.aiter_lines():
+                        if line.startswith("data: "):
+                            data_str = line[len("data: "):].strip()
+                            if data_str == "[DONE]":
+                                break
+                            try:
+                                chunk = json.loads(data_str)
+                                token = chunk["choices"][0]["delta"].get("content", "")
+                                if token:
+                                    yield token
+                            except Exception:
+                                continue
+        except Exception as e:
+            logger.error(f"[nvidia] streaming failed: {e}")
+            yield f"\n[Streaming Error: {str(e)[:50]}]"
