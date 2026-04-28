@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import {
   Send, Trash2, Bot, User, Sparkles, Lock,
 } from "lucide-react";
-import { api } from "../../lib/api";
+import { api, API_URL } from "../../lib/api";
 import { clsx } from "clsx";
 import ReactMarkdown from "react-markdown";
 
@@ -85,7 +85,7 @@ export function ScanAskAIChat({
       // `ss_access_token` is sent — axios already uses `/api/v1`.
       const url = new URL(
         `/api/v1/scans/${scanId}/chat/stream`,
-        window.location.origin,
+        API_URL,
       );
       url.searchParams.set("message", msg);
 
