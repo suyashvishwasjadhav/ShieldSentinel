@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import {
   Send, Trash2, Bot, User, Sparkles, Lock,
 } from "lucide-react";
+import { auth } from "../../lib/auth";
 import { api, API_URL } from "../../lib/api";
 import { clsx } from "clsx";
 import ReactMarkdown from "react-markdown";
@@ -83,15 +84,14 @@ export function ScanAskAIChat({
     try {
       // Same-origin as the SPA (Vite `/api` proxy) so HttpOnly
       // `ss_access_token` is sent — axios already uses `/api/v1`.
-      const url = new URL(
-        `/api/v1/scans/${scanId}/chat/stream`,
-        window.location.origin,
-      );
-      url.searchParams.set("message", msg);
+      const url = `/api/v1/scans/${scanId}/chat/stream?message=${encodeURIComponent(msg)}`;
 
-      const resp = await fetch(url.toString(), {
+      const resp = await fetch(url, {
         credentials: "include",
-        headers: { Accept: "text/event-stream" },
+        headers: { 
+          "Accept": "text/event-stream",
+          "Authorization": `Bearer ${auth.getToken()}`
+        },
       });
 
       if (!resp.ok || !resp.body) {

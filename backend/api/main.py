@@ -89,7 +89,7 @@ app = FastAPI(
 # ── Middleware ─────────────────────────────────────────
 allowed_origins_raw = os.getenv(
     "ALLOWED_ORIGINS",
-    "http://localhost:9998,http://localhost:9997,http://localhost:99"
+    "https://shield-sentinel.vercel.app,http://localhost:9998,http://localhost:9997,http://localhost:99"
 )
 allowed_origins = [origin.strip() for origin in allowed_origins_raw.split(",") if origin.strip()]
 logger.info(f"CORS Allowed Origins: {allowed_origins}")
