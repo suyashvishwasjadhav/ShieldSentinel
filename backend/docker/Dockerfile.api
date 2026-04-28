@@ -31,32 +31,32 @@ RUN FFUF_ARCH="${TARGETARCH:-$(uname -m)}" \
     && case "$FFUF_ARCH" in x86_64|amd64) FFUF_ARCH="amd64" ;; aarch64|arm64) FFUF_ARCH="arm64" ;; esac \
     && curl -fsSL -o ffuf.tar.gz "https://github.com/ffuf/ffuf/releases/download/v2.1.0/ffuf_2.1.0_linux_${FFUF_ARCH}.tar.gz" \
     && tar -xzf ffuf.tar.gz \
-    && mv ffuf /usr/local/bin/ \
-    && rm ffuf.tar.gz
+    && find . -name ffuf -type f -executable -exec mv {} /usr/local/bin/ \; \
+    && rm -rf ffuf.tar.gz
 
 # Gitleaks
 RUN GITLEAKS_ARCH="${TARGETARCH:-$(uname -m)}" \
     && case "$GITLEAKS_ARCH" in x86_64|amd64) GITLEAKS_ARCH="x64" ;; aarch64|arm64) GITLEAKS_ARCH="arm64" ;; esac \
     && curl -fsSL -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v8.18.4/gitleaks_8.18.4_linux_${GITLEAKS_ARCH}.tar.gz" \
     && tar -xzf gitleaks.tar.gz \
-    && mv gitleaks /usr/local/bin/ \
-    && rm gitleaks.tar.gz
+    && find . -name gitleaks -type f -executable -exec mv {} /usr/local/bin/ \; \
+    && rm -rf gitleaks.tar.gz
 
 # Trivy
 RUN TRIVY_ARCH="${TARGETARCH:-$(uname -m)}" \
     && case "$TRIVY_ARCH" in x86_64|amd64) TRIVY_FILE="trivy_0.69.3_Linux-64bit.tar.gz" ;; aarch64|arm64) TRIVY_FILE="trivy_0.69.3_Linux-ARM64.tar.gz" ;; *) TRIVY_FILE="trivy_0.69.3_Linux-64bit.tar.gz" ;; esac \
     && curl -fsSL -o trivy.tar.gz "https://github.com/aquasecurity/trivy/releases/download/v0.69.3/${TRIVY_FILE}" \
     && tar -xzf trivy.tar.gz \
-    && mv trivy /usr/local/bin/ \
-    && rm trivy.tar.gz
+    && find . -name trivy -type f -executable -exec mv {} /usr/local/bin/ \; \
+    && rm -rf trivy.tar.gz
 
 # Gobuster
 RUN GOBUSTER_ARCH="${TARGETARCH:-$(uname -m)}" \
     && case "$GOBUSTER_ARCH" in x86_64|amd64) GOBUSTER_ARCH="x86_64" ;; aarch64|arm64) GOBUSTER_ARCH="arm64" ;; esac \
     && curl -fsSL -o gobuster.tar.gz "https://github.com/OJ/gobuster/releases/download/v3.6.0/gobuster_Linux_${GOBUSTER_ARCH}.tar.gz" \
     && tar -xzf gobuster.tar.gz \
-    && mv gobuster /usr/local/bin/ \
-    && rm gobuster.tar.gz
+    && find . -name gobuster -type f -executable -exec mv {} /usr/local/bin/ \; \
+    && rm -rf gobuster.tar.gz
 
 # XSStrike
 RUN git clone --depth=1 https://github.com/s0md3v/XSStrike /opt/XSStrike \
