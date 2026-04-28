@@ -11,6 +11,7 @@ import toast from "react-hot-toast";
 
 interface FindingDetailProps {
   finding: any;
+  onUpdate?: () => void;
 }
 
 function CopyBtn({ text, label = "" }: {
@@ -114,16 +115,16 @@ function CodeBlock({
 
 export function FindingDetail({
   finding,
+  onUpdate,
 }: FindingDetailProps) {
   const [fixData, setFixData] = useState<any>(
-    finding.ai_fix && finding.ai_fix.status === "ready"
+    finding.ai_fix?.status === "ready"
       ? { status: "ready", ai_fix: finding.ai_fix, waf_rule: finding.waf_rule }
       : null
   );
 
-  // ── Manual generation state (NOT auto-triggered) ──────────────
   const [loadingFix, setLoadingFix] = useState(
-    finding.ai_fix && finding.ai_fix.status === "pending"
+    finding.ai_fix?.status === "pending"
   );
   const [generating, setGenerating] = useState(false);
   const canGenerate =
@@ -139,12 +140,23 @@ export function FindingDetail({
   const [verifying, setVerifying] = useState(false);
   const [pollError, setPollError] = useState(false);
 
-  // Auto-poll if we start in a pending state
-  useState(() => {
-    if (loadingFix) {
+  // Auto-poll if we start in a pending state or if the finding changes
+  useEffect(() => {
+    if (finding.ai_fix?.status === "ready") {
+      setFixData({ status: "ready", ai_fix: finding.ai_fix, waf_rule: finding.waf_rule });
+      setLoadingFix(false);
+      setGenerating(false);
+    } else if (finding.ai_fix?.status === "pending") {
+      setFixData(null);
+      setLoadingFix(true);
+      setGenerating(false);
       startPolling();
+    } else {
+      setFixData(null);
+      setLoadingFix(false);
+      setGenerating(false);
     }
-  });
+  }, [finding.id, finding.ai_fix?.status]);
 
   const fix = fixData?.ai_fix || (finding.ai_fix?.status === "ready" ? finding.ai_fix : null);
   const waf = fixData?.waf_rule || finding.waf_rule;
@@ -161,6 +173,7 @@ export function FindingDetail({
           setFixData(d);
           setLoadingFix(false);
           setGenerating(false);
+          if (onUpdate) onUpdate();
           return;
         }
         attempts++;

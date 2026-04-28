@@ -129,7 +129,7 @@ function formatSecs(s: number): string {
   return `${d.seconds}s`;
 }
 
-function FindingRow({ finding }: { finding: Finding }) {
+function FindingRow({ finding, onUpdate }: { finding: Finding, onUpdate?: () => void }) {
   const [expanded, setExpanded] = useState(false);
 
   const sevColor: Record<string, string> = {
@@ -198,7 +198,7 @@ function FindingRow({ finding }: { finding: Finding }) {
             transition={{ duration: 0.25 }}
             className="overflow-hidden"
           >
-            <FindingDetail finding={finding} />
+            <FindingDetail finding={finding} onUpdate={onUpdate} />
           </motion.div>
         )}
       </AnimatePresence>
@@ -1095,7 +1095,7 @@ export default function ScanResult() {
                     ) : (
                       <div>
                         {filteredFindings.map(f => (
-                          <FindingRow key={f.id} finding={f} />
+                          <FindingRow key={f.id} finding={f} onUpdate={fetchScan} />
                         ))}
                       </div>
                     )}
