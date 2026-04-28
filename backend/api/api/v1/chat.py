@@ -125,19 +125,27 @@ def _build_context(
         ctx += f"- {f.vuln_type} at {loc}\n"
 
     if scan.tech_stack:
-        techs = scan.tech_stack.get(
-            "technologies", []
-        )
+        if isinstance(scan.tech_stack, dict):
+            techs = scan.tech_stack.get("technologies", [])
+        elif isinstance(scan.tech_stack, list):
+            techs = scan.tech_stack
+        else:
+            techs = [str(scan.tech_stack)]
+            
         if techs:
             ctx += (
                 f"\nTECH STACK: "
-                f"{', '.join(techs[:6])}\n"
+                f"{', '.join(str(t) for t in techs[:6])}\n"
             )
 
     if scan.open_ports:
+        if isinstance(scan.open_ports, (list, dict)):
+            num_ports = len(scan.open_ports)
+        else:
+            num_ports = 1
         ctx += (
             f"\nOPEN PORTS: "
-            f"{len(scan.open_ports)} found\n"
+            f"{num_ports} found\n"
         )
 
     return ctx[:3000]
