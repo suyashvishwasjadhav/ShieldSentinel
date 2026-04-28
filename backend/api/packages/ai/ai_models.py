@@ -28,10 +28,10 @@ MODEL_REGISTRY: Dict[str, ModelConfig] = {
     # ── AI_FIX ────────────────────────────────────────────────
     "AI_FIX": ModelConfig(
         description       = "Generate code fixes for vulnerabilities (background job)",
-        provider          = "groq",
-        model             = "llama-3.3-70b-versatile",
-        fallback_provider = "mistral",
-        fallback_model    = "mistral-large-latest",
+        provider          = "mistral",
+        model             = "mistral-large-latest",
+        fallback_provider = "nvidia",
+        fallback_model    = "meta/llama-3.3-70b-instruct",
     ),
 
     # ── WAF_GEN ───────────────────────────────────────────────
