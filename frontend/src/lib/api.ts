@@ -4,9 +4,9 @@ import { auth } from "./auth";
 const getBaseUrl = () => {
   if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL;
   
-  // Smart fallback for production deployment
+  // Use relative paths on Vercel to leverage the proxy (fixes CORS/Cookies)
   if (typeof window !== "undefined" && window.location.hostname.includes("vercel.app")) {
-    return "https://shieldsentinel-api-452794141095.us-central1.run.app";
+    return "";
   }
   
   return "http://localhost:8000";

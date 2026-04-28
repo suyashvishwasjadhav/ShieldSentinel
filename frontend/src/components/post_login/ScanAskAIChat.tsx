@@ -85,7 +85,7 @@ export function ScanAskAIChat({
       // `ss_access_token` is sent — axios already uses `/api/v1`.
       const url = new URL(
         `/api/v1/scans/${scanId}/chat/stream`,
-        API_URL,
+        window.location.origin,
       );
       url.searchParams.set("message", msg);
 
