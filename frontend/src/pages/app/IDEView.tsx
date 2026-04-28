@@ -1322,6 +1322,17 @@ export default function IDEView() {
                 onMount={(editor, monaco) => {
                   editorRef.current = editor;
                   monacoRef.current = monaco;
+
+                  // ── Silence Monaco worker 'Unexpected usage' errors ────────
+                  const originalHandler = window.onunhandledrejection;
+                  window.onunhandledrejection = (event) => {
+                    if (event.reason?.message?.includes("Unexpected usage")) {
+                      event.preventDefault();
+                      return;
+                    }
+                    if (originalHandler) originalHandler.call(window, event);
+                  };
+
                   const style = document.createElement("style");
                   style.textContent = `
                     .vuln-line-critical { background: rgba(127,29,29,0.28) !important; border-left: 2px solid #b91c1c !important; }
