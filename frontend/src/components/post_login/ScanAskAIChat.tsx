@@ -201,7 +201,7 @@ export function ScanAskAIChat({
         <p className="text-sm text-muted max-w-md">
           You will be able to ask questions about findings,
           fixes, and executive summaries using the scan
-          context powered by OpenRouter.
+          context powered by ShieldSentinel AI.
         </p>
       </div>
     );
@@ -227,7 +227,7 @@ export function ScanAskAIChat({
             </p>
             <p className="text-[11px] sm:text-xs text-muted
                           truncate">
-              Powered by OpenRouter · Nemotron
+              ShieldSentinel Intelligence
             </p>
           </div>
         </div>
