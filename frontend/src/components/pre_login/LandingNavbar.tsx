@@ -291,13 +291,13 @@ function AuthButton({ onClick, label = "Log in" }: { onClick?: () => void, label
         {glitching && (
           <>
             <span className="absolute inset-0 flex items-center justify-center
-              text-[#ff2d55] text-sm font-black tracking-widest uppercase
+              text-[var(--accent)] text-sm font-black tracking-widest uppercase
               pointer-events-none mix-blend-screen"
               style={{ clipPath: "polygon(0 28%,100% 28%,100% 52%,0 52%)", animation: "g1 0.18s steps(1) infinite" }}>
               {label}
             </span>
             <span className="absolute inset-0 flex items-center justify-center
-              text-[#00f5ff] text-sm font-black tracking-widest uppercase
+              text-[var(--dim)] text-sm font-black tracking-widest uppercase
               pointer-events-none mix-blend-screen"
               style={{ clipPath: "polygon(0 56%,100% 56%,100% 78%,0 78%)", animation: "g2 0.18s steps(1) infinite" }}>
               {label}
@@ -437,7 +437,13 @@ function SliderNav({
 }
 
 // ─── Main Navbar ──────────────────────────────────────────────────────────────
-export function LandingNavbar() {
+export function LandingNavbar({
+  hideLogin = false,
+  hideJoinNow = false,
+}: {
+  hideLogin?: boolean;
+  hideJoinNow?: boolean;
+}) {
   const [scrolled, setScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { isLoggedIn, logout } = useAuth();
@@ -578,14 +584,18 @@ export function LandingNavbar() {
               </div>
             ) : (
               <div className="flex items-center gap-3 ml-2">
-                <Link to="/login">
-                  <AuthButton label="Log in" />
-                </Link>
-                <Link to="/signup">
-                  <PremiumButton variant="secondary">
-                    Join Now
-                  </PremiumButton>
-                </Link>
+                {!hideLogin && (
+                  <Link to="/login">
+                    <AuthButton label="Log in" />
+                  </Link>
+                )}
+                {!hideJoinNow && (
+                  <Link to="/signup">
+                    <PremiumButton variant="secondary">
+                      Join Now
+                    </PremiumButton>
+                  </Link>
+                )}
               </div>
             )}
           </motion.div>
@@ -703,14 +713,18 @@ export function LandingNavbar() {
                   </>
                 ) : (
                   <>
-                    <Link to="/login" onClick={() => setIsMenuOpen(false)}>
-                      <AuthButton label="Log in" />
-                    </Link>
-                    <Link to="/signup" onClick={() => setIsMenuOpen(false)}>
-                      <PremiumButton variant="secondary" className="w-full !py-4 justify-center">
-                        Join Now
-                      </PremiumButton>
-                    </Link>
+                    {!hideLogin && (
+                      <Link to="/login" onClick={() => setIsMenuOpen(false)}>
+                        <AuthButton label="Log in" />
+                      </Link>
+                    )}
+                    {!hideJoinNow && (
+                      <Link to="/signup" onClick={() => setIsMenuOpen(false)}>
+                        <PremiumButton variant="secondary" className="w-full !py-4 justify-center">
+                          Join Now
+                        </PremiumButton>
+                      </Link>
+                    )}
                   </>
                 )}
               </motion.div>

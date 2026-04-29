@@ -119,22 +119,22 @@ function SecurityOrb() {
 
         {/* Gradients */}
         <radialGradient id="bg-grad" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#0d1f35" />
-          <stop offset="100%" stopColor="#030a10" stopOpacity="0" />
+          <stop offset="0%" stopColor="var(--surface)" />
+          <stop offset="100%" stopColor="var(--bg)" stopOpacity="0" />
         </radialGradient>
         <linearGradient id="shield-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#63d9ff" stopOpacity="0.25" />
+          <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.25" />
           <stop offset="50%" stopColor="#3b82f6" stopOpacity="0.15" />
-          <stop offset="100%" stopColor="#8b5cf6" stopOpacity="0.2" />
+          <stop offset="100%" stopColor="var(--accent-secondary)" stopOpacity="0.2" />
         </linearGradient>
         <linearGradient id="shield-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#63d9ff" />
-          <stop offset="100%" stopColor="#8b5cf6" />
+          <stop offset="0%" stopColor="var(--accent)" />
+          <stop offset="100%" stopColor="var(--accent-secondary)" />
         </linearGradient>
         <linearGradient id="trace-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#63d9ff" stopOpacity="0" />
-          <stop offset="50%" stopColor="#63d9ff" />
-          <stop offset="100%" stopColor="#63d9ff" stopOpacity="0" />
+          <stop offset="0%" stopColor="var(--accent)" stopOpacity="0" />
+          <stop offset="50%" stopColor="var(--accent)" />
+          <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
         </linearGradient>
         <linearGradient id="hex-grad-1" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#0f2744" />
@@ -160,7 +160,7 @@ function SecurityOrb() {
               key={`${row}-${col}`}
               points={`${x},${y-18} ${x+15},${y-9} ${x+15},${y+9} ${x},${y+18} ${x-15},${y+9} ${x-15},${y-9}`}
               fill="none"
-              stroke="#63d9ff"
+              stroke="var(--accent)"
               strokeOpacity="0.04"
               strokeWidth="1"
             />
@@ -169,9 +169,9 @@ function SecurityOrb() {
       )}
 
       {/* ── Radar rings ── */}
-      <circle className="radar-ring-1" cx="300" cy="300" r="72" fill="none" stroke="#63d9ff" strokeWidth="2" opacity="0.6" />
-      <circle className="radar-ring-2" cx="300" cy="300" r="72" fill="none" stroke="#63d9ff" strokeWidth="1.5" opacity="0.4" />
-      <circle className="radar-ring-3" cx="300" cy="300" r="72" fill="none" stroke="#8b5cf6" strokeWidth="1" opacity="0.3" />
+      <circle className="radar-ring-1" cx="300" cy="300" r="72" fill="none" stroke="var(--accent)" strokeWidth="2" opacity="0.6" />
+      <circle className="radar-ring-2" cx="300" cy="300" r="72" fill="none" stroke="var(--accent)" strokeWidth="1.5" opacity="0.4" />
+      <circle className="radar-ring-3" cx="300" cy="300" r="72" fill="none" stroke="var(--accent-secondary)" strokeWidth="1" opacity="0.3" />
 
       {/* ── Orbit path definitions (invisible, used for motion) ── */}
       <path id="orbit-path-outer" d="M300,100 A200,200 0 1,1 299.9,100" fill="none" stroke="none" />
@@ -179,7 +179,7 @@ function SecurityOrb() {
 
       {/* ── Outer orbit ring ── */}
       <g className="orbit-outer">
-        <circle cx="300" cy="300" r="200" fill="none" stroke="#63d9ff" strokeOpacity="0.12" strokeWidth="1" strokeDasharray="4 10" />
+        <circle cx="300" cy="300" r="200" fill="none" stroke="var(--accent)" strokeOpacity="0.12" strokeWidth="1" strokeDasharray="4 10" />
         {/* Outer ring accent dots */}
         {[0, 60, 120, 180, 240, 300].map((angle, i) => {
           const rad = (angle * Math.PI) / 180;
@@ -187,7 +187,7 @@ function SecurityOrb() {
           const y = 300 + 200 * Math.sin(rad);
           return (
             <circle key={i} cx={x} cy={y} r={i % 2 === 0 ? 4 : 2.5}
-              fill={i % 2 === 0 ? "#63d9ff" : "#8b5cf6"}
+              fill={i % 2 === 0 ? "var(--accent)" : "var(--accent-secondary)"}
               filter="url(#glow-soft)" opacity="0.9" />
           );
         })}
@@ -195,35 +195,35 @@ function SecurityOrb() {
 
       {/* ── Mid orbit ring ── */}
       <g className="orbit-mid">
-        <circle cx="300" cy="300" r="162" fill="none" stroke="#8b5cf6" strokeOpacity="0.15" strokeWidth="1" strokeDasharray="2 14" />
+        <circle cx="300" cy="300" r="162" fill="none" stroke="var(--accent-secondary)" strokeOpacity="0.15" strokeWidth="1" strokeDasharray="2 14" />
         {[30, 150, 270].map((angle, i) => {
           const rad = (angle * Math.PI) / 180;
           const x = 300 + 162 * Math.cos(rad);
           const y = 300 + 162 * Math.sin(rad);
-          return <circle key={i} cx={x} cy={y} r="3" fill="#8b5cf6" opacity="0.8" filter="url(#glow-soft)" />;
+          return <circle key={i} cx={x} cy={y} r="3" fill="var(--accent-secondary)" opacity="0.8" filter="url(#glow-soft)" />;
         })}
       </g>
 
       {/* ── Inner orbit ring ── */}
       <g className="orbit-inner">
-        <circle cx="300" cy="300" r="132" fill="none" stroke="#63d9ff" strokeOpacity="0.2" strokeWidth="1.5" strokeDasharray="6 8" />
+        <circle cx="300" cy="300" r="132" fill="none" stroke="var(--accent)" strokeOpacity="0.2" strokeWidth="1.5" strokeDasharray="6 8" />
         {[45, 135, 225, 315].map((angle, i) => {
           const rad = (angle * Math.PI) / 180;
           const x = 300 + 132 * Math.cos(rad);
           const y = 300 + 132 * Math.sin(rad);
-          return <circle key={i} cx={x} cy={y} r="5" fill="none" stroke="#63d9ff" strokeWidth="1.5" opacity="0.9" />;
+          return <circle key={i} cx={x} cy={y} r="5" fill="none" stroke="var(--accent)" strokeWidth="1.5" opacity="0.9" />;
         })}
       </g>
 
       {/* ── Circuit traces ── */}
-      <path className="circuit-trace" d="M300,168 L300,100 L370,70 L440,100" fill="none" stroke="#63d9ff" strokeWidth="1.5" strokeOpacity="0.6" />
-      <path className="circuit-trace" d="M300,432 L300,500 L220,530 L150,500" fill="none" stroke="#63d9ff" strokeWidth="1.5" strokeOpacity="0.6" />
-      <path className="circuit-trace" d="M168,300 L100,300 L70,230 L100,160" fill="none" stroke="#8b5cf6" strokeWidth="1.5" strokeOpacity="0.6" />
-      <path className="circuit-trace" d="M432,300 L500,300 L530,370 L500,440" fill="none" stroke="#8b5cf6" strokeWidth="1.5" strokeOpacity="0.6" />
+      <path className="circuit-trace" d="M300,168 L300,100 L370,70 L440,100" fill="none" stroke="var(--accent)" strokeWidth="1.5" strokeOpacity="0.6" />
+      <path className="circuit-trace" d="M300,432 L300,500 L220,530 L150,500" fill="none" stroke="var(--accent)" strokeWidth="1.5" strokeOpacity="0.6" />
+      <path className="circuit-trace" d="M168,300 L100,300 L70,230 L100,160" fill="none" stroke="var(--accent-secondary)" strokeWidth="1.5" strokeOpacity="0.6" />
+      <path className="circuit-trace" d="M432,300 L500,300 L530,370 L500,440" fill="none" stroke="var(--accent-secondary)" strokeWidth="1.5" strokeOpacity="0.6" />
       {/* Corner trace accents */}
-      <path className="circuit-trace" d="M370,70 L420,42" fill="none" stroke="#63d9ff" strokeWidth="1" strokeOpacity="0.4" />
-      <path className="circuit-trace" d="M440,100 L460,80" fill="none" stroke="#63d9ff" strokeWidth="1" strokeOpacity="0.4" />
-      <path className="circuit-trace" d="M150,500 L110,520" fill="none" stroke="#63d9ff" strokeWidth="1" strokeOpacity="0.4" />
+      <path className="circuit-trace" d="M370,70 L420,42" fill="none" stroke="var(--accent)" strokeWidth="1" strokeOpacity="0.4" />
+      <path className="circuit-trace" d="M440,100 L460,80" fill="none" stroke="var(--accent)" strokeWidth="1" strokeOpacity="0.4" />
+      <path className="circuit-trace" d="M150,500 L110,520" fill="none" stroke="var(--accent)" strokeWidth="1" strokeOpacity="0.4" />
 
       {/* ── Data nodes on traces ── */}
       {[
@@ -233,15 +233,15 @@ function SecurityOrb() {
         { cx: 530, cy: 370 }, { cx: 500, cy: 440 }, { cx: 500, cy: 300 },
       ].map((pt, i) => (
         <g key={i} className="data-node">
-          <circle cx={pt.cx} cy={pt.cy} r="5" fill="#0d1f35" stroke="#63d9ff" strokeWidth="1.5" strokeOpacity="0.8" />
-          <circle cx={pt.cx} cy={pt.cy} r="2" fill="#63d9ff" opacity="0.9" />
+          <circle cx={pt.cx} cy={pt.cy} r="5" fill="var(--surface)" stroke="var(--accent)" strokeWidth="1.5" strokeOpacity="0.8" />
+          <circle cx={pt.cx} cy={pt.cy} r="2" fill="var(--accent)" opacity="0.9" />
         </g>
       ))}
 
       {/* ── Stream dots (motion path) ── */}
-      <circle className="stream-dot-1" r="5" fill="#63d9ff" filter="url(#glow-soft)" />
-      <circle className="stream-dot-2" r="3.5" fill="#8b5cf6" filter="url(#glow-soft)" />
-      <circle className="stream-dot-3" r="4" fill="#63d9ff" filter="url(#glow-soft)" opacity="0.8" />
+      <circle className="stream-dot-1" r="5" fill="var(--accent)" filter="url(#glow-soft)" />
+      <circle className="stream-dot-2" r="3.5" fill="var(--accent-secondary)" filter="url(#glow-soft)" />
+      <circle className="stream-dot-3" r="4" fill="var(--accent)" filter="url(#glow-soft)" opacity="0.8" />
 
       {/* ── Central shield body ── */}
       <g className="shield-core" filter="url(#glow-strong)">
@@ -256,43 +256,43 @@ function SecurityOrb() {
         <path
           d="M300,244 L348,262 L348,300 Q348,333 300,354 Q252,333 252,300 L252,262 Z"
           fill="none"
-          stroke="#63d9ff"
+          stroke="var(--accent)"
           strokeWidth="1"
           strokeOpacity="0.3"
         />
         {/* Lock icon inside shield */}
-        <rect x="289" y="295" width="22" height="17" rx="3" fill="none" stroke="#63d9ff" strokeWidth="2" strokeOpacity="0.9" />
-        <path d="M293,295 Q293,284 300,284 Q307,284 307,295" fill="none" stroke="#63d9ff" strokeWidth="2" strokeOpacity="0.9" />
-        <circle cx="300" cy="304" r="2.5" fill="#63d9ff" opacity="0.9" />
+        <rect x="289" y="295" width="22" height="17" rx="3" fill="none" stroke="var(--accent)" strokeWidth="2" strokeOpacity="0.9" />
+        <path d="M293,295 Q293,284 300,284 Q307,284 307,295" fill="none" stroke="var(--accent)" strokeWidth="2" strokeOpacity="0.9" />
+        <circle cx="300" cy="304" r="2.5" fill="var(--accent)" opacity="0.9" />
 
         {/* Center glow */}
-        <circle cx="300" cy="300" r="72" fill="none" stroke="#63d9ff" strokeOpacity="0.08" strokeWidth="28" />
-        <circle cx="300" cy="300" r="72" fill="none" stroke="#63d9ff" strokeOpacity="0.15" strokeWidth="1" />
+        <circle cx="300" cy="300" r="72" fill="none" stroke="var(--accent)" strokeOpacity="0.08" strokeWidth="28" />
+        <circle cx="300" cy="300" r="72" fill="none" stroke="var(--accent)" strokeOpacity="0.15" strokeWidth="1" />
       </g>
 
       {/* ── Floating metric cards ── */}
       {/* Card 1 — top right */}
       <g className="hex-card-1" transform="translate(430, 155)">
-        <rect x="0" y="0" width="110" height="52" rx="10" fill="url(#hex-grad-1)" stroke="#63d9ff" strokeWidth="1" strokeOpacity="0.4" />
-        <rect x="0" y="0" width="110" height="52" rx="10" fill="none" stroke="#63d9ff" strokeWidth="1" strokeOpacity="0.1" />
+        <rect x="0" y="0" width="110" height="52" rx="10" fill="url(#hex-grad-1)" stroke="var(--accent)" strokeWidth="1" strokeOpacity="0.4" />
+        <rect x="0" y="0" width="110" height="52" rx="10" fill="none" stroke="var(--accent)" strokeWidth="1" strokeOpacity="0.1" />
         <circle cx="16" cy="16" r="5" fill="#22c55e" opacity="0.9" filter="url(#glow-soft)" />
-        <text x="28" y="20" fill="#63d9ff" fontSize="9" fontFamily="monospace" opacity="0.8">THREATS BLOCKED</text>
+        <text x="28" y="20" fill="var(--accent)" fontSize="9" fontFamily="monospace" opacity="0.8">THREATS BLOCKED</text>
         <text x="10" y="40" fill="#ffffff" fontSize="18" fontFamily="monospace" fontWeight="bold">2,847</text>
       </g>
 
       {/* Card 2 — bottom left */}
       <g className="hex-card-2" transform="translate(72, 355)">
-        <rect x="0" y="0" width="110" height="52" rx="10" fill="url(#hex-grad-1)" stroke="#8b5cf6" strokeWidth="1" strokeOpacity="0.5" />
-        <circle cx="16" cy="16" r="5" fill="#8b5cf6" opacity="0.9" filter="url(#glow-soft)" />
+        <rect x="0" y="0" width="110" height="52" rx="10" fill="url(#hex-grad-1)" stroke="var(--accent-secondary)" strokeWidth="1" strokeOpacity="0.5" />
+        <circle cx="16" cy="16" r="5" fill="var(--accent-secondary)" opacity="0.9" filter="url(#glow-soft)" />
         <text x="28" y="20" fill="#a78bfa" fontSize="9" fontFamily="monospace" opacity="0.8">UPTIME</text>
         <text x="10" y="40" fill="#ffffff" fontSize="18" fontFamily="monospace" fontWeight="bold">99.9%</text>
       </g>
 
       {/* Card 3 — bottom right */}
       <g className="hex-card-3" transform="translate(420, 390)">
-        <rect x="0" y="0" width="118" height="52" rx="10" fill="url(#hex-grad-1)" stroke="#63d9ff" strokeWidth="1" strokeOpacity="0.35" />
+        <rect x="0" y="0" width="118" height="52" rx="10" fill="url(#hex-grad-1)" stroke="var(--accent)" strokeWidth="1" strokeOpacity="0.35" />
         <circle cx="16" cy="16" r="5" fill="#f59e0b" opacity="0.9" filter="url(#glow-soft)" />
-        <text x="28" y="20" fill="#63d9ff" fontSize="9" fontFamily="monospace" opacity="0.8">SCANS TODAY</text>
+        <text x="28" y="20" fill="var(--accent)" fontSize="9" fontFamily="monospace" opacity="0.8">SCANS TODAY</text>
         <text x="10" y="40" fill="#ffffff" fontSize="18" fontFamily="monospace" fontWeight="bold">142</text>
       </g>
 
@@ -315,10 +315,10 @@ function SecurityOrb() {
 
       {/* Corner brackets */}
       {[
-        ["M80,80 L80,110 M80,80 L110,80", "#63d9ff"],
-        ["M520,80 L520,110 M520,80 L490,80", "#63d9ff"],
-        ["M80,520 L80,490 M80,520 L110,520", "#8b5cf6"],
-        ["M520,520 L520,490 M520,520 L490,520", "#8b5cf6"],
+        ["M80,80 L80,110 M80,80 L110,80", "var(--accent)"],
+        ["M520,80 L520,110 M520,80 L490,80", "var(--accent)"],
+        ["M80,520 L80,490 M80,520 L110,520", "var(--accent-secondary)"],
+        ["M520,520 L520,490 M520,520 L490,520", "var(--accent-secondary)"],
       ].map(([d, stroke], i) => (
         <path key={i} d={d as string} stroke={stroke as string} strokeWidth="2.5" fill="none" strokeOpacity="0.6" strokeLinecap="round" />
       ))}
@@ -341,11 +341,11 @@ function GlitchText({ children, className }: { children: string; className?: str
           position: absolute; top: 0; left: 0; width: 100%; overflow: hidden;
         }
         .glitch-clone-1 {
-          color: #63d9ff; clip-path: polygon(0 0, 100% 0, 100% 45%, 0 45%);
+          color: var(--accent); clip-path: polygon(0 0, 100% 0, 100% 45%, 0 45%);
           animation: glitch1 4s infinite;
         }
         .glitch-clone-2 {
-          color: #8b5cf6; clip-path: polygon(0 55%, 100% 55%, 100% 100%, 0 100%);
+          color: var(--accent-secondary); clip-path: polygon(0 55%, 100% 55%, 100% 100%, 0 100%);
           animation: glitch2 4s infinite;
         }
         @keyframes glitch1 {
@@ -536,11 +536,11 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-bg flex flex-col" style={{ fontFamily: "'JetBrains Mono', 'Fira Code', monospace" }}>
-      <LandingNavbar />
-      <div className="flex flex-1 pt-16">
+    <div className="min-h-screen bg-bg flex flex-col overflow-hidden" style={{ fontFamily: "'JetBrains Mono', 'Fira Code', monospace" }}>
+      <LandingNavbar hideLogin={true} />
+      <div className="flex flex-1 pt-16 overflow-hidden">
       {/* ══ LEFT PANEL ══ */}
-      <div className="hidden lg:flex lg:w-[55%] relative overflow-hidden items-center justify-center">
+      <div className="hidden lg:flex lg:w-[55%] relative overflow-y-auto items-center justify-start py-20">
         <div className="absolute inset-0 bg-surface" />
 
         {/* Subtle grid */}
@@ -567,7 +567,7 @@ export default function Login() {
         </div>
 
         {/* SVG orb */}
-        <div className="relative z-10 flex flex-col items-center px-10 w-full">
+        <div className="relative z-10 flex flex-col items-center px-10 py-12 w-full">
           <SecurityOrb />
           <div className="mt-2 text-center">
             <p className="text-xs tracking-[0.3em] text-muted uppercase font-mono">
@@ -585,7 +585,7 @@ export default function Login() {
       </div>
 
       {/* ══ RIGHT PANEL ══ */}
-      <div className="flex-1 flex items-center justify-center px-6 py-10 sm:px-10 relative bg-bg" style={{ borderLeft: "1px solid var(--border)" }}>
+      <div className="flex-1 flex items-center justify-start py-20 px-6 py-10 sm:px-10 relative bg-bg overflow-y-auto" style={{ borderLeft: "1px solid var(--border)" }}>
         <div ref={formRef} className="w-full max-w-[400px]">
 
           {/* Backend offline banner */}
@@ -595,8 +595,8 @@ export default function Login() {
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
-                className="mb-4 p-3 rounded-xl flex items-center gap-2 text-xs text-red-400"
-                style={{ background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.25)" }}
+                className="mb-4 p-3 rounded-xl flex items-center gap-2 text-xs text-danger"
+                style={{ background: "rgba(var(--accent-rgb),0.08)", border: "1px solid rgba(var(--accent-rgb),0.25)" }}
               >
                 <WifiOff className="w-4 h-4 flex-shrink-0" />
                 Backend unreachable — some features may be disabled.
@@ -630,7 +630,7 @@ export default function Login() {
               whileTap={{ scale: 0.98 }}
             >
               <div
-                className="w-full flex items-center justify-center gap-3 py-3.5 px-4 text-sm rounded-xl transition-all duration-300 font-mono tracking-wider border border-border text-muted hover:bg-surface"
+                className="w-full flex items-center justify-start py-20 gap-3 py-3.5 px-4 text-sm rounded-xl transition-all duration-300 font-mono tracking-wider border border-border text-muted hover:bg-surface"
               >
                 {googleLoading ? (
                   <div className="w-4 h-4 border-2 border-dim border-t-muted rounded-full animate-spin" />
@@ -697,7 +697,7 @@ export default function Login() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(v => !v)}
-                    className="text-white/25 hover:text-cyan-400 transition-colors"
+                    className="text-text/25 hover:text-accent transition-colors"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -707,7 +707,7 @@ export default function Login() {
 
             {/* Forgot password link */}
             <div className="flex justify-end -mt-1">
-              <button type="button" className="text-[10px] text-cyan-400/50 hover:text-cyan-400 transition-colors font-mono tracking-widest uppercase">
+              <button type="button" className="text-[10px] text-accent/50 hover:text-accent transition-colors font-mono tracking-widest uppercase">
                 Forgot Password?
               </button>
             </div>
@@ -725,7 +725,7 @@ export default function Login() {
                   <span className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
                     style={{ background: "linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.08) 50%, transparent 70%)" }}
                   />
-                  <span className="relative flex items-center justify-center gap-2.5">
+                  <span className="relative flex items-center justify-start py-20 gap-2.5">
                     {loading ? (
                       <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                     ) : (
@@ -749,7 +749,7 @@ export default function Login() {
           </p>
 
           {/* Status indicator */}
-          <div className="flex items-center justify-center gap-2 mt-6">
+          <div className="flex items-center justify-start py-20 gap-2 mt-6">
             <div className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
             <span className="text-[9px] text-dim font-mono tracking-[0.25em]">SYSTEMS OPERATIONAL</span>
           </div>

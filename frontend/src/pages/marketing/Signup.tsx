@@ -43,7 +43,7 @@ function ParticleCanvas() {
       r: number; alpha: number; color: string;
     };
 
-    const COLORS = ["#6366f1", "#818cf8", "#38bdf8", "#34d399"];
+    const COLORS = ["var(--accent)", "var(--accent-secondary)", "var(--dim)", "var(--success)"];
     const particles: Particle[] = Array.from({ length: PARTICLE_COUNT }, () => ({
       x: Math.random() * W(),
       y: Math.random() * H(),
@@ -219,13 +219,13 @@ function AnimatedShield({ step }: { step: 1 | 2 }) {
     >
       <defs>
         <radialGradient id="shieldGrad" cx="50%" cy="40%" r="60%">
-          <stop offset="0%" stopColor="#818cf8" stopOpacity="0.9" />
-          <stop offset="60%" stopColor="#6366f1" stopOpacity="0.7" />
+          <stop offset="0%" stopColor="var(--accent-secondary)" stopOpacity="0.9" />
+          <stop offset="60%" stopColor="var(--accent)" stopOpacity="0.7" />
           <stop offset="100%" stopColor="#4338ca" stopOpacity="0.4" />
         </radialGradient>
         <radialGradient id="coreGrad" cx="50%" cy="40%" r="50%">
           <stop offset="0%" stopColor="#e0e7ff" stopOpacity="1" />
-          <stop offset="100%" stopColor="#6366f1" stopOpacity="0.6" />
+          <stop offset="100%" stopColor="var(--accent)" stopOpacity="0.6" />
         </radialGradient>
         <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="blur" />
@@ -238,22 +238,22 @@ function AnimatedShield({ step }: { step: 1 | 2 }) {
           <path d="M100 8 L185 40 L185 105 Q185 165 100 195 Q15 165 15 105 L15 40 Z" />
         </clipPath>
         <linearGradient id="scanGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#818cf8" stopOpacity="0.8" />
-          <stop offset="100%" stopColor="#818cf8" stopOpacity="0" />
+          <stop offset="0%" stopColor="var(--accent-secondary)" stopOpacity="0.8" />
+          <stop offset="100%" stopColor="var(--accent-secondary)" stopOpacity="0" />
         </linearGradient>
       </defs>
 
       {/* Ambient glow */}
-      <ellipse cx="100" cy="110" rx="80" ry="70" fill="#6366f1" opacity="0.12" filter="url(#softGlow)" />
+      <ellipse cx="100" cy="110" rx="80" ry="70" fill="var(--accent)" opacity="0.12" filter="url(#softGlow)" />
 
       {/* Outer rotating ring — dashed */}
       <circle className="ring" cx="100" cy="105" r="98"
-        fill="none" stroke="#6366f1" strokeWidth="1"
+        fill="none" stroke="var(--accent)" strokeWidth="1"
         strokeDasharray="6 10" opacity="0.5" />
 
       {/* Middle ring */}
       <circle className="ring" cx="100" cy="105" r="78"
-        fill="none" stroke="#818cf8" strokeWidth="0.8"
+        fill="none" stroke="var(--accent-secondary)" strokeWidth="0.8"
         strokeDasharray="3 8" opacity="0.35" />
 
       {/* Tick marks on outer ring */}
@@ -266,7 +266,7 @@ function AnimatedShield({ step }: { step: 1 | 2 }) {
             y1={105 + Math.sin(angle) * r1}
             x2={100 + Math.cos(angle) * r2}
             y2={105 + Math.sin(angle) * r2}
-            stroke="#6366f1" strokeWidth="1.5" opacity="0.4"
+            stroke="var(--accent)" strokeWidth="1.5" opacity="0.4"
           />
         );
       })}
@@ -276,7 +276,7 @@ function AnimatedShield({ step }: { step: 1 | 2 }) {
         className="inner-shield"
         d="M100 8 L185 40 L185 105 Q185 165 100 195 Q15 165 15 105 L15 40 Z"
         fill="url(#shieldGrad)"
-        stroke="#818cf8"
+        stroke="var(--accent-secondary)"
         strokeWidth="1.5"
         filter="url(#glow)"
       />
@@ -303,13 +303,13 @@ function AnimatedShield({ step }: { step: 1 | 2 }) {
         {Array.from({ length: 8 }).map((_, i) => (
           <line key={`h${i}`}
             x1="15" y1={40 + i * 22} x2="185" y2={40 + i * 22}
-            stroke="#818cf8" strokeWidth="0.5"
+            stroke="var(--accent-secondary)" strokeWidth="0.5"
           />
         ))}
         {Array.from({ length: 8 }).map((_, i) => (
           <line key={`v${i}`}
             x1={15 + i * 22} y1="40" x2={15 + i * 22} y2="195"
-            stroke="#818cf8" strokeWidth="0.5"
+            stroke="var(--accent-secondary)" strokeWidth="0.5"
           />
         ))}
       </g>
@@ -329,9 +329,9 @@ function AnimatedShield({ step }: { step: 1 | 2 }) {
       {step === 2 && (
         <>
           <circle className="orbit-dot" cx="100" cy="7" r="4"
-            fill="#34d399" filter="url(#glow)" opacity="0.9" />
+            fill="var(--success)" filter="url(#glow)" opacity="0.9" />
           <circle className="orbit-dot" cx="185" cy="55" r="3"
-            fill="#38bdf8" filter="url(#glow)" opacity="0.8" />
+            fill="var(--dim)" filter="url(#glow)" opacity="0.8" />
           <circle className="orbit-dot" cx="15" cy="155" r="3"
             fill="#f472b6" filter="url(#glow)" opacity="0.8" />
         </>
@@ -339,13 +339,13 @@ function AnimatedShield({ step }: { step: 1 | 2 }) {
 
       {/* Corner accent brackets */}
       <path d="M-45,-45 L-45,-30 M-45,-45 L-30,-45"
-        stroke="#6366f1" strokeWidth="2" opacity="0.6" />
+        stroke="var(--accent)" strokeWidth="2" opacity="0.6" />
       <path d="M245,-45 L245,-30 M245,-45 L230,-45"
-        stroke="#6366f1" strokeWidth="2" opacity="0.6" />
+        stroke="var(--accent)" strokeWidth="2" opacity="0.6" />
       <path d="M-45,245 L-45,230 M-45,245 L-30,245"
-        stroke="#6366f1" strokeWidth="2" opacity="0.6" />
+        stroke="var(--accent)" strokeWidth="2" opacity="0.6" />
       <path d="M245,245 L245,230 M245,245 L230,245"
-        stroke="#6366f1" strokeWidth="2" opacity="0.6" />
+        stroke="var(--accent)" strokeWidth="2" opacity="0.6" />
     </svg>
   );
 }
@@ -371,8 +371,8 @@ function RadarSweep() {
       className="absolute bottom-8 right-8 opacity-20">
       <defs>
         <radialGradient id="radarGrad" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#6366f1" stopOpacity="0" />
-          <stop offset="100%" stopColor="#6366f1" stopOpacity="0.3" />
+          <stop offset="0%" stopColor="var(--accent)" stopOpacity="0" />
+          <stop offset="100%" stopColor="var(--accent)" stopOpacity="0.3" />
         </radialGradient>
         <mask id="radarMask">
           <circle cx="100" cy="100" r="95" fill="white" />
@@ -380,20 +380,20 @@ function RadarSweep() {
       </defs>
       {[80, 60, 40, 20].map(r => (
         <circle key={r} cx="100" cy="100" r={r}
-          fill="none" stroke="#6366f1" strokeWidth="0.8" opacity="0.5" />
+          fill="none" stroke="var(--accent)" strokeWidth="0.8" opacity="0.5" />
       ))}
       <line x1="5" y1="100" x2="195" y2="100"
-        stroke="#6366f1" strokeWidth="0.5" opacity="0.4" />
+        stroke="var(--accent)" strokeWidth="0.5" opacity="0.4" />
       <line x1="100" y1="5" x2="100" y2="195"
-        stroke="#6366f1" strokeWidth="0.5" opacity="0.4" />
+        stroke="var(--accent)" strokeWidth="0.5" opacity="0.4" />
       <g ref={sweepRef} mask="url(#radarMask)">
         <path d="M100,100 L100,5 A95,95 0 0,1 195,100 Z"
           fill="url(#radarGrad)" opacity="0.8" />
         <line x1="100" y1="100" x2="100" y2="5"
-          stroke="#6366f1" strokeWidth="1.5" opacity="0.9" />
+          stroke="var(--accent)" strokeWidth="1.5" opacity="0.9" />
       </g>
       {/* Blip */}
-      <circle cx="140" cy="65" r="2.5" fill="#34d399" opacity="0.8">
+      <circle cx="140" cy="65" r="2.5" fill="var(--success)" opacity="0.8">
         <animate attributeName="opacity" values="0.8;0;0.8" dur="2s" repeatCount="indefinite" />
       </circle>
       <circle cx="70" cy="130" r="1.5" fill="#f472b6" opacity="0.7">
@@ -420,7 +420,7 @@ function CircuitLines() {
         "M200,400 V300 H360 V180 H480 V300 H600",
         "M0,320 H80 V260 H280 V340 H500 V400",
       ].map((d, i) => (
-        <path key={i} d={d} fill="none" stroke="#818cf8" strokeWidth="1.5">
+        <path key={i} d={d} fill="none" stroke="var(--accent-secondary)" strokeWidth="1.5">
           <animate
             attributeName="stroke-dashoffset"
             from="1000" to="0"
@@ -440,7 +440,7 @@ function CircuitLines() {
         [120, 80], [240, 80], [240, 200], [400, 80], [400, 300],
         [200, 120], [200, 320], [480, 300], [360, 180],
       ].map(([cx, cy], i) => (
-        <circle key={i} cx={cx} cy={cy} r="3" fill="#6366f1">
+        <circle key={i} cx={cx} cy={cy} r="3" fill="var(--accent)">
           <animate attributeName="opacity" values="0.3;1;0.3"
             dur={`${2 + i * 0.5}s`} repeatCount="indefinite" />
         </circle>
@@ -456,7 +456,7 @@ function GlitchText({ text, className }: { text: string; className?: string }) {
       <span className="relative z-10">{text}</span>
       <span
         aria-hidden
-        className="absolute inset-0 text-[#38bdf8] opacity-0"
+        className="absolute inset-0 text-[var(--dim)] opacity-0"
         style={{ animation: "glitch1 4s infinite 1s" }}
       >
         {text}
@@ -615,7 +615,7 @@ function FeatureItem({ text, index }: { text: string; index: number }) {
   return (
     <div ref={ref} className="flex items-center gap-3 mb-3 opacity-0">
       <div className="w-5 h-5 rounded-full bg-accent/20 border border-accent/40
-                      flex items-center justify-center flex-shrink-0">
+                      flex items-center justify-start py-20 flex-shrink-0">
         <CheckCircle className="w-3 h-3 text-accent" />
       </div>
       <span className="text-sm text-muted">{text}</span>
@@ -637,7 +637,7 @@ function getPasswordStrength(password: string) {
     { label: "Moderate",    color: "#f59e0b" },
     { label: "Strong",      color: "#22c55e" },
     { label: "Very strong", color: "#22c55e" },
-    { label: "Excellent",   color: "#6366f1" },
+    { label: "Excellent",   color: "var(--accent)" },
   ];
   return { score, ...levels[Math.min(score, 5)] };
 }
@@ -760,7 +760,7 @@ export default function Signup() {
   };
 
   return (
-    <div className="min-h-screen bg-bg flex flex-col overflow-hidden">
+    <div className="min-h-screen bg-bg flex flex-col overflow-hidden" style={{ fontFamily: "'JetBrains Mono', 'Fira Code', monospace" }}>
       {/* Global styles */}
       <style>{`
         @keyframes scanline {
@@ -829,13 +829,13 @@ export default function Signup() {
       `}</style>
 
       {/* Navbar */}
-      <LandingNavbar />
+      <LandingNavbar hideJoinNow={true} />
 
       {/* Main content row — grows below the navbar */}
-      <div className="flex flex-1 min-h-0 pt-16">
+      <div className="flex flex-1 min-h-0 pt-16 overflow-hidden">
 
       {/* ── LEFT PANEL ── */}
-      <div className="hidden lg:flex lg:w-[52%] relative overflow-hidden items-center justify-center">
+      <div className="hidden lg:flex lg:w-[52%] relative overflow-y-auto items-center justify-start py-20 border-r border-border">
         {/* Deep background */}
         <div className="absolute inset-0 bg-surface" />
 
@@ -867,21 +867,7 @@ export default function Signup() {
           }}
         />
 
-        {/* Content */}
-        <div ref={leftContentRef} className="relative z-10 px-14 max-w-[480px] w-full">
-          {/* Brand */}
-          <div className="flex items-center gap-3 mb-10">
-            <div className="relative">
-              <div className="w-10 h-10 bg-accent rounded-xl flex items-center justify-center shadow-lg shadow-accent/30">
-                <Shield className="w-5 h-5 text-white" />
-              </div>
-              <div className="absolute -inset-1 bg-accent rounded-xl opacity-20 pulse-ring" />
-            </div>
-            <span className="font-head text-xl font-bold">
-              <GlitchText text="Shield" className="text-text" />
-              <span className="text-accent">Sentinel</span>
-            </span>
-          </div>
+        <div ref={leftContentRef} className="relative z-10 px-14 py-12 max-w-[480px] w-full">
 
           {/* Animated shield */}
           <div className="flex justify-center mb-10">
@@ -922,7 +908,7 @@ export default function Signup() {
                       <div className="font-mono text-2xl font-bold text-accent">99.9%</div>
                       <div className="text-xs text-muted mt-0.5">Uptime SLA</div>
                     </div>
-                    <div className="float-badge-delay glass-card rounded-xl px-4 py-3 border border-emerald-500/20">
+                    <div className="float-badge-delay glass-card rounded-xl px-4 py-3 border border-success/20">
                       <div className="font-mono text-2xl font-bold text-success">12k+</div>
                       <div className="text-xs text-muted mt-0.5">Threats blocked</div>
                     </div>
@@ -953,7 +939,7 @@ export default function Signup() {
                     ].map(([req, met], i) => (
                       <div key={i} className="flex items-center gap-2.5 mb-2.5">
                         <div className={clsx(
-                          "w-4 h-4 rounded-full border flex items-center justify-center transition-all duration-300",
+                          "w-4 h-4 rounded-full border flex items-center justify-start py-20 transition-all duration-300",
                           met ? "border-success/60 bg-success/20" : "border-border-hover bg-transparent",
                         )}>
                           {met && <CheckCircle className="w-2.5 h-2.5 text-success" />}
@@ -972,7 +958,7 @@ export default function Signup() {
         </div>
       </div>
       {/* ── RIGHT PANEL ── */}
-      <div className="flex-1 flex items-center justify-center px-5 py-8 sm:px-10 relative min-h-[calc(100vh-4rem)] lg:min-h-0">
+      <div className="flex-1 flex items-center justify-start py-20 px-5 py-8 sm:px-10 relative overflow-y-auto min-h-0">
         <div className="absolute inset-0 bg-bg" />
         <div className="absolute inset-0 opacity-[0.02]"
           style={{
@@ -992,7 +978,7 @@ export default function Signup() {
                   animate={step === s ? { scale: [1, 1.15, 1] } : {}}
                   transition={{ duration: 0.3 }}
                   className={clsx(
-                    "w-7 h-7 rounded-full border-2 flex items-center justify-center",
+                    "w-7 h-7 rounded-full border-2 flex items-center justify-start py-20",
                     "font-mono text-xs transition-all duration-300",
                     step >= s
                       ? "border-accent bg-accent/20 text-accent"
@@ -1042,8 +1028,8 @@ export default function Signup() {
                           initial={{ opacity: 0, height: 0 }}
                           animate={{ opacity: 1, height: "auto" }}
                           exit={{ opacity: 0, height: 0 }}
-                          className="flex items-center gap-2.5 p-3.5 bg-red-500/10
-                                     border border-red-500/25 rounded-xl text-red-400
+                          className="flex items-center gap-2.5 p-3.5 bg-danger/10
+                                     border border-danger/25 rounded-xl text-danger
                                      text-sm mb-5"
                         >
                           <AlertCircle className="w-4 h-4 flex-shrink-0" />
@@ -1064,12 +1050,12 @@ export default function Signup() {
                       disabled={googleLoading || !hasGoogleClientId}
                       whileHover={{ scale: 1.015 }}
                       whileTap={{ scale: 0.985 }}
-                      className="btn-google w-full flex items-center justify-center
+                      className="btn-google w-full flex items-center justify-start py-20
                                  gap-3 rounded-xl py-3.5 px-5 font-medium text-sm
                                  shadow-lg shadow-black/20"
                     >
                       {googleLoading
-                        ? <div className="w-4 h-4 border-2 border-slate-400
+                        ? <div className="w-4 h-4 border-2 border-muted
                                           border-t-transparent rounded-full animate-spin" />
                         : GOOGLE_ICON}
                       {hasGoogleClientId ? "Continue with Google" : "Google Sign-in Unavailable"}
@@ -1279,9 +1265,9 @@ export default function Signup() {
                           ? { scale: 0.99 } : {}}
                         className={clsx(
                           "w-full py-3.5 px-5 rounded-xl font-semibold text-sm",
-                          "flex items-center justify-center gap-2 transition-all duration-300 mt-2",
+                          "flex items-center justify-start py-20 gap-2 transition-all duration-300 mt-2",
                           !passwordsMatch || strength.score < 2
-                            ? "bg-slate-800 text-dim cursor-not-allowed"
+                            ? "bg-border text-dim cursor-not-allowed"
                             : "bg-accent hover:bg-accent/90 text-white",
                           "shadow-lg shadow-accent/20",
                         )}
@@ -1315,7 +1301,7 @@ export default function Signup() {
           </HoloCard>
 
           {/* Bottom decoration */}
-          <div className="mt-6 flex items-center justify-center gap-4">
+          <div className="mt-6 flex items-center justify-start py-20 gap-4">
             {["SSL Secured", "GDPR Compliant", "No spam ever"].map(t => (
               <span key={t} className="font-mono text-[9px] text-dim uppercase tracking-wider">
                 {t}
