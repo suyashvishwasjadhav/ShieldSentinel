@@ -466,7 +466,8 @@ export function LandingNavbar() {
 
   const navLinks = [
     { name: "Features", href: "#features" },
-    { name: "Products", href: "/products" },
+    { name: "CLI", href: "/cli" },
+    { name: "Extension", href: "/extension" },
     { name: "Pricing", href: "/pricing" },
     { name: "FAQ", href: "/faq" },
     { name: "About", href: "/about" },

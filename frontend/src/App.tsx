@@ -14,7 +14,8 @@ const Pricing      = lazy(() => import("./pages/marketing/Pricing"));
 const Login        = lazy(() => import("./pages/marketing/Login"));
 const Signup       = lazy(() => import("./pages/marketing/Signup"));
 const FAQ          = lazy(() => import("./pages/marketing/FAQ"));
-const Products     = lazy(() => import("./pages/marketing/Products"));
+const CLI          = lazy(() => import("./pages/marketing/CLI"));
+const Extension    = lazy(() => import("./pages/marketing/Extension"));
 const NotFound     = lazy(() => import("./pages/marketing/NotFound"));
 
 // Lazy pages – Application (Post-login)
@@ -86,7 +87,7 @@ const AppShellRoute = ({ children }: { children: React.ReactNode }) => (
 export default function App() {
   const { isLoggedIn } = useAuth();
   const location = useLocation();
-  const isMarketingPage = ["/", "/home", "/about", "/pricing", "/faq", "/products"].includes(location.pathname);
+  const isMarketingPage = ["/", "/home", "/about", "/pricing", "/faq", "/cli", "/extension"].includes(location.pathname);
 
   return (
     <ErrorBoundary>
@@ -104,7 +105,8 @@ export default function App() {
             <Route path="/about" element={<AnimatedRoute><About /></AnimatedRoute>} />
             <Route path="/pricing" element={<AnimatedRoute><Pricing /></AnimatedRoute>} />
             <Route path="/faq" element={<AnimatedRoute><FAQ /></AnimatedRoute>} />
-            <Route path="/products" element={<AnimatedRoute><Products /></AnimatedRoute>} />
+            <Route path="/cli" element={<AnimatedRoute><CLI /></AnimatedRoute>} />
+            <Route path="/extension" element={<AnimatedRoute><Extension /></AnimatedRoute>} />
 
             {/* ── Auth Pages ── */}
             <Route path="/login" element={

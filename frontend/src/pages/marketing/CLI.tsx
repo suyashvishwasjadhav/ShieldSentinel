@@ -14,6 +14,8 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { TextPlugin }    from "gsap/TextPlugin";
 import Lenis              from "lenis";
+import { LandingFooter } from "../../components/pre_login/LandingFooter";
+
 
 gsap.registerPlugin(ScrollTrigger, TextPlugin);
 gsap.defaults({ force3D: true, overwrite: "auto" });
@@ -1022,14 +1024,7 @@ export default function Products() {
         </section>
 
         {/* ── FOOTER ────────────────────────────────────────────────────────── */}
-        <footer>
-          <div><span style={{ color:"var(--green)" }}>Sentinel_Security</span> — v0.2.0 © 2026</div>
-          <div className="foot-r">
-            <a href="https://openrouter.ai/keys" target="_blank" rel="noreferrer">OpenRouter Keys</a>
-            <a href="https://github.com/your-repo/sentinel-cli/issues" target="_blank" rel="noreferrer">GitHub Issues</a>
-            <a href="#hero">↑ Top</a>
-          </div>
-        </footer>
+        <LandingFooter />
 
       </div>
     </>
