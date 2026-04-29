@@ -31,7 +31,7 @@ RUN FFUF_ARCH="${TARGETARCH:-$(uname -m)}" \
     && case "$FFUF_ARCH" in x86_64|amd64) FFUF_ARCH="amd64" ;; aarch64|arm64) FFUF_ARCH="arm64" ;; esac \
     && curl -fsSL -o ffuf.tar.gz "https://github.com/ffuf/ffuf/releases/download/v2.1.0/ffuf_2.1.0_linux_${FFUF_ARCH}.tar.gz" \
     && tar -xzf ffuf.tar.gz \
-    && find . -name ffuf -type f -executable -exec mv {} /usr/local/bin/ \; \
+    && (mv ffuf /usr/local/bin/ || find . -name ffuf -type f -executable -exec mv {} /usr/local/bin/ \;) \
     && rm -rf ffuf.tar.gz
 
 # Gitleaks
@@ -55,7 +55,7 @@ RUN GOBUSTER_ARCH="${TARGETARCH:-$(uname -m)}" \
     && case "$GOBUSTER_ARCH" in x86_64|amd64) GOBUSTER_ARCH="x86_64" ;; aarch64|arm64) GOBUSTER_ARCH="arm64" ;; esac \
     && curl -fsSL -o gobuster.tar.gz "https://github.com/OJ/gobuster/releases/download/v3.6.0/gobuster_Linux_${GOBUSTER_ARCH}.tar.gz" \
     && tar -xzf gobuster.tar.gz \
-    && find . -name gobuster -type f -executable -exec mv {} /usr/local/bin/ \; \
+    && (mv gobuster /usr/local/bin/ || find . -name gobuster -type f -executable -exec mv {} /usr/local/bin/ \;) \
     && rm -rf gobuster.tar.gz
 
 # XSStrike
