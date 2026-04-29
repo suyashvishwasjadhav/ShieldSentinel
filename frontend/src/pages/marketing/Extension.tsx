@@ -71,6 +71,7 @@ const SEVERITIES = [
    COMPONENT
 ═══════════════════════════════════════════════════ */
 export default function Extension() {
+  const [isMobile, setIsMobile] = React.useState(typeof window !== "undefined" ? window.innerWidth < 768 : false);
   const wrapRef      = useRef<HTMLDivElement>(null);
   const heroRef      = useRef<HTMLDivElement>(null);
   const heroTitleRef = useRef<HTMLHeadingElement>(null);
@@ -111,6 +112,13 @@ export default function Extension() {
     lenis.on("scroll", ScrollTrigger.update);
     gsap.ticker.lagSmoothing(0);
     return () => lenis.destroy();
+  }, []);
+
+  /* ── Responsive check ── */
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   /* ══════════════════════════════════════════════
@@ -373,7 +381,26 @@ export default function Extension() {
      RENDER
   ═══════════════════════════════════════════════════ */
   return (
-    <div ref={wrapRef} style={S.root} className="bg-bg text-text pt-20">
+    <div ref={wrapRef} style={S.root} className="bg-bg text-text pt-20 extension-page">
+      <style>{`
+        @media (max-width: 768px) {
+          .extension-page { font-size: 14px !important; }
+          .extension-page section { padding: 60px 20px !important; }
+          .extension-page .hero-section { min-height: auto !important; padding: 120px 20px 80px !important; }
+          .extension-page .hero-title { fontSize: 56px !important; }
+          .extension-page .hero-cta-row { flex-direction: column !important; }
+          .extension-page .hero-cta-row button { width: 100% !important; }
+          .extension-page .hero-scan-bar { flex-direction: column !important; align-items: flex-start !important; gap: 8px !important; }
+          .extension-page .hero-scan-bar > div { width: 100% !important; }
+          .extension-page .feat-grid { grid-template-columns: 1fr !important; }
+          .extension-page .dash-card { padding: 32px 24px !important; gap: 32px !important; }
+          .extension-page .dash-left svg { width: 120px !important; height: 120px !important; }
+          .extension-page .score-num { fontSize: 42px !important; }
+          .extension-page .req-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 12px !important; }
+          .extension-page .marquee-track { font-size: 60px !important; }
+        }
+      `}</style>
+
 
 
 
@@ -384,7 +411,7 @@ export default function Extension() {
       <div className="scan-line" style={S.scanLine} />
 
       {/* ──────────────────── HERO ──────────────────── */}
-      <section ref={heroRef} style={S.hero}>
+      <section ref={heroRef} style={S.hero} className="hero-section">
         <div className="parallax-bg-text" style={S.parallaxBg}>SENTINEL</div>
 
         <div className="hero-inner-wrap" style={S.heroInner}>
@@ -394,7 +421,7 @@ export default function Extension() {
             <span style={{ color: "var(--accent)" }}>◉</span>
           </div>
 
-          <h1 ref={heroTitleRef} style={S.heroTitle}>
+          <h1 ref={heroTitleRef} style={S.heroTitle} className="hero-title">
             SECURE. DETECT.&nbsp;
             <span ref={glitchRef} style={{ color: "var(--accent)" }}>FIX.</span>
           </h1>
@@ -403,7 +430,7 @@ export default function Extension() {
             Real-time vulnerability detection and AI-generated remediations wired directly into your VS Code workflow.
           </p>
 
-          <div style={S.heroCTARow}>
+          <div style={S.heroCTARow} className="hero-cta-row">
             <button className="hero-cta" style={{ ...S.ctaBtn, ...S.ctaPrimary }}>Install Extension →</button>
             <button className="hero-cta" style={{ ...S.ctaBtn, ...S.ctaGhost }}>View on GitHub</button>
           </div>
@@ -423,7 +450,7 @@ export default function Extension() {
         <DividerLine />
         <p className="features-eyebrow" style={S.eyebrow}>CAPABILITIES</p>
         <h2 className="features-title" style={S.sectionTitle}>What Sentinel does</h2>
-        <div style={S.featGrid}>
+        <div style={S.featGrid} className="feat-grid">
           {FEATURES.map((f, i) => (
             <div key={i} className="feat-card" style={{ ...S.card, borderColor: f.accent + "30" }}>
               <div className="feat-accent-bar" style={{ ...S.featAccentBar, background: f.accent }} />
@@ -473,7 +500,7 @@ export default function Extension() {
         <p style={S.eyebrow}>SECURITY DASHBOARD</p>
         <h2 className="dash-title" style={S.sectionTitle}>Your posture at a glance</h2>
         <div className="dash-card" style={S.dashCard}>
-          <div style={S.dashLeft}>
+          <div style={S.dashLeft} className="dash-left">
             <div style={{ position: "relative", width: 160, height: 160 }}>
               <svg width="160" height="160" viewBox="0 0 160 160">
                 <circle cx="80" cy="80" r="66" fill="none" stroke="rgba(255,255,255,0.04)" strokeWidth="12" />
@@ -559,7 +586,7 @@ export default function Extension() {
         <DividerLine />
         <p style={S.eyebrow}>SYSTEM REQUIREMENTS</p>
         <h2 className="req-title" style={S.sectionTitle}>What you need</h2>
-        <div style={S.reqGrid}>
+        <div style={S.reqGrid} className="req-grid">
           {[
             { label: "OS",      value: "Windows · macOS · Linux", icon: "▣" },
             { label: "Python",  value: "3.8 or higher in PATH",   icon: "⬡" },
