@@ -73,6 +73,9 @@ function validateUrl(url: string): string | null {
   if (blocked.some(p => p.test(trimmed))) {
     return "Private/local addresses are not allowed";
   }
+  if (trimmed.endsWith(".git") || trimmed.toLowerCase().includes("github.com/")) {
+    return "GitHub URLs are not allowed here. Please use the 'GitHub Repo' tab.";
+  }
   return null;
 }
 
