@@ -34,7 +34,7 @@ python-magic==0.4.27
 reportlab==4.2.0
 
 # Utilities
-pydantic==2.7.1
+pydantic>=2.9.0
 pydantic-settings==2.3.0
 python-dotenv==1.0.1
 aiofiles==23.2.1
