@@ -8,11 +8,16 @@ DATABASE_URL = os.getenv(
     "postgresql://postgres:postgres@localhost:5432/shieldsentinel"
 )
 
+# Add robust connection logic for Aiven/Cloud SQL
 engine = create_engine(
     DATABASE_URL,
     pool_pre_ping=True,
     pool_size=10,
     max_overflow=20,
+    connect_args={
+        "sslmode": "require",
+        "connect_timeout": 10
+    }
 )
 
 SessionLocal = sessionmaker(

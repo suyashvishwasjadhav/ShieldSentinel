@@ -49,23 +49,23 @@ jobs:
           region: ${{ env.REGION }}
           flags: --allow-unauthenticated --service-account=github-deployer@${{ env.PROJECT_ID }}.iam.gserviceaccount.com
           env_vars: |
-            ENVIRONMENT="production"
-            SERVICE_TYPE="api"
-            WORKER_URL="https://shieldsentinel-worker-452794141095.us-central1.run.app"
-            DATABASE_URL="${{ secrets.DATABASE_URL }}"
-            REDIS_URL="${{ secrets.REDIS_URL }}"
-            CELERY_BROKER_URL="${{ secrets.REDIS_URL }}/0"
-            CELERY_RESULT_BACKEND="${{ secrets.REDIS_URL }}/1"
-            JWT_SECRET="${{ secrets.JWT_SECRET }}"
-            GOOGLE_CLIENT_ID="${{ secrets.GOOGLE_CLIENT_ID }}"
-            GOOGLE_CLIENT_SECRET="${{ secrets.GOOGLE_CLIENT_SECRET }}"
-            OPENROUTER_API_KEY="${{ secrets.OPENROUTER_API_KEY }}"
-            GROQ_API_KEY="${{ secrets.GROQ_API_KEY }}"
-            GEMINI_API_KEY="${{ secrets.GEMINI_API_KEY }}"
-            NVIDIA_API_KEY="${{ secrets.NVIDIA_API_KEY }}"
-            MISTRAL_API_KEY="${{ secrets.MISTRAL_API_KEY }}"
-            SCAN_PASSWORD="${{ secrets.SCAN_PASSWORD }}"
-            ALLOWED_ORIGINS="${{ secrets.ALLOWED_ORIGINS }}"
+            ENVIRONMENT=production
+            SERVICE_TYPE=api
+            WORKER_URL=https://shieldsentinel-worker-452794141095.us-central1.run.app
+            DATABASE_URL=${{ secrets.DATABASE_URL }}
+            REDIS_URL=${{ secrets.REDIS_URL }}
+            CELERY_BROKER_URL=${{ secrets.REDIS_URL }}/0
+            CELERY_RESULT_BACKEND=${{ secrets.REDIS_URL }}/1
+            JWT_SECRET=${{ secrets.JWT_SECRET }}
+            GOOGLE_CLIENT_ID=${{ secrets.GOOGLE_CLIENT_ID }}
+            GOOGLE_CLIENT_SECRET=${{ secrets.GOOGLE_CLIENT_SECRET }}
+            OPENROUTER_API_KEY=${{ secrets.OPENROUTER_API_KEY }}
+            GROQ_API_KEY=${{ secrets.GROQ_API_KEY }}
+            GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}
+            NVIDIA_API_KEY=${{ secrets.NVIDIA_API_KEY }}
+            MISTRAL_API_KEY=${{ secrets.MISTRAL_API_KEY }}
+            SCAN_PASSWORD=${{ secrets.SCAN_PASSWORD }}
+            ALLOWED_ORIGINS=${{ secrets.ALLOWED_ORIGINS }}
 
       - name: Deploy Worker to Cloud Run
         id: deploy-worker
@@ -78,22 +78,22 @@ jobs:
           # Worker needs no ingress but needs more memory/CPU for scans
           flags: --allow-unauthenticated --min-instances=0 --cpu=2 --memory=4Gi --no-cpu-throttling --service-account=github-deployer@${{ env.PROJECT_ID }}.iam.gserviceaccount.com
           env_vars: |
-            ENVIRONMENT="production"
-            SERVICE_TYPE="worker"
-            DATABASE_URL="${{ secrets.DATABASE_URL }}"
-            REDIS_URL="${{ secrets.REDIS_URL }}"
-            CELERY_BROKER_URL="${{ secrets.REDIS_URL }}/0"
-            CELERY_RESULT_BACKEND="${{ secrets.REDIS_URL }}/1"
-            JWT_SECRET="${{ secrets.JWT_SECRET }}"
-            GOOGLE_CLIENT_ID="${{ secrets.GOOGLE_CLIENT_ID }}"
-            GOOGLE_CLIENT_SECRET="${{ secrets.GOOGLE_CLIENT_SECRET }}"
-            OPENROUTER_API_KEY="${{ secrets.OPENROUTER_API_KEY }}"
-            GROQ_API_KEY="${{ secrets.GROQ_API_KEY }}"
-            GEMINI_API_KEY="${{ secrets.GEMINI_API_KEY }}"
-            NVIDIA_API_KEY="${{ secrets.NVIDIA_API_KEY }}"
-            MISTRAL_API_KEY="${{ secrets.MISTRAL_API_KEY }}"
-            SCAN_PASSWORD="${{ secrets.SCAN_PASSWORD }}"
-            ALLOWED_ORIGINS="${{ secrets.ALLOWED_ORIGINS }}"
+            ENVIRONMENT=production
+            SERVICE_TYPE=worker
+            DATABASE_URL=${{ secrets.DATABASE_URL }}
+            REDIS_URL=${{ secrets.REDIS_URL }}
+            CELERY_BROKER_URL=${{ secrets.REDIS_URL }}/0
+            CELERY_RESULT_BACKEND=${{ secrets.REDIS_URL }}/1
+            JWT_SECRET=${{ secrets.JWT_SECRET }}
+            GOOGLE_CLIENT_ID=${{ secrets.GOOGLE_CLIENT_ID }}
+            GOOGLE_CLIENT_SECRET=${{ secrets.GOOGLE_CLIENT_SECRET }}
+            OPENROUTER_API_KEY=${{ secrets.OPENROUTER_API_KEY }}
+            GROQ_API_KEY=${{ secrets.GROQ_API_KEY }}
+            GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}
+            NVIDIA_API_KEY=${{ secrets.NVIDIA_API_KEY }}
+            MISTRAL_API_KEY=${{ secrets.MISTRAL_API_KEY }}
+            SCAN_PASSWORD=${{ secrets.SCAN_PASSWORD }}
+            ALLOWED_ORIGINS=${{ secrets.ALLOWED_ORIGINS }}
 
       - name: Show Output
         run: echo "API URL is ${{ steps.deploy-api.outputs.url }}"
