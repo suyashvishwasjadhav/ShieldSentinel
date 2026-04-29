@@ -97,29 +97,35 @@ def run_sast_scan(
             
             archive = db.query(ScanArchive).filter(ScanArchive.scan_id == uuid.UUID(scan_id)).first()
             if archive:
+                # Extraction Logic (moved from API to prevent 503 timeouts)
                 os.makedirs(code_path, exist_ok=True)
                 zip_path = os.path.join(code_path, "worker_upload.zip")
                 with open(zip_path, "wb") as f:
                     f.write(archive.data)
                 
+                emit("📂 Extracting ZIP archive...", 5)
                 with zipfile.ZipFile(zip_path, "r") as zf:
+                    # Basic safety check (limit expansion)
+                    total_size = sum(file.file_size for file in zf.infolist())
+                    if total_size > 500 * 1024 * 1024: # 500MB limit
+                        raise RuntimeError("ZIP expands beyond 500MB safety limit")
                     zf.extractall(code_path)
                 
                 os.remove(zip_path) # Cleanup
                 
-                # Auto-dive logic to skip single top-level folders like GitHub zips
+                # Detect single top-level directory (e.g. GitHub's project-main/)
                 actual_root = str(code_path)
-                top_level_items = [
-                    item for item in os.listdir(code_path) 
-                    if not item.startswith(".") and item != "__MACOSX"
-                ]
-                if len(top_level_items) == 1:
-                    nested_dir = os.path.join(code_path, top_level_items[0])
-                    if os.path.isdir(nested_dir):
-                        actual_root = nested_dir
+                items = [i for i in os.listdir(code_path) if not i.startswith(".") and i != "__MACOSX"]
+                if len(items) == 1:
+                    nested = os.path.join(code_path, items[0])
+                    if os.path.isdir(nested):
+                        actual_root = nested
                 
                 code_path = actual_root
+                if session:
+                    session.clone_path = code_path
                 db.commit()
+                emit("✅ ZIP extracted successfully", 7)
         # Language detection
         emit("📝 Detecting languages...", 8,
              tool="lang_detect")

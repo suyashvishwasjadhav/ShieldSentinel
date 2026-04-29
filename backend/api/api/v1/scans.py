@@ -397,27 +397,14 @@ async def start_zip_scan(
             detail="File too large. Maximum 100MB"
         )
 
-    # Save and extract
+    # Save and extract (OFFLOADED TO WORKER)
+    # Just prepare the paths and save the archive
     scan_id = uuid.uuid4()
     scan_dir = os.path.join(UPLOAD_DIR, str(scan_id))
     os.makedirs(scan_dir, exist_ok=True)
-
-    zip_path = os.path.join(scan_dir, "upload.zip")
-    with open(zip_path, "wb") as f:
-        f.write(content)
-
+    
     code_path = os.path.join(scan_dir, "code")
-    os.makedirs(code_path, exist_ok=True)
-
-    try:
-        file_count, actual_code_root = _extract_zip_safely(zip_path, code_path)
-        # Update code_path to be the actual root for subsequent steps
-        code_path = actual_code_root
-    except zipfile.BadZipFile:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invalid or corrupted zip file"
-        )
+    # code_path will be populated by worker
 
     asset_val = None
     if estimated_asset_value:
@@ -487,6 +474,7 @@ async def start_zip_scan(
     db.commit()
     db.refresh(ide_session)
 
+    # Note: Worker will now handle _extract_zip_safely
     task = celery_app.send_task(
         "workers.tasks.sast.run_sast_scan",
         args=[str(scan.id), code_path, str(ide_session.id), resolved_attacks, resolved_mode],
