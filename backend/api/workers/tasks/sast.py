@@ -132,6 +132,17 @@ def run_sast_scan(
             tool="lang_detect",
         )
 
+        # Populate IDE session if missing (for ZIP uploads)
+        if session and (not session.file_contents or not session.file_tree):
+            emit("📁 Indexing source code for IDE...", 12, tool="git")
+            from packages.scanner.github_service import GitHubService
+            gh_service = GitHubService()
+            session.file_tree = gh_service._build_tree(code_path)
+            session.file_contents = gh_service._index_files(code_path)
+            session.clone_path = code_path
+            db.commit()
+            emit(f"✅ Indexed {len(session.file_contents)} files", 14, tool="git")
+
         # Semgrep
         from packages.scanner.semgrep_service \
             import SemgrepService
@@ -501,13 +512,6 @@ def run_sast_scan(
             if f.get("attack_worked")
         ])
         if session:
-            if not session.file_contents:
-                from packages.scanner.github_service import GitHubService
-                gh_service = GitHubService()
-                session.file_tree = gh_service._build_tree(code_path)
-                session.file_contents = gh_service._index_files(code_path)
-                session.clone_path = code_path
-
             _build_ide_annotations(
                 session,
                 all_findings,

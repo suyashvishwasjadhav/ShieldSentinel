@@ -480,8 +480,8 @@ async def start_zip_scan(
         zip_filename=file.filename,
         clone_path=code_path,
         status="scanning",
-        file_tree=GitHubService()._build_tree(code_path),
-        file_contents=GitHubService()._index_files(code_path),
+        file_tree=[], # Build in background worker
+        file_contents={}, # Index in background worker
     )
     db.add(ide_session)
     db.commit()
