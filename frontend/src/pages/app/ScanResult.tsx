@@ -9,7 +9,7 @@ import {
   Eye, Smartphone, Monitor, ShieldCheck,
   MousePointer2, GitCommit, History,
   Volume2, ExternalLink, List, FileText,
-  Sparkles, Layers,
+  Sparkles, Layers, Search, Filter,
 } from "lucide-react";
 import { Navbar } from "../../components/post_login/Navbar";
 import { FindingDetail } from "../../components/post_login/FindingDetail";
@@ -228,6 +228,8 @@ export default function ScanResult() {
       | "logs"
       | "visual"
     >("findings");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [expandedGroups, setExpandedGroups] = useState<string[]>([]);
 
   const terminalRef = useRef<HTMLDivElement>(null);
   const wsRef = useRef<WebSocket | null>(null);
@@ -1053,52 +1055,136 @@ export default function ScanResult() {
                   exit={{ opacity: 0 }}
                 >
                   <Card>
-                    <div className="flex items-center
-                                    justify-between p-5
-                                    border-b
-                                    border-[rgba(255,255,255,0.06)]">
-                      <h3 className="font-head font-semibold
-                                     text-text">
-                        Findings
-                        {filter !== "all" && (
-                          <span className="ml-2 text-xs
-                                           text-muted font-normal">
-                            — filtered by {filter}
+                    <div className="p-5 border-b border-[rgba(255,255,255,0.06)] space-y-4">
+                      <div className="flex items-center justify-between">
+                        <h3 className="font-head font-semibold text-text flex items-center gap-2">
+                          <List className="w-4 h-4 text-accent" />
+                          Security Findings
+                        </h3>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[10px] bg-surface px-2 py-1 rounded text-dim font-mono uppercase tracking-widest">
+                            {filteredFindings.length} Total Results
                           </span>
-                        )}
-                      </h3>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs text-muted">
-                          {filteredFindings.length} results
-                        </span>
-                        {filter !== "all" && (
-                          <button
-                            onClick={() => setFilter("all")}
-                            className="text-xs text-accent
-                                       hover:underline"
-                          >
-                            Clear filter
-                          </button>
-                        )}
+                        </div>
+                      </div>
+
+                      <div className="flex gap-2">
+                        <div className="relative flex-1">
+                          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-dim" />
+                          <input
+                            type="text"
+                            placeholder="Search by vulnerability, file, or URL..."
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            className="w-full bg-surface border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-sm text-text outline-none focus:border-accent/50 transition-all"
+                          />
+                        </div>
+                        <div className="flex items-center gap-1 overflow-x-auto no-scrollbar max-w-[200px] sm:max-w-none">
+                          {["all", "critical", "high", "medium", "low"].map((f) => (
+                            <button
+                              key={f}
+                              onClick={() => setFilter(f)}
+                              className={clsx(
+                                "px-3 py-2 rounded-lg text-[10px] font-bold uppercase tracking-wider border transition-all whitespace-nowrap",
+                                filter === f
+                                  ? "bg-accent/10 border-accent text-accent"
+                                  : "bg-surface border-white/5 text-dim hover:text-text"
+                              )}
+                            >
+                              {f}
+                            </button>
+                          ))}
+                        </div>
                       </div>
                     </div>
 
-                    {filteredFindings.length === 0 ? (
-                      <div className="py-16 text-center">
-                        <CheckCircle className="w-12 h-12
-                                                text-success
-                                                mx-auto mb-3" />
-                        <p className="text-text font-medium">
-                          No findings match this filter
-                        </p>
-                      </div>
-                    ) : (
-                      <div>
-                        {filteredFindings.map(f => (
-                          <FindingRow key={f.id} finding={f} onUpdate={fetchScan} />
-                        ))}
-                      </div>
-                    )}
+                    <div className="divide-y divide-[rgba(255,255,255,0.04)]">
+                      {(() => {
+                        const searched = filteredFindings.filter(f => 
+                          f.vuln_type.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                          (f.file_path || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
+                          (f.url || "").toLowerCase().includes(searchQuery.toLowerCase())
+                        );
+
+                        if (searched.length === 0) {
+                          return (
+                            <div className="py-20 text-center flex flex-col items-center">
+                              <Search className="w-10 h-10 text-dim mb-4 opacity-20" />
+                              <p className="text-muted text-sm italic">No matching findings found.</p>
+                            </div>
+                          );
+                        }
+
+                        // Group findings by vuln_type
+                        const groups: Record<string, Finding[]> = {};
+                        searched.forEach(f => {
+                          if (!groups[f.vuln_type]) groups[f.vuln_type] = [];
+                          groups[f.vuln_type].push(f);
+                        });
+
+                        return Object.entries(groups)
+                          .sort(([_, a], [__, b]) => {
+                            const SEV_ORDER: any = { critical: 0, high: 1, medium: 2, low: 3, info: 4 };
+                            return SEV_ORDER[a[0].severity] - SEV_ORDER[b[0].severity];
+                          })
+                          .map(([vulnType, items]) => {
+                            const isExpanded = expandedGroups.includes(vulnType);
+                            const severity = items[0].severity;
+
+                            return (
+                              <div key={vulnType} className="group/agg">
+                                <button
+                                  onClick={() => setExpandedGroups(prev => 
+                                    prev.includes(vulnType) ? prev.filter(v => v !== vulnType) : [...prev, vulnType]
+                                  )}
+                                  className={clsx(
+                                    "w-full flex items-center justify-between p-4 transition-all text-left",
+                                    isExpanded ? "bg-accent/5" : "hover:bg-white/[0.02]"
+                                  )}
+                                >
+                                  <div className="flex items-center gap-4">
+                                    <SeverityBadge severity={severity as any} className="w-20 justify-center flex-shrink-0" />
+                                    <div className="min-w-0">
+                                      <h4 className="text-sm font-bold text-text truncate">
+                                        {vulnType}
+                                      </h4>
+                                      <p className="text-[10px] text-muted font-mono mt-0.5">
+                                        Found in {new Set(items.map(i => i.file_path || i.url)).size} unique locations
+                                      </p>
+                                    </div>
+                                  </div>
+                                  <div className="flex items-center gap-3">
+                                    <span className="text-xs font-bold text-dim bg-surface px-2 py-1 rounded-lg border border-white/5">
+                                      {items.length} Instances
+                                    </span>
+                                    <ChevronDown className={clsx(
+                                      "w-4 h-4 text-dim transition-transform duration-300",
+                                      isExpanded && "rotate-180"
+                                    )} />
+                                  </div>
+                                </button>
+                                
+                                <AnimatePresence>
+                                  {isExpanded && (
+                                    <motion.div
+                                      initial={{ height: 0, opacity: 0 }}
+                                      animate={{ height: "auto", opacity: 1 }}
+                                      exit={{ height: 0, opacity: 0 }}
+                                      className="overflow-hidden bg-black/20"
+                                    >
+                                      <div className="pl-4 border-l-2 border-accent/20 mx-4 my-2">
+                                        {items.map(f => (
+                                          <FindingRow key={f.id} finding={f} onUpdate={fetchScan} />
+                                        ))}
+                                      </div>
+                                    </motion.div>
+                                  )}
+                                </AnimatePresence>
+                              </div>
+                            );
+                          });
+                      })()}
+                    </div>
                   </Card>
                 </motion.div>
               )}
