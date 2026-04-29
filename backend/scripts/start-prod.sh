@@ -1,9 +1,9 @@
 #!/bin/bash
 set -e
 
-# Run migrations
-echo "Running database migrations..."
-alembic upgrade head
+# Run migrations (Non-blocking so container starts even if DB is slow)
+echo "Attempting database migrations..."
+alembic upgrade head || echo "WARNING: Database migrations failed. Checking connection..."
 
 # Check if we are running as API or WORKER
 if [ "$SERVICE_TYPE" = "worker" ]; then
