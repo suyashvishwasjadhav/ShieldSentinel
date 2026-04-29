@@ -95,6 +95,10 @@ h1, h2, h3, h4, h5, h6 {
   animation: glow 4s ease-in-out infinite alternate;
 }
 
+.ease-custom {
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
 @keyframes glow {
   from { box-shadow: 0 0 20px -5px rgba(20, 184, 166, 0.15); }
   to { box-shadow: 0 0 50px -5px rgba(20, 184, 166, 0.35); }
