@@ -487,7 +487,7 @@ async def start_zip_scan(
         scan_id=str(scan.id),
         ide_session_id=str(ide_session.id),
         status="queued",
-        message=f"ZIP scan queued — {file_count} files found",
+        message="ZIP scan queued — extraction in background",
         scan_type="zip",
     )
 
