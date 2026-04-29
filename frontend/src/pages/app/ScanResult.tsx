@@ -315,19 +315,42 @@ export default function ScanResult() {
     } catch { }
   };
 
+  const isRunning = scan?.status === "running" ||
+    scan?.status === "queued";
+  const isComplete = scan?.status === "complete";
+  const isFailed = scan?.status === "failed";
+  const canShowIdeButton = isComplete && (scan?.scan_type === "zip" || scan?.scan_type === "github");
+
   // ── WebSocket ─────────────────────────────────────
+  const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+
   const connectWS = () => {
-    if (!scanId) return;
+    if (!scanId || wsRef.current) return;
+    
+    // Clear any pending reconnect
+    if (reconnectTimeoutRef.current) clearTimeout(reconnectTimeoutRef.current);
+
     const wsUrl = import.meta.env.VITE_WS_URL || API_URL.replace(/^http/, "ws");
     const ws = new WebSocket(
       `${wsUrl}/ws/scan/${scanId}`
     );
 
-    ws.onopen = () => setWsConnected(true);
+    let pingInterval: ReturnType<typeof setInterval>;
+
+    ws.onopen = () => {
+      setWsConnected(true);
+      // Heartbeat to keep connection alive
+      pingInterval = setInterval(() => {
+        if (ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ type: "ping" }));
+        }
+      }, 30000);
+    };
 
     ws.onmessage = (e) => {
       try {
         const data = JSON.parse(e.data);
+        if (data.type === "pong") return;
 
         setEvents(prev => {
           const makeEventId = () => {
@@ -433,11 +456,27 @@ export default function ScanResult() {
     ws.onclose = () => {
       setWsConnected(false);
       wsRef.current = null;
+      clearInterval(pingInterval);
+      
+      // Attempt reconnect if scan is still active
+      if (isRunningRef.current) {
+        reconnectTimeoutRef.current = setTimeout(connectWS, 3000);
+      }
     };
-    ws.onerror = () => setWsConnected(false);
+    
+    ws.onerror = () => {
+      setWsConnected(false);
+      ws.close();
+    };
 
     wsRef.current = ws;
   };
+
+  // Track running state for reconnection logic
+  const isRunningRef = useRef(false);
+  useEffect(() => {
+    isRunningRef.current = isRunning;
+  }, [isRunning]);
 
   useEffect(() => {
     fetchScan();
@@ -560,11 +599,6 @@ export default function ScanResult() {
     return "";
   };
 
-  const isRunning = scan?.status === "running" ||
-    scan?.status === "queued";
-  const isComplete = scan?.status === "complete";
-  const isFailed = scan?.status === "failed";
-  const canShowIdeButton = isComplete && (scan?.scan_type === "zip" || scan?.scan_type === "github");
 
   // ── Reload/Navigation Warning ──────────────────
   useEffect(() => {

@@ -274,18 +274,28 @@ async def scan_websocket(
         last_len = len(buffered)
         while True:
             try:
-                events = await redis_client.lrange(
-                    key, 0, -1
-                )
+                # Check for incoming messages (like our ping)
+                try:
+                    data = await asyncio.wait_for(websocket.receive_text(), timeout=0.1)
+                    parsed = json.loads(data)
+                    if parsed.get("type") == "ping":
+                        await websocket.send_json({"type": "pong"})
+                except asyncio.TimeoutError:
+                    pass
+                except Exception:
+                    pass
+
+                events = await redis_client.lrange(key, 0, -1)
                 if len(events) > last_len:
                     for raw in list(reversed(events))[last_len:]:
-                        await websocket.send_json(
-                            json.loads(raw)
-                        )
+                        await websocket.send_json(json.loads(raw))
                     last_len = len(events)
 
                 await asyncio.sleep(0.5)
             except WebSocketDisconnect:
+                break
+            except Exception as e:
+                logger.error(f"WS loop error: {e}")
                 break
 
     except WebSocketDisconnect:
@@ -309,17 +319,27 @@ async def ide_websocket(
         last_len = 0
         while True:
             try:
-                events = await redis_client.lrange(
-                    key, 0, -1
-                )
+                # Check for incoming messages (like our ping)
+                try:
+                    data = await asyncio.wait_for(websocket.receive_text(), timeout=0.1)
+                    parsed = json.loads(data)
+                    if parsed.get("type") == "ping":
+                        await websocket.send_json({"type": "pong"})
+                except asyncio.TimeoutError:
+                    pass
+                except Exception:
+                    pass
+
+                events = await redis_client.lrange(key, 0, -1)
                 if len(events) > last_len:
                     for raw in list(reversed(events))[last_len:]:
-                        await websocket.send_json(
-                            json.loads(raw)
-                        )
+                        await websocket.send_json(json.loads(raw))
                     last_len = len(events)
                 await asyncio.sleep(0.5)
             except WebSocketDisconnect:
+                break
+            except Exception as e:
+                logger.error(f"IDE WS loop error: {e}")
                 break
     except WebSocketDisconnect:
         pass

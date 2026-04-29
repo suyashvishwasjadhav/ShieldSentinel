@@ -750,14 +750,33 @@ export default function IDEView() {
     return () => clearInterval(pollRef.current);
   }, [session?.status, loadSession, loadFindings]);
 
-  useEffect(() => {
-    if (!session?.scan?.id || session.status === "ready") return;
+  const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+  const [wsConnected, setWsConnected] = useState(false);
+
+  const connectWS = useCallback(() => {
+    if (!session?.scan?.id || session.status === "ready" || wsRef.current) return;
+    
+    if (reconnectTimeoutRef.current) clearTimeout(reconnectTimeoutRef.current);
+
     const wsUrl = import.meta.env.VITE_WS_URL || API_URL.replace(/^http/, "ws");
     const ws = new WebSocket(`${wsUrl}/ws/scan/${session.scan.id}`);
+    
+    let pingInterval: ReturnType<typeof setInterval>;
+
+    ws.onopen = () => {
+      setWsConnected(true);
+      pingInterval = setInterval(() => {
+        if (ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ type: "ping" }));
+        }
+      }, 30000);
+    };
 
     ws.onmessage = (e) => {
       try {
         const data = JSON.parse(e.data);
+        if (data.type === "pong") return;
+
         if (data.message) {
           setProgressEvents(prev => [...prev.slice(-30), data.message]);
         }
@@ -769,9 +788,33 @@ export default function IDEView() {
       } catch {}
     };
 
+    ws.onclose = () => {
+      setWsConnected(false);
+      wsRef.current = null;
+      clearInterval(pingInterval);
+      if (session?.status !== "ready" && session?.status !== "error") {
+        reconnectTimeoutRef.current = setTimeout(connectWS, 3000);
+      }
+    };
+
+    ws.onerror = () => {
+      setWsConnected(false);
+      ws.close();
+    };
+
     wsRef.current = ws;
-    return () => ws.close();
   }, [session?.scan?.id, session?.status, loadSession, loadFindings]);
+
+  useEffect(() => {
+    connectWS();
+    return () => {
+      if (wsRef.current) {
+        wsRef.current.close();
+        wsRef.current = null;
+      }
+      if (reconnectTimeoutRef.current) clearTimeout(reconnectTimeoutRef.current);
+    };
+  }, [connectWS]);
 
   const loadFile = useCallback(async (path: string) => {
     if (!sessionId || !path) return undefined;
