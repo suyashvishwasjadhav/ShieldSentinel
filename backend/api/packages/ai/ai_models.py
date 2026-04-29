@@ -19,7 +19,7 @@ MODEL_REGISTRY: Dict[str, ModelConfig] = {
     # ── SCAN_CHAT ─────────────────────────────────────────────
     "SCAN_CHAT": ModelConfig(
         description       = "Real-time AI chat on Scan Results page",
-        provider          = "vertex",
+        provider          = "google",
         model             = "gemini-3-flash-preview",
         fallback_provider = "nvidia",
         fallback_model    = "meta/llama-3.3-70b-instruct",
@@ -28,7 +28,7 @@ MODEL_REGISTRY: Dict[str, ModelConfig] = {
     # ── AI_FIX ────────────────────────────────────────────────
     "AI_FIX": ModelConfig(
         description       = "Generate code fixes for vulnerabilities (background job)",
-        provider          = "vertex",
+        provider          = "google",
         model             = "gemini-3-flash-preview",
         fallback_provider = "mistral",
         fallback_model    = "mistral-large-latest",
@@ -37,7 +37,7 @@ MODEL_REGISTRY: Dict[str, ModelConfig] = {
     # ── WAF_GEN ───────────────────────────────────────────────
     "WAF_GEN": ModelConfig(
         description       = "Generate WAF firewall rules for vulnerabilities",
-        provider          = "vertex",
+        provider          = "google",
         model             = "gemini-3-flash-preview",
         fallback_provider = "mistral",
         fallback_model    = "mistral-small-latest",
@@ -46,7 +46,7 @@ MODEL_REGISTRY: Dict[str, ModelConfig] = {
     # ── IDE_FIX ───────────────────────────────────────────────
     "IDE_FIX": ModelConfig(
         description       = "Single-line code fix in the IDE editor",
-        provider          = "vertex",
+        provider          = "google",
         model             = "gemini-3-flash-preview",
         fallback_provider = "mistral",
         fallback_model    = "codestral-latest",
@@ -55,7 +55,7 @@ MODEL_REGISTRY: Dict[str, ModelConfig] = {
     # ── IDE_CHAT ──────────────────────────────────────────────
     "IDE_CHAT": ModelConfig(
         description       = "Chat assistant inside the IDE workspace",
-        provider          = "vertex",
+        provider          = "google",
         model             = "gemini-3-flash-preview",
         fallback_provider = "mistral",
         fallback_model    = "mistral-large-latest",
@@ -64,7 +64,7 @@ MODEL_REGISTRY: Dict[str, ModelConfig] = {
     # ── VISUAL_AUDIT ──────────────────────────────────────────
     "VISUAL_AUDIT": ModelConfig(
         description       = "AI analysis of website screenshots (visual intelligence)",
-        provider          = "vertex",
+        provider          = "google",
         model             = "gemini-3-flash-preview",
         fallback_provider = "nvidia",
         fallback_model    = "nvidia/nemotron-3-super-120b-a12b",
@@ -73,7 +73,7 @@ MODEL_REGISTRY: Dict[str, ModelConfig] = {
     # ── PDF_SUMMARY ───────────────────────────────────────────
     "PDF_SUMMARY": ModelConfig(
         description       = "Executive summary paragraph in PDF security reports",
-        provider          = "vertex",
+        provider          = "google",
         model             = "gemini-3-flash-preview",
         fallback_provider = "mistral",
         fallback_model    = "mistral-small-latest",
