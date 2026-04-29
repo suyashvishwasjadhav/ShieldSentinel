@@ -19,13 +19,18 @@ gsap.registerPlugin(ScrollTrigger, TextPlugin, MotionPathPlugin);
 /** Wrap every character of text in a span for per-char animations */
 function splitChars(el: HTMLElement) {
   const text = el.innerText;
-  el.innerHTML = text
-    .split("")
-    .map((ch) =>
-      ch === " "
-        ? `<span style="display:inline-block;width:.28em"> </span>`
-        : `<span class="char" style="display:inline-block;will-change:transform,opacity">${ch}</span>`
-    )
+  const words = text.split(/(\s+)/);
+  el.innerHTML = words
+    .map((part) => {
+      if (part.trim() === "") {
+        return `<span style="display:inline-block;width:.28em">&nbsp;</span>`;
+      }
+      const chars = part
+        .split("")
+        .map((ch) => `<span class="char" style="display:inline-block;will-change:transform,opacity">${ch}</span>`)
+        .join("");
+      return `<span style="display:inline-block;white-space:nowrap">${chars}</span>`;
+    })
     .join("");
   return el.querySelectorAll<HTMLElement>(".char");
 }
