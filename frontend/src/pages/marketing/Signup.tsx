@@ -615,7 +615,7 @@ function FeatureItem({ text, index }: { text: string; index: number }) {
   return (
     <div ref={ref} className="flex items-center gap-3 mb-3 opacity-0">
       <div className="w-5 h-5 rounded-full bg-accent/20 border border-accent/40
-                      flex items-center justify-start py-20 flex-shrink-0">
+                      flex items-center justify-center flex-shrink-0">
         <CheckCircle className="w-3 h-3 text-accent" />
       </div>
       <span className="text-sm text-muted">{text}</span>
@@ -835,7 +835,7 @@ export default function Signup() {
       <div className="flex flex-1 min-h-0 pt-16 overflow-hidden">
 
       {/* ── LEFT PANEL ── */}
-      <div className="hidden lg:flex lg:w-[52%] relative overflow-y-auto items-center justify-start py-20 border-r border-border">
+      <div className="hidden lg:flex lg:w-[52%] relative overflow-y-auto items-center justify-center border-r border-border">
         {/* Deep background */}
         <div className="absolute inset-0 bg-surface" />
 
@@ -869,10 +869,6 @@ export default function Signup() {
 
         <div ref={leftContentRef} className="relative z-10 px-14 py-12 max-w-[480px] w-full">
 
-          {/* Animated shield */}
-          <div className="flex justify-center mb-10">
-            <AnimatedShield step={step} />
-          </div>
 
           {/* Copy */}
           <AnimatePresence mode="wait">
@@ -939,7 +935,7 @@ export default function Signup() {
                     ].map(([req, met], i) => (
                       <div key={i} className="flex items-center gap-2.5 mb-2.5">
                         <div className={clsx(
-                          "w-4 h-4 rounded-full border flex items-center justify-start py-20 transition-all duration-300",
+                          "w-4 h-4 rounded-full border flex items-center justify-center transition-all duration-300",
                           met ? "border-success/60 bg-success/20" : "border-border-hover bg-transparent",
                         )}>
                           {met && <CheckCircle className="w-2.5 h-2.5 text-success" />}
@@ -958,7 +954,7 @@ export default function Signup() {
         </div>
       </div>
       {/* ── RIGHT PANEL ── */}
-      <div className="flex-1 flex items-center justify-start py-20 px-5 py-8 sm:px-10 relative overflow-y-auto min-h-0">
+      <div className="flex-1 flex items-center justify-center px-5 py-8 sm:px-10 relative overflow-y-auto min-h-0">
         <div className="absolute inset-0 bg-bg" />
         <div className="absolute inset-0 opacity-[0.02]"
           style={{
@@ -978,7 +974,7 @@ export default function Signup() {
                   animate={step === s ? { scale: [1, 1.15, 1] } : {}}
                   transition={{ duration: 0.3 }}
                   className={clsx(
-                    "w-7 h-7 rounded-full border-2 flex items-center justify-start py-20",
+                    "w-7 h-7 rounded-full border-2 flex items-center justify-center",
                     "font-mono text-xs transition-all duration-300",
                     step >= s
                       ? "border-accent bg-accent/20 text-accent"
@@ -1050,7 +1046,7 @@ export default function Signup() {
                       disabled={googleLoading || !hasGoogleClientId}
                       whileHover={{ scale: 1.015 }}
                       whileTap={{ scale: 0.985 }}
-                      className="btn-google w-full flex items-center justify-start py-20
+                      className="btn-google w-full flex items-center justify-center
                                  gap-3 rounded-xl py-3.5 px-5 font-medium text-sm
                                  shadow-lg shadow-black/20"
                     >
@@ -1265,7 +1261,7 @@ export default function Signup() {
                           ? { scale: 0.99 } : {}}
                         className={clsx(
                           "w-full py-3.5 px-5 rounded-xl font-semibold text-sm",
-                          "flex items-center justify-start py-20 gap-2 transition-all duration-300 mt-2",
+                          "flex items-center justify-center gap-2 transition-all duration-300 mt-2",
                           !passwordsMatch || strength.score < 2
                             ? "bg-border text-dim cursor-not-allowed"
                             : "bg-accent hover:bg-accent/90 text-white",
@@ -1301,7 +1297,7 @@ export default function Signup() {
           </HoloCard>
 
           {/* Bottom decoration */}
-          <div className="mt-6 flex items-center justify-start py-20 gap-4">
+          <div className="mt-6 flex items-center justify-center gap-4">
             {["SSL Secured", "GDPR Compliant", "No spam ever"].map(t => (
               <span key={t} className="font-mono text-[9px] text-dim uppercase tracking-wider">
                 {t}

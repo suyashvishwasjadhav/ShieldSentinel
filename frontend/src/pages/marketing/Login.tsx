@@ -540,7 +540,7 @@ export default function Login() {
       <LandingNavbar hideLogin={true} />
       <div className="flex flex-1 pt-16 overflow-hidden">
       {/* ══ LEFT PANEL ══ */}
-      <div className="hidden lg:flex lg:w-[55%] relative overflow-y-auto items-center justify-start py-20">
+      <div className="hidden lg:flex lg:w-[55%] relative overflow-y-auto items-center justify-center">
         <div className="absolute inset-0 bg-surface" />
 
         {/* Subtle grid */}
@@ -585,8 +585,8 @@ export default function Login() {
       </div>
 
       {/* ══ RIGHT PANEL ══ */}
-      <div className="flex-1 flex items-center justify-start py-20 px-6 py-10 sm:px-10 relative bg-bg overflow-y-auto" style={{ borderLeft: "1px solid var(--border)" }}>
-        <div ref={formRef} className="w-full max-w-[400px]">
+      <div className="flex-1 flex items-center justify-center p-6 sm:p-10 relative bg-bg overflow-y-auto" style={{ borderLeft: "1px solid var(--border)" }}>
+        <div ref={formRef} className="w-full max-w-[400px] py-12">
 
           {/* Backend offline banner */}
           <AnimatePresence>
@@ -604,19 +604,18 @@ export default function Login() {
             )}
           </AnimatePresence>
 
-          {/* Eyebrow */}
-          <p className="login-eyebrow text-[10px] tracking-[0.3em] text-muted uppercase font-mono mb-3">
-            Authentication Portal
-          </p>
-
           {/* Title */}
-          <h1 className="login-title text-[2.4rem] font-head font-bold text-text leading-tight mb-2 tracking-tight">
-            Welcome <GlitchText className="text-accent">Back</GlitchText>
-          </h1>
-
-          <p className="login-subtitle text-sm text-muted mb-8 font-mono tracking-wide">
-            Authenticate to access your security dashboard
-          </p>
+          <div className="text-center mb-8">
+            <p className="login-eyebrow text-[10px] tracking-[0.3em] text-muted uppercase font-mono mb-3">
+              Authentication Portal
+            </p>
+            <h1 className="login-title text-[2.8rem] font-head font-bold text-text leading-tight mb-3 tracking-tight">
+              Welcome <GlitchText className="text-accent">Back</GlitchText>
+            </h1>
+            <p className="login-subtitle text-sm text-muted font-mono tracking-wide">
+              Authenticate to access your security dashboard
+            </p>
+          </div>
 
           {/* Google button */}
           <MagneticWrap>
@@ -630,7 +629,7 @@ export default function Login() {
               whileTap={{ scale: 0.98 }}
             >
               <div
-                className="w-full flex items-center justify-start py-20 gap-3 py-3.5 px-4 text-sm rounded-xl transition-all duration-300 font-mono tracking-wider border border-border text-muted hover:bg-surface"
+                className="w-full flex items-center justify-center gap-3 py-3.5 px-4 text-sm rounded-xl transition-all duration-300 font-mono tracking-wider border border-border text-muted hover:bg-surface"
               >
                 {googleLoading ? (
                   <div className="w-4 h-4 border-2 border-dim border-t-muted rounded-full animate-spin" />
@@ -713,25 +712,30 @@ export default function Login() {
             </div>
 
             {/* Submit */}
-            <div className="login-submit pt-1">
+            <div className="login-submit pt-4">
               <MagneticWrap>
                 <motion.button
                   type="submit"
                   disabled={loading}
                   whileTap={{ scale: 0.98 }}
-                  className="relative w-full py-3.5 rounded-xl text-sm font-mono tracking-[0.2em] font-bold overflow-hidden group transition-all duration-300 bg-accent hover:bg-accent/90 text-white border border-accent/50"
-                  style={{ boxShadow: "0 0 30px rgba(var(--accent-rgb),0.2)" }}
+                  className="relative w-full py-4 rounded-xl text-sm font-mono tracking-[0.2em] font-bold overflow-hidden group transition-all duration-300 bg-surface border border-accent/30 text-text"
+                  style={{ boxShadow: "0 10px 30px -10px rgba(var(--accent-rgb),0.3)" }}
                 >
+                  {/* Premium background gradient */}
+                  <div className="absolute inset-0 bg-gradient-to-tr from-accent/20 via-transparent to-accent/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  
+                  {/* Subtle sweep */}
                   <span className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
-                    style={{ background: "linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.08) 50%, transparent 70%)" }}
+                    style={{ background: "linear-gradient(105deg, transparent 30%, rgba(var(--accent-rgb),0.1) 50%, transparent 70%)" }}
                   />
-                  <span className="relative flex items-center justify-start py-20 gap-2.5">
+
+                  <span className="relative flex items-center justify-center gap-2.5">
                     {loading ? (
-                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      <div className="w-4 h-4 border-2 border-accent border-t-transparent rounded-full animate-spin" />
                     ) : (
                       <>
-                        SIGN IN
-                        <ArrowRight className="w-4 h-4" />
+                        <span className="group-hover:text-accent transition-colors">SIGN IN</span>
+                        <ArrowRight className="w-4 h-4 text-accent" />
                       </>
                     )}
                   </span>
@@ -749,7 +753,7 @@ export default function Login() {
           </p>
 
           {/* Status indicator */}
-          <div className="flex items-center justify-start py-20 gap-2 mt-6">
+          <div className="flex items-center justify-center gap-2 mt-6">
             <div className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
             <span className="text-[9px] text-dim font-mono tracking-[0.25em]">SYSTEMS OPERATIONAL</span>
           </div>
