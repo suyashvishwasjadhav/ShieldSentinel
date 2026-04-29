@@ -19,64 +19,64 @@ MODEL_REGISTRY: Dict[str, ModelConfig] = {
     # ── SCAN_CHAT ─────────────────────────────────────────────
     "SCAN_CHAT": ModelConfig(
         description       = "Real-time AI chat on Scan Results page",
-        provider          = "nvidia",
-        model             = "meta/llama-3.3-70b-instruct",
-        fallback_provider = "mistral",
-        fallback_model    = "mistral-small-latest",
+        provider          = "vertex",
+        model             = "gemini-3-flash-preview",
+        fallback_provider = "nvidia",
+        fallback_model    = "meta/llama-3.3-70b-instruct",
     ),
     
     # ── AI_FIX ────────────────────────────────────────────────
     "AI_FIX": ModelConfig(
         description       = "Generate code fixes for vulnerabilities (background job)",
-        provider          = "mistral",
-        model             = "mistral-large-latest",
-        fallback_provider = "nvidia",
-        fallback_model    = "meta/llama-3.3-70b-instruct",
+        provider          = "vertex",
+        model             = "gemini-3-flash-preview",
+        fallback_provider = "mistral",
+        fallback_model    = "mistral-large-latest",
     ),
 
     # ── WAF_GEN ───────────────────────────────────────────────
     "WAF_GEN": ModelConfig(
         description       = "Generate WAF firewall rules for vulnerabilities",
-        provider          = "mistral",
-        model             = "mistral-small-latest",
-        fallback_provider = "nvidia",
-        fallback_model    = "meta/llama-3.3-70b-instruct",
+        provider          = "vertex",
+        model             = "gemini-3-flash-preview",
+        fallback_provider = "mistral",
+        fallback_model    = "mistral-small-latest",
     ),
 
     # ── IDE_FIX ───────────────────────────────────────────────
     "IDE_FIX": ModelConfig(
         description       = "Single-line code fix in the IDE editor",
-        provider          = "mistral",
-        model             = "codestral-latest",
+        provider          = "vertex",
+        model             = "gemini-3-flash-preview",
         fallback_provider = "mistral",
-        fallback_model    = "open-mistral-nemo",
+        fallback_model    = "codestral-latest",
     ),
 
     # ── IDE_CHAT ──────────────────────────────────────────────
     "IDE_CHAT": ModelConfig(
         description       = "Chat assistant inside the IDE workspace",
-        provider          = "mistral",
-        model             = "mistral-large-latest",
-        fallback_provider = "nvidia",
-        fallback_model    = "meta/llama-3.3-70b-instruct",
+        provider          = "vertex",
+        model             = "gemini-3-flash-preview",
+        fallback_provider = "mistral",
+        fallback_model    = "mistral-large-latest",
     ),
 
     # ── VISUAL_AUDIT ──────────────────────────────────────────
     "VISUAL_AUDIT": ModelConfig(
         description       = "AI analysis of website screenshots (visual intelligence)",
-        provider          = "nvidia",
-        model             = "nvidia/nemotron-3-super-120b-a12b",
-        fallback_provider = "mistral",
-        fallback_model    = "mistral-large-latest",
+        provider          = "vertex",
+        model             = "gemini-3-flash-preview",
+        fallback_provider = "nvidia",
+        fallback_model    = "nvidia/nemotron-3-super-120b-a12b",
     ),
 
     # ── PDF_SUMMARY ───────────────────────────────────────────
     "PDF_SUMMARY": ModelConfig(
         description       = "Executive summary paragraph in PDF security reports",
-        provider          = "mistral",
-        model             = "mistral-small-latest",
+        provider          = "vertex",
+        model             = "gemini-3-flash-preview",
         fallback_provider = "mistral",
-        fallback_model    = "open-mistral-nemo",
+        fallback_model    = "mistral-small-latest",
     ),
 }
 

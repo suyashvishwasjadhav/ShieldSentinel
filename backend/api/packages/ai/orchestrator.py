@@ -81,6 +81,7 @@ def _build_provider_map():
     from packages.ai.providers.google_ai import GoogleAIProvider
     from packages.ai.providers.nvidia import NvidiaProvider
     from packages.ai.providers.mistral import MistralProvider
+    from packages.ai.providers.vertex import VertexAIProvider
 
     return {
         # key must match the provider= value in ai_models.py ModelConfig
@@ -89,6 +90,7 @@ def _build_provider_map():
         "google":     GoogleAIProvider,
         "nvidia":     NvidiaProvider,
         "mistral":    MistralProvider,
+        "vertex":     VertexAIProvider,
         # ── Add new providers here ────────────────────────────────
         # "myprovider": MyProvider,
     }
