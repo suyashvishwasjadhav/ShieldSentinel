@@ -233,6 +233,8 @@ export default function ScanResult() {
   const [expandedGroups, setExpandedGroups] = useState<string[]>([]);
   const [attackCatalog, setAttackCatalog] = useState<any>(null);
   const [selectedRescanAttacks, setSelectedRescanAttacks] = useState<string[]>([]);
+  const [rescanAttackSearch, setRescanAttackSearch] = useState("");
+  const [rescanCategoryFilter, setRescanCategoryFilter] = useState("all");
   const [rescanMode, setRescanMode] = useState<"complete" | "custom">("complete");
   const [rescanLoading, setRescanLoading] = useState(false);
 
@@ -616,6 +618,18 @@ export default function ScanResult() {
       </div>
     );
   }
+
+  const attacksForRescan = attackCatalog && scan ? (attackCatalog[scan.scan_type] || []) : [];
+  const filteredRescanAttacks = attacksForRescan.filter((attack: any) => {
+    const q = rescanAttackSearch.trim().toLowerCase();
+    const searchMatch = !q ||
+      attack.name.toLowerCase().includes(q) ||
+      attack.description.toLowerCase().includes(q) ||
+      attack.tool.toLowerCase().includes(q);
+    const categoryMatch = rescanCategoryFilter === "all" || attack.category === rescanCategoryFilter;
+    return searchMatch && categoryMatch;
+  });
+  const rescanCategories = Array.from(new Set(attacksForRescan.map((a: any) => a.category)));
 
   return (
     <div className="min-h-screen bg-bg">
@@ -1641,34 +1655,95 @@ export default function ScanResult() {
 
                     {rescanMode === "custom" && (
                       <div className="mb-8 space-y-4">
-                        <div className="p-4 bg-surface/50 rounded-2xl border border-white/5 max-h-[400px] overflow-y-auto no-scrollbar space-y-3">
-                          {attackCatalog && (attackCatalog[scan?.scan_type] || []).map((atk: any) => (
+                        <div className="flex gap-2">
+                          <div className="relative flex-1">
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-dim" />
+                            <input
+                              value={rescanAttackSearch}
+                              onChange={(e) => setRescanAttackSearch(e.target.value)}
+                              placeholder="Search attacks, tools, categories..."
+                              className="w-full bg-surface border border-white/10 rounded-xl pl-10 pr-3 py-2.5 text-sm text-text outline-none focus:border-accent"
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const ids = filteredRescanAttacks.map((a: any) => a.id);
+                              setSelectedRescanAttacks((prev) => Array.from(new Set([...prev, ...ids])));
+                            }}
+                            className="px-3 py-2.5 rounded-xl border border-white/10 text-xs text-muted hover:text-text transition-colors"
+                          >
+                            Select Visible
+                          </button>
+                        </div>
+
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setRescanCategoryFilter("all")}
+                            className={clsx(
+                              "px-2.5 py-1 rounded-full text-xs border transition-colors",
+                              rescanCategoryFilter === "all" ? "border-accent/40 text-accent bg-accent/10" : "border-white/10 text-muted hover:bg-surface"
+                            )}
+                          >
+                            All
+                          </button>
+                          {rescanCategories.map((cat: any) => (
+                            <button
+                              key={cat as string}
+                              type="button"
+                              onClick={() => setRescanCategoryFilter(cat as string)}
+                              className={clsx(
+                                "px-2.5 py-1 rounded-full text-xs border transition-colors",
+                                rescanCategoryFilter === cat ? "border-accent/40 text-accent bg-accent/10" : "border-white/10 text-muted hover:bg-surface"
+                              )}
+                            >
+                              {cat as string}
+                            </button>
+                          ))}
+                        </div>
+
+                        <div className="p-2 bg-surface/30 rounded-2xl border border-white/5 max-h-[400px] overflow-y-auto no-scrollbar space-y-2">
+                          {filteredRescanAttacks.map((atk: any) => (
                             <button
                               key={atk.id}
                               onClick={() => setSelectedRescanAttacks(prev => 
                                 prev.includes(atk.id) ? prev.filter(id => id !== atk.id) : [...prev, atk.id]
                               )}
                               className={clsx(
-                                "w-full text-left p-3 rounded-xl border transition-all flex items-center justify-between",
-                                selectedRescanAttacks.includes(atk.id) ? "border-accent bg-accent/5" : "border-white/5 bg-black/20 hover:border-white/10"
+                                "w-full text-left p-3 rounded-xl border transition-all flex items-center justify-between group",
+                                selectedRescanAttacks.includes(atk.id) ? "border-accent/40 bg-accent/5" : "border-white/5 bg-surface/50 hover:border-white/20 hover:bg-surface"
                               )}
                             >
-                              <div className="min-w-0 flex-1">
-                                <p className="text-sm font-bold text-text">{atk.name}</p>
-                                <p className="text-[10px] text-muted truncate">{atk.description}</p>
+                              <div className="min-w-0 flex-1 pr-3">
+                                <div className="flex items-center gap-3 mb-1">
+                                  <p className="text-sm font-bold text-text group-hover:text-accent transition-colors">{atk.name}</p>
+                                  <span className="text-[10px] uppercase tracking-wider text-dim font-mono bg-white/5 px-1.5 py-0.5 rounded">{atk.severity}</span>
+                                </div>
+                                <p className="text-xs text-muted mb-2 line-clamp-2">{atk.description}</p>
+                                <p className="text-[10px] text-dim font-mono">{atk.category} • {atk.tool}</p>
                               </div>
                               <div className={clsx(
-                                "w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ml-3",
-                                selectedRescanAttacks.includes(atk.id) ? "border-accent bg-accent" : "border-white/10"
+                                "w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all",
+                                selectedRescanAttacks.includes(atk.id) ? "border-accent bg-accent" : "border-white/10 group-hover:border-white/30"
                               )}>
                                 {selectedRescanAttacks.includes(atk.id) && <Shield className="w-2.5 h-2.5 text-white" fill="white" />}
                               </div>
                             </button>
                           ))}
+                          {filteredRescanAttacks.length === 0 && (
+                            <div className="py-12 flex flex-col items-center justify-center text-center">
+                              <Search className="w-8 h-8 text-white/10 mb-3" />
+                              <p className="text-sm font-bold text-text">No attacks found</p>
+                              <p className="text-xs text-muted mt-1">Try adjusting your search or category filter.</p>
+                            </div>
+                          )}
                         </div>
-                        <div className="flex items-center justify-between px-2">
-                          <span className="text-[10px] text-dim uppercase tracking-widest font-bold">{selectedRescanAttacks.length} Attacks Selected</span>
-                          <button onClick={() => setSelectedRescanAttacks([])} className="text-[10px] text-accent hover:underline">Clear Selection</button>
+                        <div className="flex items-center justify-between px-2 pt-1">
+                          <span className="text-[10px] text-dim uppercase tracking-widest font-bold bg-white/5 px-2 py-1 rounded">
+                            {selectedRescanAttacks.length} Attack{selectedRescanAttacks.length !== 1 ? 's' : ''} Selected
+                          </span>
+                          <button onClick={() => setSelectedRescanAttacks([])} className="text-xs text-muted hover:text-danger transition-colors font-medium">Clear Selection</button>
                         </div>
                       </div>
                     )}
