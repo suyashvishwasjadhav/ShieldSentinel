@@ -15,6 +15,9 @@ from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 from sqlalchemy import desc
 import logging
+import httpx
+import socket
+from urllib.parse import urlparse
 
 logger = logging.getLogger(__name__)
 
@@ -265,6 +268,37 @@ def _verify_scan_password(password: Optional[str]):
         )
 
 
+async def _check_target_reachability(url: str):
+    # 1. DNS Check (Fast)
+    try:
+        domain = urlparse(url).netloc
+        if not domain:
+            raise ValueError("Invalid URL format")
+        if ":" in domain:
+            domain = domain.split(":")[0]
+        socket.gethostbyname(domain)
+    except Exception:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Target domain '{urlparse(url).netloc}' could not be resolved. Please check the URL."
+        )
+
+    # 2. Connection Check
+    async with httpx.AsyncClient(timeout=5.0, verify=False) as client:
+        try:
+            # Try HEAD first
+            resp = await client.head(url, follow_redirects=True)
+            # If HEAD is blocked/not allowed (common on some WAFs), try GET
+            if resp.status_code >= 400:
+                resp = await client.get(url, follow_redirects=True)
+        except Exception as e:
+            logger.warning(f"Reachability check failed for {url}: {e}")
+            raise HTTPException(
+                status_code=400,
+                detail=f"Target URL {url} is not responding. Please verify it is accessible from the internet."
+            )
+
+
 # ── POST /api/v1/scans/url ────────────────────────────
 @router.post("/url", response_model=ScanResponse)
 async def start_url_scan(
@@ -273,6 +307,7 @@ async def start_url_scan(
     db: Session = Depends(get_db),
 ):
     _verify_scan_password(payload.scan_password)
+    await _check_target_reachability(payload.target_url)
     try:
         try:
             scan_mode, selected_attacks = resolve_selected_attacks(
