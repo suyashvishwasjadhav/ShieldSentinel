@@ -77,8 +77,6 @@ export default function Extension() {
   const heroSubRef   = useRef<HTMLParagraphElement>(null);
   const glitchRef    = useRef<HTMLSpanElement>(null);
   const noiseRef     = useRef<HTMLCanvasElement>(null);
-  const cursorRef    = useRef<HTMLDivElement>(null);
-  const cursorDotRef = useRef<HTMLDivElement>(null);
 
   /* ── film-grain noise ── */
   useEffect(() => {
@@ -103,30 +101,7 @@ export default function Extension() {
     return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); };
   }, []);
 
-  /* ── custom cursor ── */
-  useEffect(() => {
-    const cursor = cursorRef.current;
-    const dot    = cursorDotRef.current;
-    if (!cursor || !dot) return;
-    let mx = 0, my = 0, cx = 0, cy = 0;
-    const onMove = (e: MouseEvent) => { mx = e.clientX; my = e.clientY; };
-    window.addEventListener("mousemove", onMove);
-    let raf: number;
-    const loop = () => {
-      cx += (mx - cx) * 0.12; cy += (my - cy) * 0.12;
-      cursor.style.transform = `translate(${cx - 16}px,${cy - 16}px)`;
-      dot.style.transform    = `translate(${mx - 3}px,${my - 3}px)`;
-      raf = requestAnimationFrame(loop);
-    };
-    loop();
-    const grow   = () => gsap.to(cursor, { scale: 2.2, opacity: 0.5, duration: 0.3 });
-    const shrink = () => gsap.to(cursor, { scale: 1,   opacity: 1,   duration: 0.3 });
-    document.querySelectorAll("button,a").forEach((el) => {
-      el.addEventListener("mouseenter", grow);
-      el.addEventListener("mouseleave", shrink);
-    });
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("mousemove", onMove); };
-  }, []);
+
 
   /* ── Lenis ── */
   useEffect(() => {
@@ -400,9 +375,7 @@ export default function Extension() {
   return (
     <div ref={wrapRef} style={S.root} className="bg-bg text-text pt-20">
 
-      {/* Custom cursor */}
-      <div ref={cursorRef}    style={S.cursorRing} />
-      <div ref={cursorDotRef} style={S.cursorDot}  />
+
 
       {/* Noise */}
       <canvas ref={noiseRef} style={S.noise} />
@@ -627,8 +600,7 @@ function DividerLine() {
 const S: Record<string, React.CSSProperties> = {
   root: { fontFamily: "'Share Tech Mono',monospace", overflowX: "hidden", position: "relative" },
 
-  cursorRing: { position: "fixed", width: 32, height: 32, borderRadius: "50%", border: "1.5px solid var(--accent)", pointerEvents: "none", zIndex: 10000, mixBlendMode: "difference" },
-  cursorDot:  { position: "fixed", width: 6,  height: 6,  borderRadius: "50%", background: "var(--accent)", pointerEvents: "none", zIndex: 10001 },
+
 
   noise:    { position: "fixed", inset: 0, pointerEvents: "none", zIndex: 9999, opacity: 0.2, mixBlendMode: "overlay" },
   scanLine: { position: "fixed", top: 0, left: 0, width: "100%", height: 2, background: "linear-gradient(90deg,transparent,rgba(var(--accent-rgb),0.35),transparent)", zIndex: 9998, pointerEvents: "none" },
