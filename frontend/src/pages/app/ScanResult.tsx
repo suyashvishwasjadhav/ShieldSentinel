@@ -227,9 +227,14 @@ export default function ScanResult() {
       | "ask-ai"
       | "logs"
       | "visual"
+      | "rescan"
     >("findings");
   const [searchQuery, setSearchQuery] = useState("");
   const [expandedGroups, setExpandedGroups] = useState<string[]>([]);
+  const [attackCatalog, setAttackCatalog] = useState<any>(null);
+  const [selectedRescanAttacks, setSelectedRescanAttacks] = useState<string[]>([]);
+  const [rescanMode, setRescanMode] = useState<"complete" | "custom">("complete");
+  const [rescanLoading, setRescanLoading] = useState(false);
 
   const terminalRef = useRef<HTMLDivElement>(null);
   const wsRef = useRef<WebSocket | null>(null);
@@ -287,6 +292,13 @@ export default function ScanResult() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const fetchCatalog = async () => {
+    try {
+      const { data } = await api.get("/scans/attack-catalog");
+      setAttackCatalog(data.catalog);
+    } catch { }
   };
 
   // ── Load past events ──────────────────────────────
@@ -427,6 +439,7 @@ export default function ScanResult() {
   useEffect(() => {
     fetchScan();
     fetchEvents();
+    fetchCatalog();
   }, [scanId]);
 
   useEffect(() => {
@@ -476,6 +489,30 @@ export default function ScanResult() {
       navigate(`/ide/${ideSessionId}`);
     } catch {
       toast.error("Unable to open IDE workspace right now.");
+    }
+  };
+
+  const handleRescan = async () => {
+    if (rescanMode === "custom" && selectedRescanAttacks.length === 0) {
+      toast.error("Please select at least one attack");
+      return;
+    }
+    if (!window.confirm(`Initiate ${rescanMode} V2 scan on ${scan?.target}?`)) return;
+
+    setRescanLoading(true);
+    try {
+      await api.post(`/scans/${scanId}/rescan`, {
+        selected_attacks: rescanMode === "custom" ? selectedRescanAttacks : [],
+        scan_mode: rescanMode,
+      });
+      toast.success("Rescan V2 Engaged!");
+      setActiveTab("logs");
+      fetchScan();
+      fetchEvents();
+    } catch (err) {
+      toast.error("Failed to initiate rescan");
+    } finally {
+      setRescanLoading(false);
     }
   };
 
@@ -968,6 +1005,7 @@ export default function ScanResult() {
                   ["logs", "📜 Logs"],
                   ["benchmark", "📊 Benchmark"],
                   ["ask-ai", "✨ Ask AI"],
+                  ["rescan", "🔄 Rescan"],
                   ...(scan.scan_type === "url" && scan.visual_intelligence ? [["visual", "🤖 Visual"]] : []),
                 ].map(([id, label]) => {
                   const isAskAi = id === "ask-ai";
@@ -1019,6 +1057,7 @@ export default function ScanResult() {
                     ["logs", "Logs", "📜"],
                     ["benchmark", "Stats", "📊"],
                     ["ask-ai", "Ask AI", "✨"],
+                    ["rescan", "Rescan", "🔄"],
                     ...(scan.scan_type === "url" && scan.visual_intelligence ? [["visual", "Visual", "🤖"]] : []),
                   ].map(([id, label, icon]) => {
                     const tabActive = activeTab === id;
@@ -1561,6 +1600,105 @@ export default function ScanResult() {
                       />
                     </div>
                   </div>
+                </motion.div>
+              )}
+
+              {activeTab === "rescan" && (
+                <motion.div
+                  key="rescan"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  className="space-y-6"
+                >
+                  <Card className="p-6">
+                    <div className="flex items-center justify-between mb-6">
+                      <div>
+                        <h3 className="text-lg font-head font-bold text-text">Engage V2 Security Audit</h3>
+                        <p className="text-xs text-muted mt-1 uppercase tracking-widest">Re-test target: {scan?.target}</p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => setRescanMode("complete")}
+                          className={clsx(
+                            "px-4 py-2 rounded-xl border text-xs font-bold transition-all",
+                            rescanMode === "complete" ? "bg-accent border-accent text-white" : "border-white/10 text-muted"
+                          )}
+                        >
+                          Complete
+                        </button>
+                        <button
+                          onClick={() => setRescanMode("custom")}
+                          className={clsx(
+                            "px-4 py-2 rounded-xl border text-xs font-bold transition-all",
+                            rescanMode === "custom" ? "bg-accent border-accent text-white" : "border-white/10 text-muted"
+                          )}
+                        >
+                          Custom
+                        </button>
+                      </div>
+                    </div>
+
+                    {rescanMode === "custom" && (
+                      <div className="mb-8 space-y-4">
+                        <div className="p-4 bg-surface/50 rounded-2xl border border-white/5 max-h-[400px] overflow-y-auto no-scrollbar space-y-3">
+                          {attackCatalog && (attackCatalog[scan?.scan_type] || []).map((atk: any) => (
+                            <button
+                              key={atk.id}
+                              onClick={() => setSelectedRescanAttacks(prev => 
+                                prev.includes(atk.id) ? prev.filter(id => id !== atk.id) : [...prev, atk.id]
+                              )}
+                              className={clsx(
+                                "w-full text-left p-3 rounded-xl border transition-all flex items-center justify-between",
+                                selectedRescanAttacks.includes(atk.id) ? "border-accent bg-accent/5" : "border-white/5 bg-black/20 hover:border-white/10"
+                              )}
+                            >
+                              <div className="min-w-0 flex-1">
+                                <p className="text-sm font-bold text-text">{atk.name}</p>
+                                <p className="text-[10px] text-muted truncate">{atk.description}</p>
+                              </div>
+                              <div className={clsx(
+                                "w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ml-3",
+                                selectedRescanAttacks.includes(atk.id) ? "border-accent bg-accent" : "border-white/10"
+                              )}>
+                                {selectedRescanAttacks.includes(atk.id) && <Shield className="w-2.5 h-2.5 text-white" fill="white" />}
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                        <div className="flex items-center justify-between px-2">
+                          <span className="text-[10px] text-dim uppercase tracking-widest font-bold">{selectedRescanAttacks.length} Attacks Selected</span>
+                          <button onClick={() => setSelectedRescanAttacks([])} className="text-[10px] text-accent hover:underline">Clear Selection</button>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="p-5 bg-accent/5 border border-accent/10 rounded-2xl mb-8 flex items-start gap-4">
+                      <div className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center shrink-0">
+                        <Sparkles className="w-5 h-5 text-accent" />
+                      </div>
+                      <div className="flex-1">
+                        <p className="text-sm font-bold text-text">Subsequent Audit Policy</p>
+                        <p className="text-xs text-muted leading-relaxed mt-1">This will initiate a Version 2 scan. Previous findings will be retained for comparison. No password is required for subsequent audits in this active session.</p>
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={handleRescan}
+                      disabled={rescanLoading || (rescanMode === "custom" && selectedRescanAttacks.length === 0)}
+                      className={clsx(
+                        "w-full h-14 rounded-2xl flex items-center justify-center gap-3 font-bold text-sm transition-all",
+                        rescanLoading ? "bg-surface text-dim cursor-wait" : "bg-accent text-white hover:bg-accent/90 active:scale-[0.98] shadow-lg shadow-accent/20"
+                      )}
+                    >
+                      {rescanLoading ? (
+                        <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      ) : (
+                        <Layers className="w-5 h-5" />
+                      )}
+                      {rescanLoading ? "Initializing Node..." : "Deploy V2 Security Engine →"}
+                    </button>
+                  </Card>
                 </motion.div>
               )}
             </AnimatePresence>

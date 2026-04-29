@@ -748,6 +748,87 @@ async def get_scan(
     return _scan_to_detail(scan, db)
 
 
+# ── POST /api/v1/scans/{scan_id}/rescan ──────────────
+@router.post("/{scan_id}/rescan", response_model=ScanResponse)
+async def start_rescan(
+    scan_id: str,
+    payload: dict, # { selected_attacks: [], scan_mode: "custom"|"complete" }
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    scan = db.query(Scan).filter(
+        Scan.id == uuid.UUID(scan_id),
+        Scan.user_id == current_user.id,
+    ).first()
+    if not scan:
+        raise HTTPException(404, "Scan not found")
+
+    selected_attacks = payload.get("selected_attacks", [])
+    scan_mode = payload.get("scan_mode", "complete")
+
+    # Update scan state for Rescan V2
+    scan.status = "queued"
+    scan.progress_pct = 0
+    scan.current_phase = "Rescan V2 Initializing"
+    scan.completed_at = None
+    scan.started_at = datetime.utcnow()
+    db.commit()
+
+    # Log the rescan event
+    event = ScanEvent(
+        scan_id=scan.id,
+        event_type="phase",
+        message="🚀 [V2 SCAN] Rescan initiated by user",
+        progress_pct=0
+    )
+    db.add(event)
+    db.commit()
+
+    # Trigger appropriate worker task based on scan type
+    try:
+        task_name = ""
+        task_args = []
+        queue_name = ""
+
+        if scan.scan_type == "url":
+            task_name = "workers.tasks.dast.run_url_scan"
+            task_args = [str(scan.id), scan.target, scan.intensity, selected_attacks, scan_mode]
+            queue_name = "dast"
+        elif scan.scan_type == "zip":
+            # For ZIP, we need the IDE session to find the code path
+            ide_session = db.query(IDESession).filter(IDESession.scan_id == scan.id).first()
+            if not ide_session:
+                raise HTTPException(400, "Original source code session not found for rescan")
+            task_name = "workers.tasks.sast.run_sast_scan"
+            task_args = [str(scan.id), ide_session.clone_path, str(ide_session.id), selected_attacks, scan_mode]
+            queue_name = "sast"
+        elif scan.scan_type == "github":
+            ide_session = db.query(IDESession).filter(IDESession.scan_id == scan.id).first()
+            if not ide_session:
+                raise HTTPException(400, "Original GitHub session not found for rescan")
+            task_name = "workers.tasks.sast.run_github_scan"
+            task_args = [str(scan.id), str(ide_session.id), ide_session.repo_url, selected_attacks, scan_mode]
+            queue_name = "sast"
+
+        task = celery_app.send_task(task_name, args=task_args, queue=queue_name)
+        scan.celery_task_id = task.id
+        db.commit()
+
+    except Exception as e:
+        logger.error(f"Rescan failed to queue: {e}")
+        scan.status = "failed"
+        scan.error_message = f"Rescan initialization failed: {str(e)}"
+        db.commit()
+        raise HTTPException(500, detail=str(e))
+
+    return ScanResponse(
+        scan_id=str(scan.id),
+        status="queued",
+        message="Rescan V2 initiated successfully",
+        scan_type=scan.scan_type,
+    )
+
+
 # ── GET /api/v1/scans/{scan_id}/events ────────────────
 @router.get("/{scan_id}/events")
 async def get_scan_events(
