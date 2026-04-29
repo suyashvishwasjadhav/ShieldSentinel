@@ -19,18 +19,13 @@ gsap.registerPlugin(ScrollTrigger, TextPlugin, MotionPathPlugin);
 /** Wrap every character of text in a span for per-char animations */
 function splitChars(el: HTMLElement) {
   const text = el.innerText;
-  const words = text.split(/(\s+)/);
-  el.innerHTML = words
-    .map((part) => {
-      if (part.trim() === "") {
-        return `<span style="display:inline-block;width:.28em">&nbsp;</span>`;
-      }
-      const chars = part
-        .split("")
-        .map((ch) => `<span class="char" style="display:inline-block;will-change:transform,opacity">${ch}</span>`)
-        .join("");
-      return `<span style="display:inline-block;white-space:nowrap">${chars}</span>`;
-    })
+  el.innerHTML = text
+    .split("")
+    .map((ch) =>
+      ch === " "
+        ? `<span style="display:inline-block;width:.28em"> </span>`
+        : `<span class="char" style="display:inline-block;will-change:transform,opacity">${ch}</span>`
+    )
     .join("");
   return el.querySelectorAll<HTMLElement>(".char");
 }
@@ -76,13 +71,14 @@ const SEVERITIES = [
    COMPONENT
 ═══════════════════════════════════════════════════ */
 export default function Extension() {
-  const [isMobile, setIsMobile] = React.useState(typeof window !== "undefined" ? window.innerWidth < 768 : false);
   const wrapRef      = useRef<HTMLDivElement>(null);
   const heroRef      = useRef<HTMLDivElement>(null);
   const heroTitleRef = useRef<HTMLHeadingElement>(null);
   const heroSubRef   = useRef<HTMLParagraphElement>(null);
   const glitchRef    = useRef<HTMLSpanElement>(null);
   const noiseRef     = useRef<HTMLCanvasElement>(null);
+  const cursorRef    = useRef<HTMLDivElement>(null);
+  const cursorDotRef = useRef<HTMLDivElement>(null);
 
   /* ── film-grain noise ── */
   useEffect(() => {
@@ -107,7 +103,30 @@ export default function Extension() {
     return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); };
   }, []);
 
-
+  /* ── custom cursor ── */
+  useEffect(() => {
+    const cursor = cursorRef.current;
+    const dot    = cursorDotRef.current;
+    if (!cursor || !dot) return;
+    let mx = 0, my = 0, cx = 0, cy = 0;
+    const onMove = (e: MouseEvent) => { mx = e.clientX; my = e.clientY; };
+    window.addEventListener("mousemove", onMove);
+    let raf: number;
+    const loop = () => {
+      cx += (mx - cx) * 0.12; cy += (my - cy) * 0.12;
+      cursor.style.transform = `translate(${cx - 16}px,${cy - 16}px)`;
+      dot.style.transform    = `translate(${mx - 3}px,${my - 3}px)`;
+      raf = requestAnimationFrame(loop);
+    };
+    loop();
+    const grow   = () => gsap.to(cursor, { scale: 2.2, opacity: 0.5, duration: 0.3 });
+    const shrink = () => gsap.to(cursor, { scale: 1,   opacity: 1,   duration: 0.3 });
+    document.querySelectorAll("button,a").forEach((el) => {
+      el.addEventListener("mouseenter", grow);
+      el.addEventListener("mouseleave", shrink);
+    });
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("mousemove", onMove); };
+  }, []);
 
   /* ── Lenis ── */
   useEffect(() => {
@@ -117,13 +136,6 @@ export default function Extension() {
     lenis.on("scroll", ScrollTrigger.update);
     gsap.ticker.lagSmoothing(0);
     return () => lenis.destroy();
-  }, []);
-
-  /* ── Responsive check ── */
-  useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth < 768);
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   /* ══════════════════════════════════════════════
@@ -386,28 +398,11 @@ export default function Extension() {
      RENDER
   ═══════════════════════════════════════════════════ */
   return (
-    <div ref={wrapRef} style={S.root} className="bg-bg text-text pt-20 extension-page">
-      <style>{`
-        @media (max-width: 768px) {
-          .extension-page { font-size: 14px !important; }
-          .extension-page section { padding: 60px 20px !important; }
-          .extension-page .hero-section { min-height: auto !important; padding: 120px 20px 80px !important; }
-          .extension-page .hero-title { fontSize: 56px !important; }
-          .extension-page .hero-cta-row { flex-direction: column !important; }
-          .extension-page .hero-cta-row button { width: 100% !important; }
-          .extension-page .hero-scan-bar { flex-direction: column !important; align-items: flex-start !important; gap: 8px !important; }
-          .extension-page .hero-scan-bar > div { width: 100% !important; }
-          .extension-page .feat-grid { grid-template-columns: 1fr !important; }
-          .extension-page .dash-card { padding: 32px 24px !important; gap: 32px !important; }
-          .extension-page .dash-left svg { width: 120px !important; height: 120px !important; }
-          .extension-page .score-num { fontSize: 42px !important; }
-          .extension-page .req-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 12px !important; }
-          .extension-page .marquee-track { font-size: 60px !important; }
-        }
-      `}</style>
+    <div ref={wrapRef} style={S.root} className="bg-bg text-text pt-20">
 
-
-
+      {/* Custom cursor */}
+      <div ref={cursorRef}    style={S.cursorRing} />
+      <div ref={cursorDotRef} style={S.cursorDot}  />
 
       {/* Noise */}
       <canvas ref={noiseRef} style={S.noise} />
@@ -416,7 +411,7 @@ export default function Extension() {
       <div className="scan-line" style={S.scanLine} />
 
       {/* ──────────────────── HERO ──────────────────── */}
-      <section ref={heroRef} style={S.hero} className="hero-section">
+      <section ref={heroRef} style={S.hero}>
         <div className="parallax-bg-text" style={S.parallaxBg}>SENTINEL</div>
 
         <div className="hero-inner-wrap" style={S.heroInner}>
@@ -426,7 +421,7 @@ export default function Extension() {
             <span style={{ color: "var(--accent)" }}>◉</span>
           </div>
 
-          <h1 ref={heroTitleRef} style={S.heroTitle} className="hero-title">
+          <h1 ref={heroTitleRef} style={S.heroTitle}>
             SECURE. DETECT.&nbsp;
             <span ref={glitchRef} style={{ color: "var(--accent)" }}>FIX.</span>
           </h1>
@@ -435,7 +430,7 @@ export default function Extension() {
             Real-time vulnerability detection and AI-generated remediations wired directly into your VS Code workflow.
           </p>
 
-          <div style={S.heroCTARow} className="hero-cta-row">
+          <div style={S.heroCTARow}>
             <button className="hero-cta" style={{ ...S.ctaBtn, ...S.ctaPrimary }}>Install Extension →</button>
             <button className="hero-cta" style={{ ...S.ctaBtn, ...S.ctaGhost }}>View on GitHub</button>
           </div>
@@ -455,7 +450,7 @@ export default function Extension() {
         <DividerLine />
         <p className="features-eyebrow" style={S.eyebrow}>CAPABILITIES</p>
         <h2 className="features-title" style={S.sectionTitle}>What Sentinel does</h2>
-        <div style={S.featGrid} className="feat-grid">
+        <div style={S.featGrid}>
           {FEATURES.map((f, i) => (
             <div key={i} className="feat-card" style={{ ...S.card, borderColor: f.accent + "30" }}>
               <div className="feat-accent-bar" style={{ ...S.featAccentBar, background: f.accent }} />
@@ -505,7 +500,7 @@ export default function Extension() {
         <p style={S.eyebrow}>SECURITY DASHBOARD</p>
         <h2 className="dash-title" style={S.sectionTitle}>Your posture at a glance</h2>
         <div className="dash-card" style={S.dashCard}>
-          <div style={S.dashLeft} className="dash-left">
+          <div style={S.dashLeft}>
             <div style={{ position: "relative", width: 160, height: 160 }}>
               <svg width="160" height="160" viewBox="0 0 160 160">
                 <circle cx="80" cy="80" r="66" fill="none" stroke="rgba(255,255,255,0.04)" strokeWidth="12" />
@@ -591,7 +586,7 @@ export default function Extension() {
         <DividerLine />
         <p style={S.eyebrow}>SYSTEM REQUIREMENTS</p>
         <h2 className="req-title" style={S.sectionTitle}>What you need</h2>
-        <div style={S.reqGrid} className="req-grid">
+        <div style={S.reqGrid}>
           {[
             { label: "OS",      value: "Windows · macOS · Linux", icon: "▣" },
             { label: "Python",  value: "3.8 or higher in PATH",   icon: "⬡" },
@@ -632,7 +627,8 @@ function DividerLine() {
 const S: Record<string, React.CSSProperties> = {
   root: { fontFamily: "'Share Tech Mono',monospace", overflowX: "hidden", position: "relative" },
 
-
+  cursorRing: { position: "fixed", width: 32, height: 32, borderRadius: "50%", border: "1.5px solid var(--accent)", pointerEvents: "none", zIndex: 10000, mixBlendMode: "difference" },
+  cursorDot:  { position: "fixed", width: 6,  height: 6,  borderRadius: "50%", background: "var(--accent)", pointerEvents: "none", zIndex: 10001 },
 
   noise:    { position: "fixed", inset: 0, pointerEvents: "none", zIndex: 9999, opacity: 0.2, mixBlendMode: "overlay" },
   scanLine: { position: "fixed", top: 0, left: 0, width: "100%", height: 2, background: "linear-gradient(90deg,transparent,rgba(var(--accent-rgb),0.35),transparent)", zIndex: 9998, pointerEvents: "none" },

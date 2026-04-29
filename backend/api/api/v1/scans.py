@@ -766,19 +766,26 @@ async def start_rescan(
     selected_attacks = payload.get("selected_attacks", [])
     scan_mode = payload.get("scan_mode", "complete")
 
-    # Update scan state for Rescan V2
+    # Determine the rescan version number dynamically
+    existing_rescan_events = db.query(ScanEvent).filter(
+        ScanEvent.scan_id == scan.id,
+        ScanEvent.message.contains("[V2 SCAN]") | ScanEvent.message.contains("[RESCAN]")
+    ).count()
+    rescan_version_num = existing_rescan_events + 2  # V1 is original, V2 is first rescan, etc.
+
+    # Update scan state for Rescan
     scan.status = "queued"
     scan.progress_pct = 0
-    scan.current_phase = "Rescan V2 Initializing"
+    scan.current_phase = f"Rescan V{rescan_version_num} Initializing"
     scan.completed_at = None
     scan.started_at = datetime.utcnow()
     db.commit()
 
-    # Log the rescan event
+    # Log the rescan event — this marker is used by the frontend to split log segments
     event = ScanEvent(
         scan_id=scan.id,
         event_type="phase",
-        message="🚀 [V2 SCAN] Rescan initiated by user",
+        message=f"🚀 [V2 SCAN] V{rescan_version_num} Rescan initiated by user (mode: {scan_mode})",
         progress_pct=0
     )
     db.add(event)

@@ -237,6 +237,7 @@ export default function ScanResult() {
   const [rescanCategoryFilter, setRescanCategoryFilter] = useState("all");
   const [rescanMode, setRescanMode] = useState<"complete" | "custom">("complete");
   const [rescanLoading, setRescanLoading] = useState(false);
+  const [rescanCount, setRescanCount] = useState(0); // tracks how many rescans done (0=v1, 1=v2, 2=v3...)
 
   const terminalRef = useRef<HTMLDivElement>(null);
   const wsRef = useRef<WebSocket | null>(null);
@@ -499,7 +500,9 @@ export default function ScanResult() {
       toast.error("Please select at least one attack");
       return;
     }
-    if (!window.confirm(`Initiate ${rescanMode} V2 scan on ${scan?.target}?`)) return;
+    const nextVersion = rescanCount + 1;
+    const vLabel = `V${nextVersion + 1}`;
+    if (!window.confirm(`Initiate ${vLabel} ${rescanMode} scan on ${scan?.target}?`)) return;
 
     setRescanLoading(true);
     try {
@@ -507,12 +510,27 @@ export default function ScanResult() {
         selected_attacks: rescanMode === "custom" ? selectedRescanAttacks : [],
         scan_mode: rescanMode,
       });
-      toast.success("Rescan V2 Engaged!");
+      toast.success(`${vLabel} Security Audit Engaged!`);
+      setRescanCount(prev => prev + 1);
       setActiveTab("logs");
-      fetchScan();
-      fetchEvents();
-    } catch (err) {
-      toast.error("Failed to initiate rescan");
+      // Restart polling and WebSocket to pick up new running status
+      setTimeout(() => {
+        fetchScan();
+        fetchEvents();
+        // Reconnect WebSocket after short delay for scan to initialize
+        setTimeout(() => {
+          if (wsRef.current) {
+            wsRef.current.close();
+            wsRef.current = null;
+          }
+          connectWS();
+          clearInterval(pollRef.current);
+          pollRef.current = setInterval(fetchScan, 5000);
+        }, 1500);
+      }, 500);
+    } catch (err: any) {
+      const msg = err?.response?.data?.detail || err?.response?.data?.message || "Failed to initiate rescan";
+      toast.error(msg);
     } finally {
       setRescanLoading(false);
     }
@@ -619,13 +637,36 @@ export default function ScanResult() {
     );
   }
 
-  const attacksForRescan = attackCatalog && scan ? (attackCatalog[scan.scan_type] || []) : [];
+  // Build versioned log segments — each [V2 SCAN] marker starts a new segment
+  const logSegments: { label: string; events: ScanEvent[] }[] = (() => {
+    const segments: { label: string; events: ScanEvent[] }[] = [];
+    let current: ScanEvent[] = [];
+    let segmentNum = 1;
+    events.forEach(ev => {
+      const isRescanMarker = ev.message.includes('[V2 SCAN]') || ev.message.includes('[RESCAN]');
+      if (isRescanMarker && current.length > 0) {
+        segments.push({ label: `V${segmentNum} Scan`, events: current });
+        segmentNum++;
+        current = [ev];
+      } else {
+        current.push(ev);
+      }
+    });
+    if (current.length > 0) {
+      segments.push({ label: `V${segmentNum} Scan`, events: current });
+    }
+    return segments.length > 0 ? segments : [{ label: 'V1 Scan', events }];
+  })();
+
+  // Rescan attack catalog lookup — try the scan_type key, then fallbacks
+  const catalogKey = scan?.scan_type === 'github' ? 'github' : scan?.scan_type === 'zip' ? 'zip' : 'url';
+  const attacksForRescan = attackCatalog ? (attackCatalog[catalogKey] || attackCatalog['url'] || []) : [];
   const filteredRescanAttacks = attacksForRescan.filter((attack: any) => {
     const q = rescanAttackSearch.trim().toLowerCase();
     const searchMatch = !q ||
       attack.name.toLowerCase().includes(q) ||
-      attack.description.toLowerCase().includes(q) ||
-      attack.tool.toLowerCase().includes(q);
+      (attack.description || '').toLowerCase().includes(q) ||
+      (attack.tool || '').toLowerCase().includes(q);
     const categoryMatch = rescanCategoryFilter === "all" || attack.category === rescanCategoryFilter;
     return searchMatch && categoryMatch;
   });
@@ -1159,6 +1200,11 @@ export default function ScanResult() {
                           (f.url || "").toLowerCase().includes(searchQuery.toLowerCase())
                         );
 
+                        // Count how many rescan markers exist → tells us the version of newer findings
+                        const rescanMarkerCount = events.filter(ev =>
+                          ev.message.includes('[V2 SCAN]') || ev.message.includes('[RESCAN]')
+                        ).length;
+
                         if (searched.length === 0) {
                           return (
                             <div className="py-20 text-center flex flex-col items-center">
@@ -1540,42 +1586,70 @@ export default function ScanResult() {
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
+                  className="space-y-4"
                 >
-                  <Card className="p-5">
-                    <div className="flex items-center gap-2 mb-4">
-                      <Terminal className="w-4 h-4 text-accent" />
-                      <h3 className="font-head font-semibold text-text">
-                        Scan History Log
-                      </h3>
-                    </div>
-                    <div className="terminal h-[500px] overflow-y-auto">
-                      {events.length === 0 ? (
-                        <p className="text-muted text-sm italic py-4">
-                          No logs recorded for this scan.
-                        </p>
-                      ) : (
-                        events.map((ev, i) => (
-                          <div key={ev.id || i}
-                            className={clsx(
-                              "flex flex-wrap items-start gap-x-3 gap-y-1 py-1 border-b border-[rgba(255,255,255,0.02)]",
-                              getEventClass(ev)
-                            )}>
-                            <span className="text-[10px] text-muted font-mono shrink-0 tabular-nums">
-                              {format(new Date(ev.created_at || Date.now()), "h:mm:ss a")}
-                            </span>
-                            {ev.tool && (
-                              <span className="text-[10px] font-bold text-accent font-mono shrink-0 whitespace-nowrap">
-                                [{ev.tool}]
-                              </span>
-                            )}
-                            <span className="text-sm font-mono whitespace-pre-wrap break-words min-w-0 flex-1">
-                              {ev.message}
-                            </span>
+                  {events.length === 0 ? (
+                    <Card className="p-8 text-center">
+                      <Terminal className="w-10 h-10 text-dim mx-auto mb-3 opacity-20" />
+                      <p className="text-muted text-sm italic">No logs recorded for this scan.</p>
+                    </Card>
+                  ) : logSegments.map((segment, segIdx) => {
+                    const isLatest = segIdx === logSegments.length - 1;
+                    const isRescan = segIdx > 0;
+                    return (
+                      <Card key={segIdx} className={clsx("p-5", isRescan && "border-accent/20")}>
+                        <div className="flex items-center gap-3 mb-4">
+                          <div className={clsx(
+                            "flex items-center justify-center w-7 h-7 rounded-lg",
+                            isRescan ? "bg-accent/15" : "bg-surface"
+                          )}>
+                            <Terminal className={clsx("w-4 h-4", isRescan ? "text-accent" : "text-muted")} />
                           </div>
-                        ))
-                      )}
-                    </div>
-                  </Card>
+                          <div className="flex-1">
+                            <h3 className="font-head font-semibold text-text text-sm flex items-center gap-2">
+                              {segment.label} — Audit Log
+                              {isLatest && isRunning && (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-accent/10 border border-accent/20 text-accent">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
+                                  LIVE
+                                </span>
+                              )}
+                              {isRescan && (
+                                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-500/10 border border-purple-500/20 text-purple-400">
+                                  RESCAN
+                                </span>
+                              )}
+                            </h3>
+                            <p className="text-[10px] text-dim mt-0.5">{segment.events.length} events recorded</p>
+                          </div>
+                          <span className="text-[10px] font-mono text-dim">
+                            {segment.events[0]?.created_at ? format(new Date(segment.events[0].created_at), "MMM d, h:mm a") : ""}
+                          </span>
+                        </div>
+                        <div className="terminal max-h-[420px] overflow-y-auto" ref={segIdx === logSegments.length - 1 ? terminalRef : undefined}>
+                          {segment.events.map((ev, i) => (
+                            <div key={ev.id || i}
+                              className={clsx(
+                                "flex flex-wrap items-start gap-x-3 gap-y-1 py-1 border-b border-[rgba(255,255,255,0.02)]",
+                                getEventClass(ev)
+                              )}>
+                              <span className="text-[10px] text-muted font-mono shrink-0 tabular-nums">
+                                {format(new Date(ev.created_at || Date.now()), "h:mm:ss a")}
+                              </span>
+                              {ev.tool && (
+                                <span className="text-[10px] font-bold text-accent font-mono shrink-0 whitespace-nowrap">
+                                  [{ev.tool}]
+                                </span>
+                              )}
+                              <span className="text-sm font-mono whitespace-pre-wrap break-words min-w-0 flex-1">
+                                {ev.message}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </Card>
+                    );
+                  })}
                 </motion.div>
               )}
 
@@ -1628,8 +1702,13 @@ export default function ScanResult() {
                   <Card className="p-6">
                     <div className="flex items-center justify-between mb-6">
                       <div>
-                        <h3 className="text-lg font-head font-bold text-text">Engage V2 Security Audit</h3>
+                        <h3 className="text-lg font-head font-bold text-text">
+                          Engage V{rescanCount + 2} Security Audit
+                        </h3>
                         <p className="text-xs text-muted mt-1 uppercase tracking-widest">Re-test target: {scan?.target}</p>
+                        {rescanCount > 0 && (
+                          <p className="text-[10px] text-accent font-mono mt-1">{rescanCount} previous rescan{rescanCount !== 1 ? 's' : ''} completed</p>
+                        )}
                       </div>
                       <div className="flex items-center gap-2">
                         <button
@@ -1763,7 +1842,8 @@ export default function ScanResult() {
                       disabled={rescanLoading || (rescanMode === "custom" && selectedRescanAttacks.length === 0)}
                       className={clsx(
                         "w-full h-14 rounded-2xl flex items-center justify-center gap-3 font-bold text-sm transition-all",
-                        rescanLoading ? "bg-surface text-dim cursor-wait" : "bg-accent text-white hover:bg-accent/90 active:scale-[0.98] shadow-lg shadow-accent/20"
+                        rescanLoading ? "bg-surface text-dim cursor-wait" : "bg-accent text-white hover:bg-accent/90 active:scale-[0.98] shadow-lg shadow-accent/20",
+                        rescanMode === "custom" && selectedRescanAttacks.length === 0 && !rescanLoading ? "opacity-50 cursor-not-allowed" : ""
                       )}
                     >
                       {rescanLoading ? (
@@ -1771,7 +1851,7 @@ export default function ScanResult() {
                       ) : (
                         <Layers className="w-5 h-5" />
                       )}
-                      {rescanLoading ? "Initializing Node..." : "Deploy V2 Security Engine →"}
+                      {rescanLoading ? "Initializing V" + (rescanCount + 2) + " Node..." : `Deploy V${rescanCount + 2} Security Engine →`}
                     </button>
                   </Card>
                 </motion.div>
