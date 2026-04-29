@@ -602,24 +602,83 @@ function HoloCard({ children }: { children: React.ReactNode }) {
   );
 }
 
+/* ─── Cyber Reveal Text ────────────────────────────────────────────── */
+function CyberReveal({ children, delay = 0, className = "" }: { children: React.ReactNode; delay?: number; className?: string }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: -30, filter: "blur(10px)" }}
+      animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+      transition={{ duration: 0.8, delay, ease: [0.16, 1, 0.3, 1] }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function ScrambleText({ text, delay = 0, className = "" }: { text: string; delay?: number; className?: string }) {
+  const [display, setDisplay] = useState("");
+  const chars = "!<>-_\\/[]{}—=+*^?#________";
+
+  useEffect(() => {
+    let iteration = 0;
+    let interval: any = null;
+
+    const start = () => {
+      interval = setInterval(() => {
+        setDisplay(
+          text
+            .split("")
+            .map((letter, index) => {
+              if (index < iteration) return text[index];
+              return chars[Math.floor(Math.random() * chars.length)];
+            })
+            .join("")
+        );
+
+        if (iteration >= text.length) {
+          clearInterval(interval);
+        }
+        iteration += 1 / 3;
+      }, 30);
+    };
+
+    const timeout = setTimeout(start, delay * 1000);
+    return () => {
+      clearInterval(interval);
+      clearTimeout(timeout);
+    };
+  }, [text, delay]);
+
+  return <span className={className}>{display}</span>;
+}
+
 /* ─── Feature Check Item ────────────────────────────────────────────── */
 function FeatureItem({ text, index }: { text: string; index: number }) {
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!ref.current) return;
-    gsap.fromTo(ref.current,
-      { opacity: 0, x: -20 },
-      { opacity: 1, x: 0, duration: 0.5, delay: 0.6 + index * 0.12, ease: "power2.out" }
-    );
-  }, [index]);
+  
   return (
-    <div ref={ref} className="flex items-center gap-3 mb-3 opacity-0">
-      <div className="w-5 h-5 rounded-full bg-accent/20 border border-accent/40
-                      flex items-center justify-center flex-shrink-0">
-        <CheckCircle className="w-3 h-3 text-accent" />
+    <motion.div
+      initial={{ opacity: 0, x: -20 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.5, delay: 0.8 + index * 0.15 }}
+      className="flex items-center gap-3 mb-4 group cursor-default"
+    >
+      <div className="relative w-6 h-6 rounded-lg bg-surface border border-accent/20
+                      flex items-center justify-center flex-shrink-0 overflow-hidden
+                      group-hover:border-accent/50 transition-colors duration-300">
+        <CheckCircle className="w-3.5 h-3.5 text-accent relative z-10" />
+        <motion.div 
+          initial={{ y: "-100%" }}
+          animate={{ y: "100%" }}
+          transition={{ repeat: Infinity, duration: 2, ease: "linear" }}
+          className="absolute inset-0 bg-gradient-to-b from-transparent via-accent/10 to-transparent w-full h-1/2"
+        />
       </div>
-      <span className="text-sm text-muted">{text}</span>
-    </div>
+      <span className="text-sm text-muted group-hover:text-text transition-colors duration-300 font-mono tracking-tight">
+        {text}
+      </span>
+    </motion.div>
   );
 }
 
@@ -642,7 +701,233 @@ function getPasswordStrength(password: string) {
   return { score, ...levels[Math.min(score, 5)] };
 }
 
-/* ─── Google SVG ────────────────────────────────────────────────────── */
+/* ─── Live Threat Scanner Panel ─────────────────────────────────────── */
+const SCAN_TARGETS = ["https://api.target-corp.com", "https://checkout.mystore.io", "https://admin.dashboard.dev", "https://auth.enterprise.net"];
+const CVE_POOL = [
+  { id: "CVE-2024-3094", sev: "CRITICAL", label: "XZ Utils Backdoor" },
+  { id: "CVE-2024-4577", sev: "CRITICAL", label: "PHP RCE" },
+  { id: "CVE-2023-44487", sev: "HIGH",     label: "HTTP/2 Rapid Reset" },
+  { id: "CVE-2023-3519",  sev: "HIGH",     label: "Citrix Bleed" },
+  { id: "CVE-2024-6387",  sev: "HIGH",     label: "OpenSSH RegreSSHion" },
+  { id: "CVE-2024-1086",  sev: "MEDIUM",   label: "Linux Kernel UAF" },
+  { id: "CVE-2023-38545", sev: "MEDIUM",   label: "cURL Overflow" },
+  { id: "CVE-2024-2961",  sev: "LOW",      label: "glibc iconv" },
+];
+
+const SEV_COLOR: Record<string, string> = {
+  CRITICAL: "#db1515",
+  HIGH:     "#f97316",
+  MEDIUM:   "#eab308",
+  LOW:      "#22c55e",
+};
+
+function LiveScannerPanel() {
+  const [scanIdx, setScanIdx] = useState(0);
+  const [progress, setProgress] = useState(0);
+  const [threats, setThreats] = useState<typeof CVE_POOL>([]);
+  const [blocked, setBlocked] = useState(2847);
+  const [phase, setPhase] = useState<"scanning" | "done">("scanning");
+  const [log, setLog] = useState<string[]>([]);
+
+  // progress loop
+  useEffect(() => {
+    setProgress(0); setThreats([]); setPhase("scanning"); setLog([]);
+    let p = 0;
+    const tick = setInterval(() => {
+      p += Math.random() * 3.5 + 0.5;
+      if (p >= 100) { p = 100; setPhase("done"); clearInterval(tick); }
+      setProgress(Math.min(p, 100));
+    }, 80);
+    return () => clearInterval(tick);
+  }, [scanIdx]);
+
+  // CVE discovery
+  useEffect(() => {
+    if (phase !== "scanning") return;
+    const pool = [...CVE_POOL].sort(() => Math.random() - 0.5).slice(0, 4);
+    const timers = pool.map((cve, i) =>
+      setTimeout(() => {
+        setThreats(t => [...t, cve]);
+        setBlocked(b => b + Math.floor(Math.random() * 3 + 1));
+        setLog(l => [`[${new Date().toLocaleTimeString()}] ${cve.id} — ${cve.label}`, ...l].slice(0, 5));
+      }, 3000 + i * 2200)
+    );
+    return () => timers.forEach(clearTimeout);
+  }, [scanIdx, phase]);
+
+  // cycle to next target
+  useEffect(() => {
+    if (phase !== "done") return;
+    const t = setTimeout(() => setScanIdx(i => (i + 1) % SCAN_TARGETS.length), 3500);
+    return () => clearTimeout(t);
+  }, [phase]);
+
+  const target = SCAN_TARGETS[scanIdx];
+  const counts = { CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0 };
+  threats.forEach(t => counts[t.sev as keyof typeof counts]++);
+
+  return (
+    <div className="relative z-10 w-full h-full flex items-center justify-center p-8">
+      <div className="w-full max-w-[420px] space-y-3">
+
+        {/* ── Scanner card ── */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+          className="rounded-2xl border border-border bg-surface/60 backdrop-blur-xl overflow-hidden"
+          style={{ boxShadow: "0 0 40px rgba(var(--accent-rgb),0.08)" }}
+        >
+          {/* Header bar */}
+          <div className="flex items-center gap-2 px-4 py-3 border-b border-border bg-surface/80">
+            <div className="flex gap-1.5">
+              <div className="w-2.5 h-2.5 rounded-full bg-accent/80" />
+              <div className="w-2.5 h-2.5 rounded-full bg-amber-500/60" />
+              <div className="w-2.5 h-2.5 rounded-full bg-success/60" />
+            </div>
+            <span className="flex-1 text-center font-mono text-[10px] text-dim tracking-widest uppercase">
+              ShieldSentinel — Active Scan
+            </span>
+            <motion.div
+              animate={{ opacity: [1, 0.3, 1] }}
+              transition={{ repeat: Infinity, duration: 1.2 }}
+              className="w-2 h-2 rounded-full"
+              style={{ background: phase === "scanning" ? "var(--accent)" : "var(--success)" }}
+            />
+          </div>
+
+          <div className="p-5 space-y-4">
+            {/* Target */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[9px] text-dim uppercase tracking-[0.2em]">Target</span>
+                <span className="font-mono text-[9px] tracking-wider" style={{ color: phase === "scanning" ? "var(--accent)" : "var(--success)" }}>
+                  {phase === "scanning" ? "● SCANNING" : "✓ COMPLETE"}
+                </span>
+              </div>
+              <div className="font-mono text-xs text-text bg-bg/60 rounded-lg px-3 py-2 border border-border truncate">
+                <span className="text-dim">$</span> sentinel scan <span className="text-accent">{target}</span>
+              </div>
+            </div>
+
+            {/* Progress bar */}
+            <div className="space-y-1.5">
+              <div className="flex justify-between font-mono text-[9px] text-dim">
+                <span>Progress</span>
+                <span>{Math.round(progress)}%</span>
+              </div>
+              <div className="h-1.5 rounded-full bg-surface overflow-hidden">
+                <motion.div
+                  className="h-full rounded-full"
+                  animate={{ width: `${progress}%` }}
+                  transition={{ duration: 0.1 }}
+                  style={{ background: "linear-gradient(90deg, var(--accent), rgba(var(--accent-rgb),0.5))" }}
+                />
+              </div>
+              <div className="h-px w-full bg-gradient-to-r from-transparent via-accent/20 to-transparent" />
+            </div>
+
+            {/* Severity grid */}
+            <div className="grid grid-cols-4 gap-2">
+              {(["CRITICAL", "HIGH", "MEDIUM", "LOW"] as const).map(sev => (
+                <motion.div
+                  key={sev}
+                  animate={counts[sev] > 0 ? { scale: [1, 1.05, 1] } : {}}
+                  className="rounded-xl p-2.5 text-center border"
+                  style={{
+                    background: counts[sev] > 0 ? `${SEV_COLOR[sev]}12` : "var(--surface)",
+                    borderColor: counts[sev] > 0 ? `${SEV_COLOR[sev]}40` : "var(--border)",
+                  }}
+                >
+                  <motion.div
+                    key={counts[sev]}
+                    initial={{ scale: 1.5, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    className="text-xl font-mono font-bold leading-none"
+                    style={{ color: counts[sev] > 0 ? SEV_COLOR[sev] : "var(--dim)" }}
+                  >
+                    {counts[sev]}
+                  </motion.div>
+                  <div className="font-mono text-[7px] uppercase tracking-wider mt-1" style={{ color: counts[sev] > 0 ? SEV_COLOR[sev] : "var(--dim)" }}>
+                    {sev}
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+
+            {/* CVE log */}
+            <div className="rounded-xl bg-bg/80 border border-border p-3 font-mono text-[9px] space-y-1 min-h-[72px]">
+              <AnimatePresence mode="popLayout">
+                {log.length === 0 ? (
+                  <motion.div key="idle" className="text-dim flex items-center gap-2">
+                    <motion.span animate={{ opacity: [1,0,1] }} transition={{ repeat: Infinity, duration: 1 }}>▌</motion.span>
+                    Initializing scanner engine...
+                  </motion.div>
+                ) : (
+                  log.map((line, i) => (
+                    <motion.div
+                      key={line}
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: i === 0 ? 1 : 0.4, x: 0 }}
+                      exit={{ opacity: 0, height: 0 }}
+                      className="text-muted truncate leading-relaxed"
+                    >
+                      <span className="text-accent/60">&gt;</span> {line}
+                    </motion.div>
+                  ))
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* ── Bottom row: blocked counter + shield status ── */}
+        <div className="grid grid-cols-2 gap-3">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
+            className="rounded-xl border border-border bg-surface/60 backdrop-blur-md p-4"
+          >
+            <div className="font-mono text-[8px] text-dim uppercase tracking-widest mb-1">Threats Blocked</div>
+            <motion.div
+              key={blocked}
+              initial={{ y: -6, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              className="font-mono text-2xl font-bold"
+              style={{ color: "var(--accent)" }}
+            >
+              {blocked.toLocaleString()}
+            </motion.div>
+            <div className="mt-2 h-1 rounded-full bg-surface overflow-hidden">
+              <motion.div
+                animate={{ x: ["-100%", "100%"] }}
+                transition={{ repeat: Infinity, duration: 2, ease: "linear" }}
+                className="h-full w-1/2 rounded-full"
+                style={{ background: "linear-gradient(90deg, transparent, var(--accent), transparent)" }}
+              />
+            </div>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}
+            className="rounded-xl border border-success/20 bg-success/5 backdrop-blur-md p-4 flex flex-col justify-between"
+          >
+            <div className="font-mono text-[8px] text-dim uppercase tracking-widest">Shield Status</div>
+            <div className="flex items-center gap-2 mt-2">
+              <motion.div
+                animate={{ scale: [1, 1.15, 1], opacity: [0.8, 1, 0.8] }}
+                transition={{ repeat: Infinity, duration: 2 }}
+                className="w-3 h-3 rounded-full bg-success"
+              />
+              <span className="font-mono text-xs font-bold text-success">PROTECTED</span>
+            </div>
+            <div className="font-mono text-[8px] text-dim mt-1">99.9% uptime · AI-active</div>
+          </motion.div>
+        </div>
+
+      </div>
+    </div>
+  );
+}
+
+
 const GOOGLE_ICON = (
   <svg width="18" height="18" viewBox="0 0 18 18">
     <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/>
@@ -867,90 +1152,8 @@ export default function Signup() {
           }}
         />
 
-        <div ref={leftContentRef} className="relative z-10 px-14 py-12 max-w-[480px] w-full">
-
-
-          {/* Copy */}
-          <AnimatePresence mode="wait">
-            <motion.div key={step}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.4 }}
-            >
-              {step === 1 ? (
-                <>
-                  <h2 className="font-head text-4xl font-bold text-white mb-4 leading-tight">
-                    Find vulnerabilities<br />
-                    <span className="gradient-text">before attackers do.</span>
-                  </h2>
-                  <p className="text-muted text-base leading-relaxed mb-8">
-                    Enterprise-grade security scanning, powered by AI. Get started in 30 seconds.
-                  </p>
-                  <div className="space-y-1">
-                    {[
-                      "5 URL scans free every month",
-                      "AI-powered vulnerability fixes",
-                      "WAF rules auto-generated",
-                      "PDF compliance reports",
-                    ].map((item, i) => (
-                      <FeatureItem key={i} text={item} index={i} />
-                    ))}
-                  </div>
-
-                  {/* Floating stat badges */}
-                  <div className="mt-10 flex gap-3">
-                    <div className="float-badge glass-card rounded-xl px-4 py-3 border border-accent/20">
-                      <div className="font-mono text-2xl font-bold text-accent">99.9%</div>
-                      <div className="text-xs text-muted mt-0.5">Uptime SLA</div>
-                    </div>
-                    <div className="float-badge-delay glass-card rounded-xl px-4 py-3 border border-success/20">
-                      <div className="font-mono text-2xl font-bold text-success">12k+</div>
-                      <div className="text-xs text-muted mt-0.5">Threats blocked</div>
-                    </div>
-                    <div className="float-badge glass-card rounded-xl px-4 py-3 border border-sky-500/20">
-                      <div className="font-mono text-2xl font-bold text-sky-400">&lt;2ms</div>
-                      <div className="text-xs text-muted mt-0.5">Scan latency</div>
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <h2 className="font-head text-4xl font-bold text-white mb-4 leading-tight">
-                    One last step.<br />
-                    <span className="gradient-text">Lock it down.</span>
-                  </h2>
-                  <p className="text-muted text-base leading-relaxed mb-8">
-                    Your Google identity is verified. Set a strong password to protect your account.
-                  </p>
-                  <div className="glass-card rounded-2xl p-5 border border-white/[0.06]">
-                    <p className="font-mono text-[10px] text-accent uppercase tracking-widest mb-4">
-                      Password requirements
-                    </p>
-                    {[
-                      ["At least 8 characters", password.length >= 8],
-                      ["At least one number", /[0-9]/.test(password)],
-                      ["At least one uppercase", /[A-Z]/.test(password)],
-                      ["At least one symbol", /[^a-zA-Z0-9]/.test(password)],
-                    ].map(([req, met], i) => (
-                      <div key={i} className="flex items-center gap-2.5 mb-2.5">
-                        <div className={clsx(
-                          "w-4 h-4 rounded-full border flex items-center justify-center transition-all duration-300",
-                          met ? "border-success/60 bg-success/20" : "border-border-hover bg-transparent",
-                        )}>
-                          {met && <CheckCircle className="w-2.5 h-2.5 text-success" />}
-                        </div>
-                        <span className={clsx(
-                          "text-xs transition-colors duration-300",
-                          met ? "text-text" : "text-dim",
-                        )}>{req as string}</span>
-                      </div>
-                    ))}
-                  </div>
-                </>
-              )}
-            </motion.div>
-          </AnimatePresence>
+        <div ref={leftContentRef} className="relative z-10 w-full h-full">
+          <LiveScannerPanel />
         </div>
       </div>
       {/* ── RIGHT PANEL ── */}
