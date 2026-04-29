@@ -7,6 +7,7 @@ import { Shield, Eye, EyeOff, Mail, Lock, AlertCircle, ArrowRight, WifiOff } fro
 import { authApi } from "../../lib/api";
 import { useAuth } from "../../contexts/AuthContext";
 import { Button } from "../../components/ui/Button";
+import { LandingNavbar } from "../../components/pre_login/LandingNavbar";
 import toast from "react-hot-toast";
 import { clsx } from "clsx";
 
@@ -409,29 +410,24 @@ function CyberInput({
   const [focused, setFocused] = useState(false);
   return (
     <div className="login-field group">
-      <label className="block text-[10px] tracking-[0.2em] text-cyan-400/60 uppercase mb-2 font-mono">
+      <label className="block text-[10px] tracking-[0.2em] text-muted uppercase mb-2 font-mono">
         {label}
       </label>
       <div className={clsx(
-        "relative rounded-xl overflow-hidden transition-all duration-300",
-        "border",
+        "relative rounded-xl overflow-hidden transition-all duration-300 border",
         focused
-          ? "border-cyan-400/60 shadow-[0_0_20px_rgba(99,217,255,0.15)]"
+          ? "border-accent shadow-[0_0_16px_rgba(var(--accent-rgb),0.15)]"
           : hasError
-            ? "border-red-500/50"
-            : "border-white/[0.07]",
+            ? "border-danger/50"
+            : "border-border",
       )}>
-        {/* Animated top-border accent */}
         <div className={clsx(
-          "absolute top-0 left-0 h-[1px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent transition-all duration-500",
+          "absolute top-0 left-0 h-[1px] bg-gradient-to-r from-transparent via-accent to-transparent transition-all duration-500",
           focused ? "w-full opacity-100" : "w-0 opacity-0",
         )} />
-
-        {/* Background */}
-        <div className="absolute inset-0 bg-[#0a1628]/80 backdrop-blur-sm" />
-
+        <div className="absolute inset-0 bg-surface backdrop-blur-sm" />
         <div className="relative flex items-center">
-          <span className="absolute left-3.5 text-cyan-400/40">{icon}</span>
+          <span className="absolute left-3.5 text-dim">{icon}</span>
           <input
             type={type}
             value={value}
@@ -439,7 +435,7 @@ function CyberInput({
             placeholder={placeholder}
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
-            className="relative w-full bg-transparent pl-10 pr-10 py-3.5 text-sm text-white/90 placeholder-white/20 outline-none font-mono tracking-wide"
+            className="relative w-full bg-transparent pl-10 pr-10 py-3.5 text-sm text-text placeholder-dim outline-none font-mono tracking-wide"
           />
           {rightSlot && (
             <span className="absolute right-3.5">{rightSlot}</span>
@@ -540,57 +536,41 @@ export default function Login() {
   };
 
   return (
-    <div
-      className="min-h-screen flex"
-      style={{
-        background: "linear-gradient(135deg, #030a10 0%, #060f1a 50%, #080812 100%)",
-        fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
-      }}
-    >
+    <div className="min-h-screen bg-bg flex flex-col" style={{ fontFamily: "'JetBrains Mono', 'Fira Code', monospace" }}>
+      <LandingNavbar />
+      <div className="flex flex-1 pt-16">
       {/* ══ LEFT PANEL ══ */}
       <div className="hidden lg:flex lg:w-[55%] relative overflow-hidden items-center justify-center">
-        {/* Noise grain overlay */}
-        <div
-          className="absolute inset-0 opacity-[0.035] pointer-events-none"
-          style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`,
-            backgroundSize: "200px 200px",
-          }}
-        />
+        <div className="absolute inset-0 bg-surface" />
 
-        {/* Subtle grid lines */}
+        {/* Subtle grid */}
         <div
           className="absolute inset-0 opacity-[0.04]"
           style={{
-            backgroundImage: "linear-gradient(rgba(99,217,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(99,217,255,1) 1px, transparent 1px)",
+            backgroundImage: "linear-gradient(rgba(var(--accent-rgb),1) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--accent-rgb),1) 1px, transparent 1px)",
             backgroundSize: "60px 60px",
           }}
         />
 
         {/* Glow blobs */}
-        <div className="absolute top-[-10%] left-[20%] w-[40%] h-[40%] rounded-full opacity-[0.08]"
-          style={{ background: "radial-gradient(circle, #63d9ff, transparent 70%)" }} />
-        <div className="absolute bottom-[10%] right-[15%] w-[35%] h-[35%] rounded-full opacity-[0.06]"
-          style={{ background: "radial-gradient(circle, #8b5cf6, transparent 70%)" }} />
+        <div className="absolute top-[-10%] left-[20%] w-[40%] h-[40%] rounded-full opacity-[0.07]"
+          style={{ background: "radial-gradient(circle, rgba(var(--accent-rgb),1), transparent 70%)" }} />
 
-        {/* Horizontal scan line */}
+        {/* Scan line */}
         <div className="absolute left-0 right-0 h-px pointer-events-none overflow-hidden">
-          <div
-            className="h-px w-full"
+          <div className="h-px w-full"
             style={{
-              background: "linear-gradient(90deg, transparent 0%, #63d9ff 50%, transparent 100%)",
+              background: "linear-gradient(90deg, transparent 0%, rgba(var(--accent-rgb),0.8) 50%, transparent 100%)",
               animation: "scanY 6s linear infinite",
             }}
           />
         </div>
 
-        {/* The SVG orb */}
+        {/* SVG orb */}
         <div className="relative z-10 flex flex-col items-center px-10 w-full">
           <SecurityOrb />
-
-          {/* Tagline beneath */}
           <div className="mt-2 text-center">
-            <p className="text-xs tracking-[0.3em] text-cyan-400/50 uppercase font-mono">
+            <p className="text-xs tracking-[0.3em] text-muted uppercase font-mono">
               ShieldSentinel — Next-Gen Security Platform
             </p>
           </div>
@@ -605,30 +585,8 @@ export default function Login() {
       </div>
 
       {/* ══ RIGHT PANEL ══ */}
-      <div
-        className="flex-1 flex items-center justify-center px-8 py-12 relative"
-        style={{ borderLeft: "1px solid rgba(99,217,255,0.07)" }}
-      >
-        {/* Corner bracket decorations */}
-        <svg className="absolute top-6 right-6 w-10 h-10 opacity-30" viewBox="0 0 40 40">
-          <path d="M40,0 L40,14 M40,0 L26,0" stroke="#63d9ff" strokeWidth="2" fill="none" strokeLinecap="round"/>
-        </svg>
-        <svg className="absolute bottom-6 left-6 w-10 h-10 opacity-30" viewBox="0 0 40 40">
-          <path d="M0,40 L0,26 M0,40 L14,40" stroke="#8b5cf6" strokeWidth="2" fill="none" strokeLinecap="round"/>
-        </svg>
-
+      <div className="flex-1 flex items-center justify-center px-6 py-10 sm:px-10 relative bg-bg" style={{ borderLeft: "1px solid var(--border)" }}>
         <div ref={formRef} className="w-full max-w-[400px]">
-
-          {/* Mobile logo */}
-          <div className="flex items-center gap-2.5 mb-6 lg:hidden">
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center"
-              style={{ background: "linear-gradient(135deg, #63d9ff22, #8b5cf622)", border: "1px solid rgba(99,217,255,0.3)" }}>
-              <Shield className="w-4 h-4 text-cyan-400" />
-            </div>
-            <span className="font-mono font-bold text-lg text-white">
-              Shield<span className="text-cyan-400">Sentinel</span>
-            </span>
-          </div>
 
           {/* Backend offline banner */}
           <AnimatePresence>
@@ -646,25 +604,17 @@ export default function Login() {
             )}
           </AnimatePresence>
 
-          {/* Back link */}
-          <Link
-            to="/"
-            className="login-back inline-flex items-center gap-1.5 text-xs text-white/30 hover:text-cyan-400 transition-colors mb-8 font-mono tracking-wider"
-          >
-            ← BACK TO HOME
-          </Link>
-
           {/* Eyebrow */}
-          <p className="login-eyebrow text-[10px] tracking-[0.3em] text-cyan-400/60 uppercase font-mono mb-3">
+          <p className="login-eyebrow text-[10px] tracking-[0.3em] text-muted uppercase font-mono mb-3">
             Authentication Portal
           </p>
 
-          {/* Title with glitch */}
-          <h1 className="login-title text-[2.4rem] font-bold text-white leading-tight mb-2 tracking-tight" style={{ fontFamily: "inherit" }}>
-            Welcome <GlitchText className="text-cyan-400">Back</GlitchText>
+          {/* Title */}
+          <h1 className="login-title text-[2.4rem] font-head font-bold text-text leading-tight mb-2 tracking-tight">
+            Welcome <GlitchText className="text-accent">Back</GlitchText>
           </h1>
 
-          <p className="login-subtitle text-sm text-white/35 mb-8 font-mono tracking-wide">
+          <p className="login-subtitle text-sm text-muted mb-8 font-mono tracking-wide">
             Authenticate to access your security dashboard
           </p>
 
@@ -680,17 +630,10 @@ export default function Login() {
               whileTap={{ scale: 0.98 }}
             >
               <div
-                className="w-full flex items-center justify-center gap-3 py-3.5 px-4 text-sm rounded-xl transition-all duration-300 font-mono tracking-wider"
-                style={{
-                  background: "rgba(255,255,255,0.04)",
-                  border: "1px solid rgba(255,255,255,0.1)",
-                  color: "rgba(255,255,255,0.75)",
-                }}
-                onMouseEnter={e => (e.currentTarget.style.background = "rgba(255,255,255,0.08)")}
-                onMouseLeave={e => (e.currentTarget.style.background = "rgba(255,255,255,0.04)")}
+                className="w-full flex items-center justify-center gap-3 py-3.5 px-4 text-sm rounded-xl transition-all duration-300 font-mono tracking-wider border border-border text-muted hover:bg-surface"
               >
                 {googleLoading ? (
-                  <div className="w-4 h-4 border-2 border-white/30 border-t-white/80 rounded-full animate-spin" />
+                  <div className="w-4 h-4 border-2 border-dim border-t-muted rounded-full animate-spin" />
                 ) : GOOGLE_ICON}
                 {hasGoogleClientId ? "CONTINUE WITH GOOGLE" : "GOOGLE UNAVAILABLE"}
               </div>
@@ -700,11 +643,10 @@ export default function Login() {
           {/* Divider */}
           <div className="login-divider relative my-7">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full" style={{ borderTop: "1px solid rgba(99,217,255,0.08)" }} />
+              <div className="w-full border-t border-border" />
             </div>
             <div className="relative flex justify-center">
-              <span className="px-4 text-[10px] tracking-[0.25em] text-white/20 font-mono"
-                style={{ background: "linear-gradient(135deg, #030a10 0%, #060f1a 50%, #080812 100%)" }}>
+              <span className="px-4 text-[10px] tracking-[0.25em] text-dim font-mono bg-bg">
                 OR SIGN IN WITH EMAIL
               </span>
             </div>
@@ -777,31 +719,15 @@ export default function Login() {
                   type="submit"
                   disabled={loading}
                   whileTap={{ scale: 0.98 }}
-                  className="relative w-full py-3.5 rounded-xl text-sm font-mono tracking-[0.2em] font-bold overflow-hidden group transition-all duration-300"
-                  style={{
-                    background: "linear-gradient(135deg, #1a4a6b 0%, #0f2d47 100%)",
-                    border: "1px solid rgba(99,217,255,0.35)",
-                    color: "#63d9ff",
-                    boxShadow: "0 0 30px rgba(99,217,255,0.08), inset 0 1px 0 rgba(99,217,255,0.15)",
-                  }}
-                  onMouseEnter={e => {
-                    (e.currentTarget as HTMLButtonElement).style.boxShadow = "0 0 40px rgba(99,217,255,0.2), inset 0 1px 0 rgba(99,217,255,0.25)";
-                    (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(99,217,255,0.6)";
-                  }}
-                  onMouseLeave={e => {
-                    (e.currentTarget as HTMLButtonElement).style.boxShadow = "0 0 30px rgba(99,217,255,0.08), inset 0 1px 0 rgba(99,217,255,0.15)";
-                    (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(99,217,255,0.35)";
-                  }}
+                  className="relative w-full py-3.5 rounded-xl text-sm font-mono tracking-[0.2em] font-bold overflow-hidden group transition-all duration-300 bg-accent hover:bg-accent/90 text-white border border-accent/50"
+                  style={{ boxShadow: "0 0 30px rgba(var(--accent-rgb),0.2)" }}
                 >
-                  {/* Shimmer sweep */}
-                  <span
-                    className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
-                    style={{ background: "linear-gradient(105deg, transparent 30%, rgba(99,217,255,0.08) 50%, transparent 70%)" }}
+                  <span className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
+                    style={{ background: "linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.08) 50%, transparent 70%)" }}
                   />
-
                   <span className="relative flex items-center justify-center gap-2.5">
                     {loading ? (
-                      <div className="w-4 h-4 border-2 border-cyan-400/30 border-t-cyan-400 rounded-full animate-spin" />
+                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                     ) : (
                       <>
                         SIGN IN
@@ -815,19 +741,21 @@ export default function Login() {
           </motion.form>
 
           {/* Footer */}
-          <p className="login-footer text-center text-xs text-white/25 mt-8 font-mono tracking-wider">
+          <p className="login-footer text-center text-xs text-muted mt-8 font-mono tracking-wider">
             NO ACCOUNT?{" "}
-            <Link to="/signup" className="text-cyan-400/70 hover:text-cyan-400 transition-colors font-bold tracking-widest">
+            <Link to="/signup" className="text-accent hover:text-accent/80 transition-colors font-bold tracking-widest">
               CREATE ONE
             </Link>
           </p>
 
           {/* Status indicator */}
           <div className="flex items-center justify-center gap-2 mt-6">
-            <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-[9px] text-white/20 font-mono tracking-[0.25em]">SYSTEMS OPERATIONAL</span>
+            <div className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
+            <span className="text-[9px] text-dim font-mono tracking-[0.25em]">SYSTEMS OPERATIONAL</span>
           </div>
         </div>
+      </div>
+      {/* end flex row */}
       </div>
     </div>
   );

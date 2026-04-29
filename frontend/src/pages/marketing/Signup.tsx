@@ -11,6 +11,7 @@ import { authApi } from "../../lib/api";
 import { useAuth } from "../../contexts/AuthContext";
 import { Button } from "../../components/ui/Button";
 import { SafeAvatar } from "../../components/shared/SafeAvatar";
+import { LandingNavbar } from "../../components/pre_login/LandingNavbar";
 import toast from "react-hot-toast";
 import { clsx } from "clsx";
 
@@ -613,11 +614,11 @@ function FeatureItem({ text, index }: { text: string; index: number }) {
   }, [index]);
   return (
     <div ref={ref} className="flex items-center gap-3 mb-3 opacity-0">
-      <div className="w-5 h-5 rounded-full bg-indigo-500/20 border border-indigo-500/40
+      <div className="w-5 h-5 rounded-full bg-accent/20 border border-accent/40
                       flex items-center justify-center flex-shrink-0">
-        <CheckCircle className="w-3 h-3 text-indigo-400" />
+        <CheckCircle className="w-3 h-3 text-accent" />
       </div>
-      <span className="text-sm text-slate-400">{text}</span>
+      <span className="text-sm text-muted">{text}</span>
     </div>
   );
 }
@@ -759,82 +760,14 @@ export default function Signup() {
   };
 
   return (
-    <div className="min-h-screen bg-[#07080f] flex overflow-hidden relative">
+    <div className="min-h-screen bg-bg flex flex-col overflow-hidden">
       {/* Global styles */}
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;500&display=swap');
-
-        :root {
-          --accent: #6366f1;
-          --accent-light: #818cf8;
-          --success: #34d399;
-          --danger: #f87171;
-          --warning: #fbbf24;
-        }
-        .font-display { font-family: 'Syne', sans-serif; }
-        .font-body { font-family: 'Space Grotesk', sans-serif; }
-        .font-mono { font-family: 'JetBrains Mono', monospace; }
-
-        .gradient-text {
-          background: linear-gradient(135deg, #818cf8 0%, #38bdf8 50%, #34d399 100%);
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-          background-clip: text;
-        }
-
-        .glass-card {
-          background: rgba(255,255,255,0.03);
-          backdrop-filter: blur(20px);
-          -webkit-backdrop-filter: blur(20px);
-          border: 1px solid rgba(255,255,255,0.07);
-        }
-
-        .glow-border {
-          box-shadow: 0 0 0 1px rgba(99,102,241,0.3),
-                      0 0 30px rgba(99,102,241,0.08),
-                      inset 0 0 30px rgba(99,102,241,0.03);
-        }
-
-        .input-field {
-          background: rgba(255,255,255,0.04);
-          border: 1px solid rgba(255,255,255,0.08);
-          color: #e2e8f0;
-          transition: all 0.2s;
-          font-family: 'Space Grotesk', sans-serif;
-        }
-        .input-field::placeholder { color: rgba(148,163,184,0.4); }
-        .input-field:focus {
-          outline: none;
-          border-color: rgba(99,102,241,0.6);
-          box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
-          background: rgba(255,255,255,0.06);
-        }
-
-        .btn-google {
-          background: rgba(255,255,255,0.94);
-          color: #1e293b;
-          border: 1px solid rgba(255,255,255,0.2);
-          transition: all 0.25s;
-          font-family: 'Space Grotesk', sans-serif;
-        }
-        .btn-google:hover:not(:disabled) {
-          background: white;
-          box-shadow: 0 8px 30px rgba(0,0,0,0.3), 0 0 0 1px rgba(99,102,241,0.3);
-          transform: translateY(-1px);
-        }
-        .btn-google:disabled { opacity: 0.5; cursor: not-allowed; }
-
-        .step-connector {
-          background: linear-gradient(90deg, rgba(99,102,241,0.6), rgba(99,102,241,0.1));
-        }
-
         @keyframes scanline {
           0% { transform: translateY(-100%); opacity: 1; }
           100% { transform: translateY(100vh); opacity: 0; }
         }
-        .scan-effect {
-          animation: scanline 6s linear infinite;
-        }
+        .scan-effect { animation: scanline 6s linear infinite; }
 
         @keyframes float-badge {
           0%, 100% { transform: translateY(0) rotate(-3deg); }
@@ -847,24 +780,64 @@ export default function Signup() {
           0% { transform: scale(1); opacity: 0.6; }
           100% { transform: scale(1.8); opacity: 0; }
         }
-        .pulse-ring {
-          animation: pulse-ring 2.5s ease-out infinite;
-        }
+        .pulse-ring { animation: pulse-ring 2.5s ease-out infinite; }
 
         .neon-line {
-          background: linear-gradient(90deg, transparent, rgba(99,102,241,0.8), transparent);
+          background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb),0.7), transparent);
           animation: neon-slide 3s ease-in-out infinite;
         }
         @keyframes neon-slide {
           0%, 100% { transform: translateX(-100%); }
           50% { transform: translateX(100%); }
         }
+
+        .glass-card {
+          background: var(--card);
+          border: 1px solid var(--border);
+          backdrop-filter: blur(20px);
+          -webkit-backdrop-filter: blur(20px);
+        }
+        .glow-border {
+          box-shadow: 0 0 0 1px rgba(var(--accent-rgb),0.2),
+                      0 0 30px rgba(var(--accent-rgb),0.06);
+        }
+        .input-field {
+          background: var(--surface);
+          border: 1px solid var(--border);
+          color: var(--text);
+          transition: all 0.2s;
+        }
+        .input-field::placeholder { color: var(--dim); }
+        .input-field:focus {
+          outline: none;
+          border-color: var(--accent);
+          box-shadow: 0 0 0 3px rgba(var(--accent-rgb),0.1);
+          background: var(--surface);
+        }
+        .btn-google {
+          background: var(--card);
+          color: var(--text);
+          border: 1px solid var(--border);
+          transition: all 0.25s;
+        }
+        .btn-google:hover:not(:disabled) {
+          background: var(--card-hover);
+          box-shadow: 0 4px 20px rgba(var(--accent-rgb),0.12);
+          transform: translateY(-1px);
+        }
+        .btn-google:disabled { opacity: 0.5; cursor: not-allowed; }
       `}</style>
+
+      {/* Navbar */}
+      <LandingNavbar />
+
+      {/* Main content row — grows below the navbar */}
+      <div className="flex flex-1 min-h-0 pt-16">
 
       {/* ── LEFT PANEL ── */}
       <div className="hidden lg:flex lg:w-[52%] relative overflow-hidden items-center justify-center">
         {/* Deep background */}
-        <div className="absolute inset-0 bg-[#060710]" />
+        <div className="absolute inset-0 bg-surface" />
 
         {/* Particle canvas */}
         <div className="absolute inset-0">
@@ -878,7 +851,7 @@ export default function Signup() {
         <MorphOrbs />
 
         {/* Horizontal scan line */}
-        <div className="absolute inset-x-0 h-px bg-indigo-500/20 scan-effect top-0 pointer-events-none" />
+        <div className="absolute inset-x-0 h-px bg-accent/20 scan-effect top-0 pointer-events-none" />
 
         {/* Radar in corner */}
         <RadarSweep />
@@ -887,8 +860,8 @@ export default function Signup() {
         <div className="absolute inset-0 opacity-[0.025]"
           style={{
             backgroundImage: `
-              linear-gradient(rgba(99,102,241,1) 1px, transparent 1px),
-              linear-gradient(90deg, rgba(99,102,241,1) 1px, transparent 1px)
+              linear-gradient(rgba(var(--accent-rgb),1) 1px, transparent 1px),
+              linear-gradient(90deg, rgba(var(--accent-rgb),1) 1px, transparent 1px)
             `,
             backgroundSize: "40px 40px",
           }}
@@ -897,16 +870,16 @@ export default function Signup() {
         {/* Content */}
         <div ref={leftContentRef} className="relative z-10 px-14 max-w-[480px] w-full">
           {/* Brand */}
-          <div className="flex items-center gap-3 mb-12">
+          <div className="flex items-center gap-3 mb-10">
             <div className="relative">
-              <div className="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-500/30">
+              <div className="w-10 h-10 bg-accent rounded-xl flex items-center justify-center shadow-lg shadow-accent/30">
                 <Shield className="w-5 h-5 text-white" />
               </div>
-              <div className="absolute -inset-1 bg-indigo-500 rounded-xl opacity-20 pulse-ring" />
+              <div className="absolute -inset-1 bg-accent rounded-xl opacity-20 pulse-ring" />
             </div>
-            <span className="font-display text-xl font-bold">
-              <GlitchText text="Shield" className="text-white" />
-              <span className="text-indigo-400">Sentinel</span>
+            <span className="font-head text-xl font-bold">
+              <GlitchText text="Shield" className="text-text" />
+              <span className="text-accent">Sentinel</span>
             </span>
           </div>
 
@@ -925,11 +898,11 @@ export default function Signup() {
             >
               {step === 1 ? (
                 <>
-                  <h2 className="font-display text-4xl font-bold text-white mb-4 leading-tight">
+                  <h2 className="font-head text-4xl font-bold text-white mb-4 leading-tight">
                     Find vulnerabilities<br />
                     <span className="gradient-text">before attackers do.</span>
                   </h2>
-                  <p className="font-body text-slate-400 text-base leading-relaxed mb-8">
+                  <p className="text-muted text-base leading-relaxed mb-8">
                     Enterprise-grade security scanning, powered by AI. Get started in 30 seconds.
                   </p>
                   <div className="space-y-1">
@@ -945,31 +918,31 @@ export default function Signup() {
 
                   {/* Floating stat badges */}
                   <div className="mt-10 flex gap-3">
-                    <div className="float-badge glass-card rounded-xl px-4 py-3 border border-indigo-500/20">
-                      <div className="font-mono text-2xl font-bold text-indigo-400">99.9%</div>
-                      <div className="font-body text-xs text-slate-500 mt-0.5">Uptime SLA</div>
+                    <div className="float-badge glass-card rounded-xl px-4 py-3 border border-accent/20">
+                      <div className="font-mono text-2xl font-bold text-accent">99.9%</div>
+                      <div className="text-xs text-muted mt-0.5">Uptime SLA</div>
                     </div>
                     <div className="float-badge-delay glass-card rounded-xl px-4 py-3 border border-emerald-500/20">
-                      <div className="font-mono text-2xl font-bold text-emerald-400">12k+</div>
-                      <div className="font-body text-xs text-slate-500 mt-0.5">Threats blocked</div>
+                      <div className="font-mono text-2xl font-bold text-success">12k+</div>
+                      <div className="text-xs text-muted mt-0.5">Threats blocked</div>
                     </div>
                     <div className="float-badge glass-card rounded-xl px-4 py-3 border border-sky-500/20">
                       <div className="font-mono text-2xl font-bold text-sky-400">&lt;2ms</div>
-                      <div className="font-body text-xs text-slate-500 mt-0.5">Scan latency</div>
+                      <div className="text-xs text-muted mt-0.5">Scan latency</div>
                     </div>
                   </div>
                 </>
               ) : (
                 <>
-                  <h2 className="font-display text-4xl font-bold text-white mb-4 leading-tight">
+                  <h2 className="font-head text-4xl font-bold text-white mb-4 leading-tight">
                     One last step.<br />
                     <span className="gradient-text">Lock it down.</span>
                   </h2>
-                  <p className="font-body text-slate-400 text-base leading-relaxed mb-8">
+                  <p className="text-muted text-base leading-relaxed mb-8">
                     Your Google identity is verified. Set a strong password to protect your account.
                   </p>
                   <div className="glass-card rounded-2xl p-5 border border-white/[0.06]">
-                    <p className="font-mono text-[10px] text-indigo-400 uppercase tracking-widest mb-4">
+                    <p className="font-mono text-[10px] text-accent uppercase tracking-widest mb-4">
                       Password requirements
                     </p>
                     {[
@@ -981,13 +954,13 @@ export default function Signup() {
                       <div key={i} className="flex items-center gap-2.5 mb-2.5">
                         <div className={clsx(
                           "w-4 h-4 rounded-full border flex items-center justify-center transition-all duration-300",
-                          met ? "border-emerald-500/60 bg-emerald-500/20" : "border-slate-600 bg-transparent",
+                          met ? "border-success/60 bg-success/20" : "border-border-hover bg-transparent",
                         )}>
-                          {met && <CheckCircle className="w-2.5 h-2.5 text-emerald-400" />}
+                          {met && <CheckCircle className="w-2.5 h-2.5 text-success" />}
                         </div>
                         <span className={clsx(
-                          "font-body text-xs transition-colors duration-300",
-                          met ? "text-slate-300" : "text-slate-600",
+                          "text-xs transition-colors duration-300",
+                          met ? "text-text" : "text-dim",
                         )}>{req as string}</span>
                       </div>
                     ))}
@@ -998,39 +971,18 @@ export default function Signup() {
           </AnimatePresence>
         </div>
       </div>
-
       {/* ── RIGHT PANEL ── */}
-      <div className="flex-1 flex items-center justify-center px-5 py-10 sm:px-10 relative">
-        {/* Subtle bg */}
-        <div className="absolute inset-0 bg-[#09090f]" />
-        <div className="absolute inset-0 opacity-[0.03]"
+      <div className="flex-1 flex items-center justify-center px-5 py-8 sm:px-10 relative min-h-[calc(100vh-4rem)] lg:min-h-0">
+        <div className="absolute inset-0 bg-bg" />
+        <div className="absolute inset-0 opacity-[0.02]"
           style={{
-            backgroundImage: `radial-gradient(circle, #6366f1 1px, transparent 1px)`,
+            backgroundImage: `radial-gradient(circle, rgba(var(--accent-rgb),1) 1px, transparent 1px)`,
             backgroundSize: "28px 28px",
           }}
         />
         <div className="absolute top-0 left-0 right-0 h-px neon-line" />
 
         <div ref={rightPanelRef} className="relative z-10 w-full max-w-[420px]">
-
-          {/* Mobile brand */}
-          <div className="flex items-center gap-2.5 mb-8 lg:hidden">
-            <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
-              <Shield className="w-4 h-4 text-white" />
-            </div>
-            <span className="font-display font-bold text-lg">
-              <span className="text-white">Shield</span>
-              <span className="text-indigo-400">Sentinel</span>
-            </span>
-          </div>
-
-          {/* Back link */}
-          <Link to="/"
-            className="inline-flex items-center gap-1.5 font-body text-xs text-slate-600
-                       hover:text-slate-400 transition-colors mb-7 group">
-            <span className="group-hover:-translate-x-0.5 transition-transform">←</span>
-            Back to home
-          </Link>
 
           {/* Step indicator */}
           <div className="flex items-center gap-2 mb-8">
@@ -1043,23 +995,23 @@ export default function Signup() {
                     "w-7 h-7 rounded-full border-2 flex items-center justify-center",
                     "font-mono text-xs transition-all duration-300",
                     step >= s
-                      ? "border-indigo-500 bg-indigo-500/20 text-indigo-400"
-                      : "border-slate-700 text-slate-600",
+                      ? "border-accent bg-accent/20 text-accent"
+                      : "border-border text-dim",
                   )}
                 >
                   {step > s
-                    ? <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
+                    ? <CheckCircle className="w-3.5 h-3.5 text-success" />
                     : s}
                 </motion.div>
                 {s < 2 && (
                   <div className={clsx(
                     "h-px w-8 transition-colors duration-500",
-                    step > s ? "bg-indigo-500" : "bg-slate-800",
+                    step > s ? "bg-accent" : "bg-border",
                   )} />
                 )}
               </div>
             ))}
-            <span className="ml-2 font-mono text-[10px] text-slate-600 uppercase tracking-widest">
+            <span className="ml-2 font-mono text-[10px] text-muted uppercase tracking-widest">
               {step === 1 ? "Connect Google" : "Set password"}
             </span>
           </div>
@@ -1077,10 +1029,10 @@ export default function Signup() {
                     exit={{ opacity: 0, x: -24 }}
                     transition={{ duration: 0.35, ease: "easeOut" }}
                   >
-                    <h1 className="font-display text-[1.65rem] font-bold text-white mb-1 leading-tight">
+                    <h1 className="font-head text-[1.65rem] font-bold text-text mb-1 leading-tight">
                       Create your account
                     </h1>
-                    <p className="font-body text-slate-500 text-sm mb-8">
+                    <p className="text-muted text-sm mb-8">
                       Connect Google to verify your email instantly
                     </p>
 
@@ -1092,7 +1044,7 @@ export default function Signup() {
                           exit={{ opacity: 0, height: 0 }}
                           className="flex items-center gap-2.5 p-3.5 bg-red-500/10
                                      border border-red-500/25 rounded-xl text-red-400
-                                     font-body text-sm mb-5"
+                                     text-sm mb-5"
                         >
                           <AlertCircle className="w-4 h-4 flex-shrink-0" />
                           {error}
@@ -1126,7 +1078,7 @@ export default function Signup() {
                     {/* Divider */}
                     <div className="flex items-center gap-3 my-6">
                       <div className="flex-1 h-px bg-white/[0.05]" />
-                      <span className="font-mono text-[10px] text-slate-700 uppercase tracking-widest">
+                      <span className="font-mono text-[10px] text-dim uppercase tracking-widest">
                         secured by
                       </span>
                       <div className="flex-1 h-px bg-white/[0.05]" />
@@ -1136,22 +1088,22 @@ export default function Signup() {
                     <div className="flex gap-2 justify-center mb-6">
                       {["OAuth 2.0", "256-bit AES", "SOC 2"].map(badge => (
                         <span key={badge}
-                          className="font-mono text-[9px] text-slate-600 border border-slate-800
+                          className="font-mono text-[9px] text-dim border border-border
                                      rounded-full px-2.5 py-1 uppercase tracking-wider">
                           {badge}
                         </span>
                       ))}
                     </div>
 
-                    <div className="rounded-xl bg-indigo-500/5 border border-indigo-500/10 p-4">
-                      <p className="font-body text-xs text-slate-600 text-center leading-relaxed">
+                    <div className="rounded-xl bg-accent/5 border border-accent/10 p-4">
+                      <p className="text-xs text-dim text-center leading-relaxed">
                         Google is required to verify your email. We never post to your Google account or share your data.
                       </p>
                     </div>
 
-                    <p className="font-body text-center text-sm text-slate-600 mt-6">
+                    <p className="text-center text-sm text-dim mt-6">
                       Already have an account?{" "}
-                      <Link to="/login" className="text-indigo-400 hover:text-indigo-300
+                      <Link to="/login" className="text-accent hover:text-accent/80
                                                    transition-colors font-medium">
                         Sign in
                       </Link>
@@ -1167,37 +1119,37 @@ export default function Signup() {
                     exit={{ opacity: 0, x: -24 }}
                     transition={{ duration: 0.35, ease: "easeOut" }}
                   >
-                    <h1 className="font-display text-[1.65rem] font-bold text-white mb-1 leading-tight">
+                    <h1 className="font-head text-[1.65rem] font-bold text-white mb-1 leading-tight">
                       Welcome, {googleData.full_name.split(" ")[0]}!
                     </h1>
-                    <p className="font-body text-slate-500 text-sm mb-6">
+                    <p className="text-muted text-sm mb-6">
                       Set a strong master password
                     </p>
 
                     {/* User identity card */}
                     <div className="flex items-center gap-3 p-4 rounded-xl mb-6
-                                    bg-emerald-500/5 border border-emerald-500/15">
+                                    bg-success/5 border border-success/15">
                       <div className="relative flex-shrink-0">
                         <SafeAvatar
                           src={googleData.avatar_url}
                           alt={googleData.full_name}
                           name={googleData.full_name}
                           sizeClassName="w-10 h-10"
-                          imgClassName="ring-2 ring-emerald-500/30"
-                          fallbackClassName="font-display font-bold text-indigo-400"
+                          imgClassName="ring-2 ring-success/30"
+                          fallbackClassName="font-head font-bold text-accent"
                         />
                         <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5
-                                        bg-emerald-500 rounded-full border-2 border-[#09090f]" />
+                                        bg-success rounded-full border-2 border-[#09090f]" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-body text-sm font-medium text-white truncate">
+                        <p className="text-sm font-medium text-white truncate">
                           {googleData.full_name}
                         </p>
-                        <p className="font-body text-xs text-slate-500 truncate">
+                        <p className="text-xs text-muted truncate">
                           {googleData.email}
                         </p>
                       </div>
-                      <div className="flex items-center gap-1 text-emerald-400 flex-shrink-0">
+                      <div className="flex items-center gap-1 text-success flex-shrink-0">
                         <CheckCircle className="w-3.5 h-3.5" />
                         <span className="font-mono text-[10px] uppercase tracking-wide">Verified</span>
                       </div>
@@ -1211,7 +1163,7 @@ export default function Signup() {
                           exit={{ opacity: 0, height: 0 }}
                           className="flex items-center gap-2.5 p-3.5 bg-red-500/10
                                      border border-red-500/25 rounded-xl text-red-400
-                                     font-body text-sm mb-4"
+                                     text-sm mb-4"
                         >
                           <AlertCircle className="w-4 h-4 flex-shrink-0" />
                           {error}
@@ -1222,12 +1174,12 @@ export default function Signup() {
                     <form onSubmit={handleCompleteSignup} className="space-y-4">
                       {/* Password */}
                       <div>
-                        <label className="block font-mono text-[10px] text-slate-500
+                        <label className="block font-mono text-[10px] text-muted
                                           uppercase tracking-widest mb-2">
                           Master password
                         </label>
                         <div className="relative">
-                          <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-600 pointer-events-none" />
+                          <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-dim pointer-events-none" />
                           <input
                             type={showPassword ? "text" : "password"}
                             value={password}
@@ -1237,7 +1189,7 @@ export default function Signup() {
                           />
                           <button type="button" onClick={() => setShowPassword(v => !v)}
                             className="absolute right-3.5 top-1/2 -translate-y-1/2
-                                       text-slate-600 hover:text-slate-400 transition-colors">
+                                       text-dim hover:text-muted transition-colors">
                             {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                           </button>
                         </div>
@@ -1273,12 +1225,12 @@ export default function Signup() {
 
                       {/* Confirm password */}
                       <div>
-                        <label className="block font-mono text-[10px] text-slate-500
+                        <label className="block font-mono text-[10px] text-muted
                                           uppercase tracking-widest mb-2">
                           Confirm password
                         </label>
                         <div className="relative">
-                          <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-600 pointer-events-none" />
+                          <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-dim pointer-events-none" />
                           <input
                             type={showConfirm ? "text" : "password"}
                             value={confirmPassword}
@@ -1288,14 +1240,14 @@ export default function Signup() {
                               "input-field w-full rounded-xl pl-10 pr-11 py-3.5 text-sm",
                               confirmPassword.length > 0
                                 ? passwordsMatch
-                                  ? "!border-emerald-500/40 focus:!border-emerald-500 focus:!shadow-[0_0_0_3px_rgba(52,211,153,0.1)]"
+                                  ? "!border-success/40 focus:!border-success focus:!shadow-[0_0_0_3px_rgba(16,185,129,0.1)]"
                                   : "!border-red-500/40 focus:!border-red-500 focus:!shadow-[0_0_0_3px_rgba(248,113,113,0.1)]"
                                 : "",
                             )}
                           />
                           <button type="button" onClick={() => setShowConfirm(v => !v)}
                             className="absolute right-3.5 top-1/2 -translate-y-1/2
-                                       text-slate-600 hover:text-slate-400 transition-colors">
+                                       text-dim hover:text-muted transition-colors">
                             {showConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                           </button>
                         </div>
@@ -1305,8 +1257,8 @@ export default function Signup() {
                               initial={{ opacity: 0 }}
                               animate={{ opacity: 1 }}
                               className={clsx(
-                                "font-body text-xs mt-1.5 flex items-center gap-1.5",
-                                passwordsMatch ? "text-emerald-400" : "text-red-400",
+                                "text-xs mt-1.5 flex items-center gap-1.5",
+                                passwordsMatch ? "text-success" : "text-red-400",
                               )}
                             >
                               {passwordsMatch
@@ -1326,12 +1278,12 @@ export default function Signup() {
                         whileTap={!loading && passwordsMatch && strength.score >= 2
                           ? { scale: 0.99 } : {}}
                         className={clsx(
-                          "w-full py-3.5 px-5 rounded-xl font-body font-semibold text-sm",
+                          "w-full py-3.5 px-5 rounded-xl font-semibold text-sm",
                           "flex items-center justify-center gap-2 transition-all duration-300 mt-2",
                           !passwordsMatch || strength.score < 2
-                            ? "bg-slate-800 text-slate-600 cursor-not-allowed"
-                            : "bg-indigo-600 hover:bg-indigo-500 text-white",
-                          "shadow-lg shadow-indigo-500/20",
+                            ? "bg-slate-800 text-dim cursor-not-allowed"
+                            : "bg-accent hover:bg-accent/90 text-white",
+                          "shadow-lg shadow-accent/20",
                         )}
                       >
                         {loading ? (
@@ -1346,13 +1298,13 @@ export default function Signup() {
                       </motion.button>
                     </form>
 
-                    <p className="font-body text-center text-[11px] text-slate-700 mt-5 leading-relaxed">
+                    <p className="text-center text-[11px] text-dim mt-5 leading-relaxed">
                       By creating an account you agree to our{" "}
-                      <span className="text-slate-500 hover:text-slate-400 cursor-pointer transition-colors">
+                      <span className="text-muted hover:text-muted cursor-pointer transition-colors">
                         Terms of Service
                       </span>{" "}
                       and{" "}
-                      <span className="text-slate-500 hover:text-slate-400 cursor-pointer transition-colors">
+                      <span className="text-muted hover:text-muted cursor-pointer transition-colors">
                         Privacy Policy
                       </span>
                     </p>
@@ -1365,12 +1317,14 @@ export default function Signup() {
           {/* Bottom decoration */}
           <div className="mt-6 flex items-center justify-center gap-4">
             {["SSL Secured", "GDPR Compliant", "No spam ever"].map(t => (
-              <span key={t} className="font-mono text-[9px] text-slate-800 uppercase tracking-wider">
+              <span key={t} className="font-mono text-[9px] text-dim uppercase tracking-wider">
                 {t}
               </span>
             ))}
           </div>
         </div>
+      </div>
+      {/* end flex row */}
       </div>
     </div>
   );
