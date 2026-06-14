@@ -19,7 +19,7 @@ function WordReveal({
 }) {
   const words = text.split(" ");
   return (
-    <span className={className} aria-label={text} style={{ display: "inline-flex", flexWrap: "wrap", gap: "0.25em" }}>
+    <span className={className} aria-label={text} style={{ display: "inline-flex", flexWrap: "wrap", gap: "0.25em", justifyContent: "center" }}>
       {words.map((word, i) => (
         <span
           key={i}
@@ -185,14 +185,14 @@ export function Hero({ isLoggedIn }: { isLoggedIn: boolean }) {
 
   return (
     <motion.section
-      className="relative min-h-screen flex items-center justify-center pt-24 pb-16 overflow-hidden bg-bg"
+      className="relative min-h-screen flex items-center justify-center pt-12 pb-16 sm:pt-24 overflow-hidden bg-bg"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.6 }}
     >
       <div className="absolute inset-0 bg-grid-pattern opacity-[0.05]" />
 
-      <div className="relative z-10 text-center px-4 max-w-7xl mx-auto">
+      <div className="relative z-10 text-center px-4 max-w-7xl mx-auto -mt-20 sm:mt-0">
 
         {/* Badge with scan sweep */}
         <BadgeSweep>
@@ -204,7 +204,7 @@ export function Hero({ isLoggedIn }: { isLoggedIn: boolean }) {
 
         {/* ── "Find & Fix" — word clip-up reveal ── */}
         <div className="mb-2">
-          <h1 className="text-6xl sm:text-8xl lg:text-[10rem] font-head font-900 text-text leading-[0.85] tracking-tighter">
+          <h1 className="text-[clamp(3.5rem,15vw,10rem)] font-head font-900 text-text leading-[0.95] tracking-tighter px-4 py-2">
             <WordReveal
               text="Find & Fix"
               delayStart={0.3}
@@ -215,7 +215,7 @@ export function Hero({ isLoggedIn }: { isLoggedIn: boolean }) {
 
         {/* ── "Automatically." — cycling blur-morph ── */}
         <div className="mb-6" style={{ overflow: "hidden" }}>
-          <h1 className="text-6xl sm:text-8xl lg:text-[10rem] font-head font-900 text-accent leading-[0.85] tracking-tighter">
+          <h1 className="text-[clamp(2.75rem,12.5vw,10rem)] font-head font-900 text-accent leading-[0.95] tracking-tighter px-4 py-2">
             <CyclingWord />
           </h1>
         </div>
@@ -223,7 +223,7 @@ export function Hero({ isLoggedIn }: { isLoggedIn: boolean }) {
         {/* ── Paragraph — word stagger ── */}
         <ParagraphReveal
           text="ShieldSentinel blends offensive security research with AI analysis to provide real-time vulnerability detection and production-ready remediation."
-          className="text-xl sm:text-2xl lg:text-3xl text-muted max-w-2xl mx-auto mb-8 leading-relaxed font-medium px-4"
+          className="text-base sm:text-xl lg:text-2xl text-muted max-w-2xl mx-auto mb-8 leading-relaxed font-medium px-4"
           delayStart={1.6}
         />
 
@@ -236,7 +236,7 @@ export function Hero({ isLoggedIn }: { isLoggedIn: boolean }) {
         >
           <button 
             onClick={() => navigate(isLoggedIn ? "/dashboard" : "/signup")}
-            className="relative flex items-center gap-1 bg-accent px-12 py-5 border-4 border-accent text-xl rounded-2xl font-bold text-white cursor-pointer overflow-hidden transition-all duration-500 ease-custom hover:text-accent hover:rounded-[2rem] group"
+            className="relative flex items-center gap-1 bg-accent pl-8 pr-12 py-4 sm:px-12 sm:py-5 border-4 border-accent text-lg sm:text-xl rounded-2xl font-bold text-white cursor-pointer overflow-hidden transition-all duration-500 ease-custom hover:text-accent hover:rounded-[2rem] group"
           >
             {/* Left arrow that slides in */}
             <svg viewBox="0 0 24 24" className="absolute w-7 fill-white z-[9] transition-all duration-500 ease-custom -left-1/4 group-hover:left-5 group-hover:fill-accent" xmlns="http://www.w3.org/2000/svg">

@@ -143,10 +143,17 @@ function NoiseTexture() {
 function SplitChars({ text, className = "" }: { text: string; className?: string }) {
   return (
     <span className={className} aria-label={text}>
-      {text.split("").map((c, i) => (
-        <span key={i} className="char" style={{ display: c === " " ? "inline" : "inline-block", willChange:"transform,opacity" }}>
-          {c === " " ? "\u00a0" : c}
-        </span>
+      {text.split(" ").map((word, wordIdx) => (
+        <React.Fragment key={wordIdx}>
+          <span style={{ display: "inline-block", whiteSpace: "nowrap" }}>
+            {word.split("").map((c, i) => (
+              <span key={i} className="char" style={{ display: "inline-block", willChange: "transform,opacity" }}>
+                {c}
+              </span>
+            ))}
+          </span>
+          {wordIdx < text.split(" ").length - 1 && " "}
+        </React.Fragment>
       ))}
     </span>
   );
@@ -354,10 +361,11 @@ export default function Products() {
         duration: 1.05, stagger: { each: 0.022, from: "random" }, ease: "expo.out", delay: 0.5,
       });
 
+      const isMobile = window.innerWidth < 860;
       gsap.from(tagRef.current, { opacity: 0, y: 24, duration: 0.85, ease: "power3.out", delay: 1.65, force3D: true });
       gsap.from(".hero-btn",   { opacity: 0, y: 28, stagger: 0.11, duration: 0.65, ease: "back.out(1.4)", delay: 2.0, force3D: true });
       gsap.from(".hero-badge", { opacity: 0, scale: 0.65, stagger: 0.06, duration: 0.45, ease: "back.out(2)", delay: 1.45, force3D: true });
-      gsap.from(".hero-cli",   { opacity: 0, x: 55, duration: 0.95, ease: "expo.out", delay: 1.85, force3D: true });
+      gsap.from(".hero-cli",   { opacity: 0, x: isMobile ? 0 : 55, y: isMobile ? 35 : 0, duration: 0.95, ease: "expo.out", delay: 1.85, force3D: true });
       gsap.from(".scroll-arrow", { opacity: 0, delay: 2.9, duration: 0.55, force3D: true });
 
       // ── PREREQS ───────────────────────────────────────────────────────────
@@ -556,15 +564,13 @@ export default function Products() {
   return (
     <>
       <style>{`
-        *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
         :root{
           --font:'JetBrains Mono','Courier New',monospace;
         }
-        html{scroll-behavior:auto;-webkit-font-smoothing:antialiased}
-        body{background:var(--bg);color:var(--text);font-family:var(--font);overflow-x:hidden}
-        ::selection{background:var(--accent);color:#fff}
-        ::-webkit-scrollbar{width:3px}
-        ::-webkit-scrollbar-thumb{background:var(--accent)}
+        .cli-page-wrapper{background:var(--bg);color:var(--text);font-family:var(--font);overflow-x:hidden;width:100%;min-height:100vh;}
+        .cli-page-wrapper ::selection{background:var(--accent);color:#fff}
+        .cli-page-wrapper ::-webkit-scrollbar{width:3px}
+        .cli-page-wrapper ::-webkit-scrollbar-thumb{background:var(--accent)}
 
         @keyframes blink    {0%,100%{opacity:1}50%{opacity:0}}
         @keyframes float    {0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
@@ -624,7 +630,7 @@ export default function Products() {
         .ticker-dot{color:var(--accent);margin-right:.45rem;font-size:.48rem}
 
         /* SECTIONS */
-        section{position:relative;z-index:1;padding:7rem clamp(1.4rem,6vw,6rem)}
+        .cli-page-wrapper section{position:relative;z-index:1;padding:7rem clamp(1.4rem,6vw,6rem)}
         .eyebrow{font-size:.63rem;letter-spacing:.34em;text-transform:uppercase;color:var(--accent);opacity:.65;margin-bottom:.75rem}
         .sec-title{font-size:clamp(1.9rem,4.5vw,3.7rem);font-weight:900;line-height:1.05;color:var(--text);margin-bottom:3rem;}
         .sec-title span{color:var(--accent)}
@@ -810,11 +816,6 @@ export default function Products() {
         .cta-btn:hover{background:var(--text);color:var(--bg);box-shadow:0 0 38px var(--accent-glow);transform:scale(1.05)}
         .warn{margin-top:2rem;font-size:.65rem;color:var(--warning);letter-spacing:.1em;position:relative;z-index:1}
 
-        /* FOOTER */
-        footer{position:relative;z-index:1;padding:1.6rem clamp(1.4rem,6vw,6rem);border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.9rem;font-size:.65rem;color:var(--muted);letter-spacing:.07em}
-        footer a{color:var(--muted);text-decoration:none;transition:color .18s}
-        footer a:hover{color:var(--accent)}
-        .foot-r{display:flex;gap:1.4rem}
       `}</style>
 
       {/* Fixed layers */}
@@ -824,7 +825,7 @@ export default function Products() {
 
 
 
-      <div ref={wrapRef}>
+      <div className="cli-page-wrapper" ref={wrapRef}>
 
         {/* ── HERO ──────────────────────────────────────────────────────────── */}
         <section className="hero" id="hero">
@@ -964,7 +965,7 @@ export default function Products() {
         <div className="divider" />
 
         {/* ── DOCKER ────────────────────────────────────────────────────────── */}
-        <section ref={dockerRef} id="docker">
+        <section ref={dockerRef} id="docker" className="overflow-hidden">
           <div className="eyebrow par-label">Deployment / Zero Setup</div>
           <h2 className="sec-title docker-title">
             <SplitChars text="Docker" />{" — "}<span><SplitChars text="Batteries Included" /></span>

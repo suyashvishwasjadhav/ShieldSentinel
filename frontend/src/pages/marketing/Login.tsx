@@ -3,6 +3,8 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { motion, AnimatePresence, useMotionValue, useSpring } from "framer-motion";
 import { useGoogleLogin } from "@react-oauth/google";
 import { gsap } from "gsap";
+import { MotionPathPlugin } from "gsap/MotionPathPlugin";
+gsap.registerPlugin(MotionPathPlugin);
 import { Shield, Eye, EyeOff, Mail, Lock, AlertCircle, ArrowRight, WifiOff } from "lucide-react";
 import { authApi } from "../../lib/api";
 import { useAuth } from "../../contexts/AuthContext";
@@ -470,15 +472,14 @@ export default function Login() {
     if (!formRef.current) return;
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
-      tl.from(".login-back",       { x: -24, opacity: 0, duration: 0.5 }, 0.2)
-        .from(".login-eyebrow",    { y: 16, opacity: 0, duration: 0.5 }, 0.35)
-        .from(".login-title",      { y: 40, opacity: 0, skewX: -4, duration: 0.8 }, 0.45)
-        .from(".login-subtitle",   { y: 24, opacity: 0, duration: 0.55 }, 0.6)
-        .from(".login-google-btn", { y: 20, opacity: 0, scale: 0.96, duration: 0.55 }, 0.72)
-        .from(".login-divider",    { scaleX: 0, opacity: 0, duration: 0.45 }, 0.86)
-        .from(".login-field",      { y: 22, opacity: 0, stagger: 0.1, duration: 0.55 }, 0.94)
-        .from(".login-submit",     { y: 18, opacity: 0, scale: 0.96, duration: 0.5 }, 1.2)
-        .from(".login-footer",     { y: 12, opacity: 0, duration: 0.4 }, 1.35);
+      tl.from(".login-eyebrow",    { y: 16, opacity: 0, duration: 0.5 }, 0.2)
+        .from(".login-title",      { y: 40, opacity: 0, skewX: -4, duration: 0.8 }, 0.3)
+        .from(".login-subtitle",   { y: 24, opacity: 0, duration: 0.55 }, 0.45)
+        .from(".login-google-btn", { y: 20, opacity: 0, scale: 0.96, duration: 0.55 }, 0.57)
+        .from(".login-divider",    { scaleX: 0, opacity: 0, duration: 0.45 }, 0.71)
+        .from(".login-field",      { y: 22, opacity: 0, stagger: 0.1, duration: 0.55 }, 0.79)
+        .from(".login-submit",     { y: 18, opacity: 0, scale: 0.96, duration: 0.5 }, 1.05)
+        .from(".login-footer",     { y: 12, opacity: 0, duration: 0.4 }, 1.2);
     }, formRef);
     return () => ctx.revert();
   }, []);

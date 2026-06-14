@@ -145,15 +145,10 @@ function WaveText({
       {text.split("").map((char, i) => (
         <motion.span
           key={i}
-          className="inline-block"
-          animate={
-            hovered
-              ? {
-                y: [0, -5, 0],
-                color: activeColor && i % 3 === 0 ? ["inherit", "var(--accent)", "inherit"] : "inherit",
-              }
-              : { y: 0 }
-          }
+          className={`inline-block transition-colors duration-200 ${
+            activeColor && hovered && i % 3 === 0 ? "text-accent" : ""
+          }`}
+          animate={hovered ? { y: [0, -5, 0] } : { y: 0 }}
           transition={{ delay: i * 0.032, duration: 0.38, ease: "easeInOut" }}
           style={{ whiteSpace: char === " " ? "pre" : undefined }}
         >
@@ -514,19 +509,10 @@ export function LandingNavbar({
       }}
       className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-500 border-b ${glass}`}
     >
-      <div className="max-w-7xl mx-auto px-6 flex items-center justify-between py-2.5">
+      <div className="max-w-7xl mx-auto px-6 flex items-center justify-between flex-nowrap py-2.5">
 
         {/* ── Logo ── */}
-        <motion.div
-          variants={{
-            hidden: { x: -40, opacity: 0 },
-            visible: {
-              x: 0,
-              opacity: 1,
-              transition: { type: "spring", stiffness: 200, damping: 22 },
-            },
-          }}
-        >
+        <div className="shrink-0">
           <Link
             to="/"
             className="block"
@@ -534,7 +520,7 @@ export function LandingNavbar({
           >
             <AnimatedLogo />
           </Link>
-        </motion.div>
+        </div>
 
         {/* ── Desktop ── */}
         <motion.div
@@ -602,20 +588,12 @@ export function LandingNavbar({
         </motion.div>
 
         {/* ── Mobile Toggle ── */}
-        <motion.div
-          variants={{
-            hidden: { x: -30, opacity: 0 },
-            visible: {
-              x: 0,
-              opacity: 1,
-              transition: { type: "spring", stiffness: 200, damping: 22 },
-            },
-          }}
-        >
+        <div className="lg:hidden shrink-0 flex items-center gap-3">
+          <ThemeToggle />
           <motion.button
             whileTap={{ scale: 0.88 }}
             onClick={() => setIsMenuOpen((v) => !v)}
-            className="lg:hidden p-2 text-muted hover:text-text rounded-lg hover:bg-white/5 transition-colors"
+            className="p-2 text-muted hover:text-text rounded-lg hover:bg-white/5 transition-colors"
           >
             <AnimatePresence mode="wait" initial={false}>
               <motion.span
@@ -630,7 +608,7 @@ export function LandingNavbar({
               </motion.span>
             </AnimatePresence>
           </motion.button>
-        </motion.div>
+        </div>
       </div>
 
       {/* ── Mobile Menu ── */}
