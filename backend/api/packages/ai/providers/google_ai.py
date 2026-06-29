@@ -100,6 +100,7 @@ class GoogleAIProvider(BaseProvider):
                     max_output_tokens=max_tokens,
                     temperature=temperature,
                 ),
+                request_options={"timeout": 30.0}
             )
             return response.text
         except Exception as e:

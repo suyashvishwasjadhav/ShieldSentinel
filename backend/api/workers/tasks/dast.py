@@ -22,9 +22,24 @@ from urllib.parse import urlparse, urljoin
 logger = logging.getLogger(__name__)
 
 
+class ScanCancelledException(Exception):
+    pass
+
+
 def _emit(scan_id, msg, pct, db,
           tool=None, et="progress",
           target_url=None, result=None):
+    # Check if scan was cancelled to stop the worker loop early
+    try:
+        db.expire_all()
+        scan = db.query(Scan).filter(Scan.id == uuid.UUID(scan_id)).first()
+        if scan and (scan.status == "failed" or scan.current_phase == "Cancelled by User" or scan.error_message == "Scan was manually cancelled"):
+            raise ScanCancelledException("Scan was manually cancelled")
+    except ScanCancelledException:
+        raise
+    except Exception as e:
+        logger.warning(f"Error checking scan cancellation status: {e}")
+
     ws_emit(scan_id, msg, pct,
             tool=tool, event_type=et,
             target_url=target_url, result=result)
@@ -1009,6 +1024,9 @@ def run_url_scan(
             100, et="info"
         )
 
+    except ScanCancelledException:
+        logger.info(f"DAST task {scan_id} stopped cleanly due to user cancellation.")
+        return
     except Exception as e:
         logger.error(
             f"DAST {scan_id} failed: {e}",
