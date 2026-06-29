@@ -243,6 +243,7 @@ export default function ScanResult() {
   const wsRef = useRef<WebSocket | null>(null);
   const pollRef = useRef<ReturnType<typeof setInterval>>();
   const lastFindingsCount = useRef<number>(0);
+  const finalActionTriggered = useRef(false);
 
   // Audio for scan complete
   const playCompleteSound = () => {
@@ -283,6 +284,7 @@ export default function ScanResult() {
 
       if (data.status === "complete" ||
         data.status === "failed") {
+        finalActionTriggered.current = true;
         const { data: fd } = await api.get(
           `/scans/${scanId}/findings`
         );
@@ -428,8 +430,8 @@ export default function ScanResult() {
           } : prev);
         }
 
-        if (data.type === "complete" ||
-          data.type === "error") {
+        if ((data.type === "complete" || data.type === "error") && !finalActionTriggered.current) {
+          finalActionTriggered.current = true;
           if (data.type === "complete") {
             playCompleteSound();
             pushNotification({
@@ -544,6 +546,7 @@ export default function ScanResult() {
     if (!window.confirm(`Initiate ${vLabel} ${rescanMode} scan on ${scan?.target}?`)) return;
 
     setRescanLoading(true);
+    finalActionTriggered.current = false;
     try {
       await api.post(`/scans/${scanId}/rescan`, {
         selected_attacks: rescanMode === "custom" ? selectedRescanAttacks : [],
