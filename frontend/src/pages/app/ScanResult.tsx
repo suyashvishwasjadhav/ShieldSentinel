@@ -285,13 +285,15 @@ export default function ScanResult() {
       );
       setScan(data);
 
+      // Always fetch findings (even mid-scan) to compute real-time severity counts
+      const { data: fd } = await api.get(
+        `/scans/${scanId}/findings`
+      );
+      setFindings(fd.findings || []);
+
       if (data.status === "complete" ||
         data.status === "failed") {
         finalActionTriggered.current = true;
-        const { data: fd } = await api.get(
-          `/scans/${scanId}/findings`
-        );
-        setFindings(fd.findings || []);
         clearInterval(pollRef.current);
         wsRef.current?.close();
       }
@@ -647,14 +649,27 @@ export default function ScanResult() {
     defended: 0, not_tested: 0,
   };
 
-  // During a live scan, use accumulated WS counts (they update instantly).
-  // Once scan is complete, prefer the authoritative backend summary.
+  // Compute live severity counts from the findings array (updated on every fetchScan call)
+  // This is guaranteed accurate even mid-scan since findings are fetched every WS event
+  const findingsCounts = findings.reduce(
+    (acc, f) => {
+      const sev = f.severity?.toLowerCase();
+      if (sev === "critical") acc.critical++;
+      else if (sev === "high") acc.high++;
+      else if (sev === "medium") acc.medium++;
+      else if (sev === "low") acc.low++;
+      return acc;
+    },
+    { critical: 0, high: 0, medium: 0, low: 0 }
+  );
+
   const summary = {
     ...backendSummary,
-    critical: isRunning ? Math.max(backendSummary.critical, liveCounts.critical) : backendSummary.critical,
-    high:     isRunning ? Math.max(backendSummary.high,     liveCounts.high)     : backendSummary.high,
-    medium:   isRunning ? Math.max(backendSummary.medium,   liveCounts.medium)   : backendSummary.medium,
-    low:      isRunning ? Math.max(backendSummary.low,      liveCounts.low)      : backendSummary.low,
+    // Use findings-derived counts when running (they update per-event), backend summary when done
+    critical: isRunning ? Math.max(backendSummary.critical, findingsCounts.critical, liveCounts.critical) : backendSummary.critical,
+    high:     isRunning ? Math.max(backendSummary.high,     findingsCounts.high,     liveCounts.high)     : backendSummary.high,
+    medium:   isRunning ? Math.max(backendSummary.medium,   findingsCounts.medium,   liveCounts.medium)   : backendSummary.medium,
+    low:      isRunning ? Math.max(backendSummary.low,      findingsCounts.low,      liveCounts.low)      : backendSummary.low,
   };
 
   if (loading) {
@@ -685,13 +700,6 @@ export default function ScanResult() {
             <p className="text-muted mb-8 leading-relaxed">
               We couldn't find the scan you're looking for. It may have been deleted, or you might not have permission to view it.
             </p>
-            <button
-              onClick={() => navigate("/dashboard")}
-              className="px-6 py-2.5 bg-accent text-white rounded-xl font-medium hover:bg-accent/90 transition-all flex items-center gap-2 mx-auto"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Back to Dashboard
-            </button>
           </div>
         </main>
       </div>
@@ -745,16 +753,8 @@ export default function ScanResult() {
           animate={{ opacity: 1, y: 0 }}
           className="mb-4 sm:mb-8 pt-3 sm:pt-4"
         >
-          {/* Top row: back + actions */}
-          <div className="flex items-center justify-between gap-2 mb-2">
-            <button
-              onClick={() => navigate("/dashboard")}
-              className="flex items-center gap-1 text-xs text-muted hover:text-text transition-colors flex-shrink-0"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Dashboard</span>
-            </button>
-
+          {/* Top row: actions only */}
+          <div className="flex items-center justify-end gap-2 mb-2">
             <div className="flex items-center gap-2">
               {wsConnected ? (
                 <span className="flex items-center gap-1 text-[10px] text-success">
