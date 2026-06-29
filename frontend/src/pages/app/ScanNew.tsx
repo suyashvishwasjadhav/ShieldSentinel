@@ -371,7 +371,7 @@ export default function ScanNew() {
                                    font-medium">
                     {t.label}
                   </span>
-                  <span className="block text-xs
+                  <span className="hidden sm:block text-xs
                                    text-dim mt-0.5">
                     {t.subtitle}
                   </span>
