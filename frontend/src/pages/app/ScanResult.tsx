@@ -29,6 +29,7 @@ import {
 import { clsx } from "clsx";
 import toast from "react-hot-toast";
 import { pushNotification } from "../../components/post_login/NotificationBell";
+import ShieldLoader from "../../components/shared/ShieldLoader";
 
 const VulnHeatmap = lazy(() =>
   import("../../components/post_login/VulnHeatmap")
@@ -37,7 +38,7 @@ const VulnHeatmap = lazy(() =>
 
 const TabFallback = () => (
   <div className="flex items-center justify-center h-40">
-    <div className="w-6 h-6 border-2 border-accent border-t-transparent rounded-full animate-spin" />
+    <ShieldLoader size="md" />
   </div>
 );
 
@@ -1910,7 +1911,7 @@ export default function ScanResult() {
                       )}
                     >
                       {rescanLoading ? (
-                        <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        <ShieldLoader size="xs" />
                       ) : (
                         <Layers className="w-5 h-5" />
                       )}

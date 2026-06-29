@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, CheckCircle, XCircle } from "lucide-react";
 import { api } from "../../lib/api";
 import { clsx } from "clsx";
+import ShieldLoader from "../shared/ShieldLoader";
 
 interface OWASPItem {
   code:                string;
@@ -237,12 +238,8 @@ export function ComplianceTab({
 
   if (loading) {
     return (
-      <div className="flex items-center
-                      justify-center h-40">
-        <div className="w-6 h-6 border-2
-                        border-accent
-                        border-t-transparent
-                        rounded-full animate-spin" />
+      <div className="flex items-center justify-center h-40">
+        <ShieldLoader size="sm" />
       </div>
     );
   }

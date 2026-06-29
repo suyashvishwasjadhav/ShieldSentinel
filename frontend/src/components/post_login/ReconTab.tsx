@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { clsx } from "clsx";
 import { api } from "../../lib/api";
+import ShieldLoader from "../shared/ShieldLoader";
 
 interface ReconData {
   target: string;
@@ -214,7 +215,7 @@ export function ReconTab({
   if (loading) {
     return (
       <div className="flex items-center justify-center h-40">
-        <div className="w-6 h-6 border-2 border-accent border-t-transparent rounded-full animate-spin" />
+        <ShieldLoader size="sm" />
       </div>
     );
   }
@@ -410,7 +411,7 @@ export function ReconTab({
               >
                 {subLoading ? (
                   <>
-                    <div className="w-4 h-4 border-2 border-accent border-t-transparent rounded-full animate-spin" />
+                    <ShieldLoader size="xs" />
                     Scanning...
                   </>
                 ) : (

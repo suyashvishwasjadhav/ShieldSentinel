@@ -6,6 +6,7 @@ import { ErrorBoundary } from "./components/shared/ErrorBoundary";
 import { useAuth } from "./contexts/AuthContext";
 import { LandingNavbar } from "./components/pre_login/LandingNavbar";
 import ScrollToTop from "./components/shared/ScrollToTop";
+import ShieldLoader from "./components/shared/ShieldLoader";
 
 // Lazy pages – Marketing
 const Home         = lazy(() => import("./pages/marketing/Home"));
@@ -30,10 +31,7 @@ const IDEView      = lazy(() => import("./pages/app/IDEView"));
 
 const PageLoader = () => (
   <div className="min-h-screen bg-[#050508] flex items-center justify-center">
-    <div className="flex flex-col items-center gap-4">
-      <div className="w-12 h-12 border-2 border-[#6366f1] border-t-transparent rounded-full animate-spin" />
-      <p className="text-[#8b8ba8] text-sm font-medium animate-pulse">Loading ShieldSentinel...</p>
-    </div>
+    <ShieldLoader size="xl" showLabel label="Loading ShieldSentinel…" />
   </div>
 );
 

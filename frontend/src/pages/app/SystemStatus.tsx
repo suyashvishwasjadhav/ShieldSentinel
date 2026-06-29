@@ -6,6 +6,7 @@ import { api } from "../../lib/api";
 import { clsx } from "clsx";
 import toast from "react-hot-toast";
 import { Zap, Power, ShieldAlert } from "lucide-react";
+import ShieldLoader from "../../components/shared/ShieldLoader";
 
 interface ServiceStatus {
   name: string;
@@ -113,7 +114,7 @@ export default function SystemStatus() {
             <div key={svc.name} className="flex items-center justify-between px-5 py-4 border-b border-[rgba(255,255,255,0.04)] last:border-0">
               <div className="flex items-center gap-3">
                 {svc.status === "checking" ? (
-                  <div className="w-4 h-4 border-2 border-muted border-t-transparent rounded-full animate-spin" />
+                  <ShieldLoader size="xs" />
                 ) : svc.status === "up" ? (
                   <CheckCircle className="w-4 h-4 text-success" />
                 ) : (

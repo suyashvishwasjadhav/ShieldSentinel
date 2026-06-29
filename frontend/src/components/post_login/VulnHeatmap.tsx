@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { api } from "../../lib/api";
 import { clsx } from "clsx";
+import ShieldLoader from "../shared/ShieldLoader";
 
 interface HeatmapData {
   owasp_counts: {
@@ -62,7 +63,7 @@ export function VulnHeatmap({
   if (loading) {
     return (
       <div className="flex items-center justify-center h-32">
-        <div className="w-5 h-5 border-2 border-accent border-t-transparent rounded-full animate-spin" />
+        <ShieldLoader size="sm" />
       </div>
     );
   }

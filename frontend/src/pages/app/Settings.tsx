@@ -25,6 +25,7 @@ import { Card } from "../../components/ui/Card";
 import { Button } from "../../components/ui/Button";
 import { api } from "../../lib/api";
 import { SafeAvatar } from "../../components/shared/SafeAvatar";
+import ShieldLoader from "../../components/shared/ShieldLoader";
 
 const TABS = [
   { id: "profile", label: "Profile", icon: User },
@@ -81,7 +82,7 @@ function ProfileTab() {
   if (!profile) {
     return (
       <div className="flex items-center justify-center h-32">
-        <div className="w-5 h-5 border-2 border-accent border-t-transparent rounded-full animate-spin" />
+        <ShieldLoader size="sm" />
       </div>
     );
   }

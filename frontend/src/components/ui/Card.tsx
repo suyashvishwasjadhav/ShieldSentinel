@@ -39,22 +39,24 @@ export function Card({
       onMouseLeave={() => setIsHovered(false)}
       whileHover={hover ? { y: -2 } : {}}
       className={clsx(
-        "relative bg-card border border-[rgba(255,255,255,0.06)]",
-        "rounded-xl overflow-hidden transition-colors duration-200",
-        hover && "hover:border-[rgba(255,255,255,0.12)]",
+        // Base — works for both themes; CSS overrides take effect in light mode
+        "relative bg-card rounded-xl overflow-hidden transition-all duration-200",
+        // Dark theme border (visible white edge on dark bg)
+        "border border-[var(--glass-border,rgba(255,255,255,0.06))]",
+        hover && "hover:border-[var(--border-hover)]",
         onClick && "cursor-pointer",
         className
       )}
-      style={{ isolation: "isolate" }}
+      style={{
+        isolation: "isolate",
+        boxShadow: "var(--glass-shadow, none)",
+      }}
     >
       {glow && isHovered && (
         <div
-          className="absolute pointer-events-none
-                     transition-opacity duration-300"
+          className="absolute pointer-events-none transition-opacity duration-300"
           style={{
-            background: `radial-gradient(300px circle at
-              ${glowPos.x}px ${glowPos.y}px,
-              rgba(99,102,241,0.08), transparent 70%)`,
+            background: `radial-gradient(300px circle at ${glowPos.x}px ${glowPos.y}px, rgba(219,21,21,0.07), transparent 70%)`,
             inset: 0,
             zIndex: 0,
           }}

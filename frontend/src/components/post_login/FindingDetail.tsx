@@ -8,6 +8,7 @@ import {
 import { api } from "../../lib/api";
 import { clsx } from "clsx";
 import toast from "react-hot-toast";
+import ShieldLoader from "../shared/ShieldLoader";
 
 interface FindingDetailProps {
   finding: any;
@@ -409,7 +410,7 @@ export function FindingDetail({
                         rounded-xl p-4 text-center">
           {generating ? (
             <div className="flex flex-col items-center gap-2">
-              <div className="w-5 h-5 border-2 border-accent border-t-transparent rounded-full animate-spin" />
+              <ShieldLoader size="sm" />
               <p className="text-xs text-muted">Preparing AI engine...</p>
             </div>
           ) : (

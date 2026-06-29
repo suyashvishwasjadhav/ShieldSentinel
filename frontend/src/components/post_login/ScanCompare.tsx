@@ -4,6 +4,7 @@ import { ArrowUpRight, ArrowDownRight, Minus, X } from "lucide-react";
 import { api } from "../../lib/api";
 import { clsx } from "clsx";
 import { formatDistanceToNow } from "date-fns";
+import ShieldLoader from "../shared/ShieldLoader";
 
 interface CompareScan {
   id: string;
@@ -52,7 +53,7 @@ export function ScanCompare({ scan1Id, scan2Id, onClose }: { scan1Id: string; sc
   }, [scan1Id, scan2Id]);
 
   if (loading) {
-    return <div className="flex items-center justify-center h-48"><div className="w-6 h-6 border-2 border-accent border-t-transparent rounded-full animate-spin" /></div>;
+    return <div className="flex items-center justify-center h-48"><ShieldLoader size="sm" /></div>;
   }
   if (!data) return <div className="text-center py-8 text-muted">Could not load comparison data.</div>;
 

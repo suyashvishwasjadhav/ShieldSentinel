@@ -19,6 +19,7 @@ import { clsx } from "clsx";
 import { SeverityBadge } from "../../components/ui/Badge";
 import ReactMarkdown from "react-markdown";
 import toast from "react-hot-toast";
+import ShieldLoader from "../../components/shared/ShieldLoader";
 
 interface FileNode {
   name: string;
@@ -71,7 +72,7 @@ interface IDESession {
 
 const PageLoader = () => (
   <div className="h-full flex items-center justify-center bg-bg">
-    <div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin" />
+    <ShieldLoader size="sm" />
   </div>
 );
 
@@ -319,7 +320,7 @@ function AgentPanel({
           <div className="p-4 space-y-4 animate-fade-in text-center flex flex-col h-full justify-center min-h-[200px]">
             {session.status !== "ready" ? (
               <div className="space-y-4">
-                <div className="w-12 h-12 border-2 border-accent border-t-transparent rounded-full animate-spin mx-auto" />
+                <ShieldLoader size="lg" className="mx-auto" />
                 <p className="text-sm font-medium text-text">
                   {session.status === "cloning" ? "Cloning repository..." : "Scanning code..."}
                 </p>
