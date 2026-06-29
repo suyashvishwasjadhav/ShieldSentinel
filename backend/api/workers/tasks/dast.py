@@ -90,6 +90,22 @@ def run_url_scan(
               target_url=target_url,
               result=result)
 
+    # ── Incremental findings flush ─────────────────────────────
+    # Tracks how many findings were already saved so we only INSERT new ones
+    _saved_count = [0]
+
+    def flush_findings():
+        """Save any findings added since the last flush to DB immediately.
+        This lets the frontend fetch real-time severity counts mid-scan."""
+        new_start = _saved_count[0]
+        new_items = all_findings[new_start:]
+        if new_items:
+            try:
+                save_findings(scan_id, new_items, db)
+                _saved_count[0] = len(all_findings)
+            except Exception as e:
+                logger.warning(f"flush_findings error: {e}")
+
     try:
         logger.info(
             f"DAST {scan_id} → {target_url} "
@@ -210,6 +226,7 @@ def run_url_scan(
                 from packages.scanner.email_security_service import EmailSecurityService
                 email_f = EmailSecurityService().scan(target_url, scan_id)
                 all_findings += email_f
+                flush_findings()
                 vuln_email = [f for f in email_f if f.get("attack_worked")]
                 emit(
                     f"✅ Email Security: {len(vuln_email)} issues found",
@@ -291,6 +308,7 @@ def run_url_scan(
                 sub_findings = sub_result.get("findings", [])
                 if sub_findings:
                     all_findings += sub_findings
+                    flush_findings()
                     emit(
                         f"🚨 Subdomain Takeover! {len(sub_findings)} claimable domains found!",
                         7,
@@ -322,6 +340,7 @@ def run_url_scan(
                     lambda m, p: emit(m, 8 + int(p * 0.05), tool="network_penetration")
                 )
                 all_findings += net_f
+                flush_findings()
                 emit(
                     f"✅ Network Audit: {len(net_f)} perimeter issues",
                     13, tool="network_penetration",
@@ -343,6 +362,7 @@ def run_url_scan(
                     lambda m, p: emit(m, 13 + int(p * 0.05), tool="database_guard")
                 )
                 all_findings += db_exp_f
+                flush_findings()
                 emit(
                     f"✅ Database/Admin Audit: {len(db_exp_f)} exposure points",
                     18, tool="database_guard",
@@ -371,6 +391,7 @@ def run_url_scan(
                 bot_click_stream = bot_res.get("click_stream", [])
 
                 all_findings += bot_f
+                flush_findings()
 
                 # Store click stream in visual intelligence
                 if not scan.visual_intelligence:
@@ -400,6 +421,7 @@ def run_url_scan(
                     lambda m, p: emit(m, 23 + int(p * 0.05), tool="console_harvester")
                 )
                 all_findings += harvester_f
+                flush_findings()
                 emit(
                     f"✅ Harvester mission complete: {len(harvester_f)} data leaks found",
                     28, tool="console_harvester",
@@ -423,6 +445,7 @@ def run_url_scan(
                     discovered_urls=discovered_urls
                 )
                 all_findings += resource_f
+                flush_findings()
                 emit(
                     f"✅ Resource Audit: {len(resource_f)} sensitive files exposed",
                     30, tool="exposed_resource_scanner",
@@ -445,6 +468,7 @@ def run_url_scan(
                     progress_callback=lambda m, p: emit(m, 30 + int(p * 0.01), tool="dependency_confusion")
                 )
                 all_findings += dep_f
+                flush_findings()
                 emit(f"✅ Dependency Audit: {len(dep_f)} supply chain risks found", 31, tool="dependency_confusion")
             except Exception as e:
                 logger.warning(f"Dependency scan failed: {e}")
@@ -474,6 +498,7 @@ def run_url_scan(
                 fuzzer = APIContractFuzzer(target_url)
                 fuzzer_f = fuzzer.scan(scan_id, discovered_urls=discovered_urls)
                 all_findings += fuzzer_f
+                flush_findings()
                 emit(f"✅ API Fuzzing: {len(fuzzer_f)} contract violations found", 12, tool="api_fuzzer")
             except Exception as e:
                 logger.warning(f"API fuzzing failed: {e}")
@@ -487,6 +512,7 @@ def run_url_scan(
         db.commit()
         nmap_f = nmap_res.get("findings", [])
         all_findings += nmap_f
+        flush_findings()
         emit(
             f"✅ Nmap: "
             f"{len(nmap_res.get('open_ports', []))}"
@@ -505,6 +531,7 @@ def run_url_scan(
                 target_url, scan_id
             )
             all_findings += ssl_f
+            flush_findings()
             vuln_ssl = [f for f in ssl_f
                         if f.get("attack_worked")]
             emit(
@@ -524,6 +551,7 @@ def run_url_scan(
                 target_url, scan_id
             )
             all_findings += cookie_f
+            flush_findings()
             emit(
                 f"✅ Cookies: "
                 f"{len([f for f in cookie_f if f.get('attack_worked')])}"
@@ -544,6 +572,7 @@ def run_url_scan(
                 lambda m, p, **kw: emit(m, p, **kw),
             )
             all_findings += ffuf_f
+            flush_findings()
             emit(
                 f"✅ FFUF: "
                 f"{len([f for f in ffuf_f if f.get('attack_worked')])}"
@@ -563,6 +592,7 @@ def run_url_scan(
                 intensity=intensity,
             )
             all_findings += gob_f
+            flush_findings()
             emit(
                 f"✅ Gobuster: "
                 f"{len([f for f in gob_f if f.get('attack_worked')])}"
@@ -623,6 +653,7 @@ def run_url_scan(
                     zap_alerts, scan_id
                 )
                 all_findings += zap_f
+                flush_findings()
                 emit(
                     f"✅ ZAP: "
                     f"{len([f for f in zap_f if f.get('attack_worked')])}"
@@ -643,6 +674,7 @@ def run_url_scan(
                         js_scanner = JSDeepScanner(target_url)
                         js_f = js_scanner.scan(discovered_urls, scan_id)
                         all_findings += js_f
+                        flush_findings()
                         emit(f"✅ JS Scan: {len(js_f)} sensitive items found", 37, tool="js_scanner")
                     except Exception as e:
                         logger.warning(f"JS deep scan failed: {e}")
@@ -681,6 +713,7 @@ def run_url_scan(
                             continue
                         deep_cookies = cookie_svc.check(d_url, scan_id)
                         all_findings += deep_cookies
+                        flush_findings()
 
                     # Deep Console Harvest
                     from packages.scanner.console_harvester_service import ConsoleHarvesterService
@@ -690,6 +723,7 @@ def run_url_scan(
                             continue
                         deep_forensics = harvester.scan(d_url, scan_id)
                         all_findings += deep_forensics
+                        flush_findings()
 
                     emit(f"✅ Deep Audit complete: {len(sample_urls)} paths verified", 62, tool="deep_audit")
 
@@ -747,6 +781,7 @@ def run_url_scan(
                 auth_svc = AuthStrengthService(target_url)
                 auth_f = auth_svc.scan(post_params, scan_id)
                 all_findings += auth_f
+                flush_findings()
                 emit(f"✅ Auth Audit: {len(auth_f)} issues detected", 65, tool="auth_strength")
             except Exception as e:
                 logger.warning(f"Auth strength scan failed: {e}")
@@ -764,6 +799,7 @@ def run_url_scan(
                     progress_callback=lambda m, p, **kw: emit(m, p, tool="redirect_chain", **kw)
                 )
                 all_findings += redirect_f
+                flush_findings()
                 emit(f"✅ Redirect Audit: {len(redirect_f)} chains confirmed", 65, tool="redirect_chain")
             except Exception as e:
                 logger.warning(f"Redirect chain scan failed: {e}")
@@ -780,6 +816,7 @@ def run_url_scan(
                 discovered_urls=discovered_urls,
             )
             all_findings += nuclei_f
+            flush_findings()
             emit(
                 f"✅ Nuclei: "
                 f"{len([f for f in nuclei_f if f.get('attack_worked')])}"
@@ -804,6 +841,7 @@ def run_url_scan(
                 intensity=intensity,
             )
             all_findings += sql_f
+            flush_findings()
             vuln_sql = [f for f in sql_f
                         if f.get("attack_worked")]
             if vuln_sql:
@@ -833,6 +871,7 @@ def run_url_scan(
                 ),
             )
             all_findings += xss_f
+            flush_findings()
             vuln_xss = [f for f in xss_f
                         if f.get("attack_worked")]
             if vuln_xss:
@@ -865,6 +904,7 @@ def run_url_scan(
                 intensity=intensity,
             )
             all_findings += cx_f
+            flush_findings()
             vuln_cx = [
                 f for f in cx_f
                 if f.get("attack_worked")
@@ -895,6 +935,7 @@ def run_url_scan(
                 lambda m, p, **kw: emit(m, p, **kw)
             )
             all_findings += smuggling_f
+            flush_findings()
             vuln_smuggling = sum(1 for f in smuggling_f if f.get("attack_worked"))
             if vuln_smuggling > 0:
                 emit(f"🚨 HTTP Smuggling CONFIRMED: {vuln_smuggling} variant(s) found!", 86, tool="smuggling", result="vulnerable")
@@ -911,6 +952,7 @@ def run_url_scan(
                 discovered_urls=discovered_urls,
             )
             all_findings += nikto_f
+            flush_findings()
             emit(
                 f"✅ Nikto: "
                 f"{len([f for f in nikto_f if f.get('attack_worked')])}"
@@ -935,6 +977,7 @@ def run_url_scan(
                 ),
             )
             all_findings += stress_f
+            flush_findings()
 
             # Browser Refresh / DoS Timing Attack
             if is_enabled("browser_dos"):
@@ -945,6 +988,7 @@ def run_url_scan(
                     progress_callback=lambda m, p, **kw: emit(m, p, tool="browser_dos", **kw)
                 )
                 all_findings += dos_f
+                flush_findings()
 
         # 13 ── Score + save ────────────────────────
         emit("📊 Calculating risk score...",
@@ -978,7 +1022,7 @@ def run_url_scan(
             f"{len(all_findings)} results...",
             90, tool="analysis",
         )
-        save_findings(scan_id, all_findings, db)
+        flush_findings()  # Final flush — saves any remaining unflushed findings
 
         # AI fixes (Disabled: now user-triggered)
         # emit("🤖 Queuing AI fix generation...", 93, tool="ai")
