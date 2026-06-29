@@ -23,6 +23,11 @@ export class ErrorBoundary extends Component<Props, State> {
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error("Uncaught error:", error, errorInfo);
+    // Automatically recover from chunk load and dynamic import failures when a new deployment replaces asset files
+    const isChunkFailure = /failed to fetch dynamically imported module|importing a module script failed/i;
+    if (error?.message && isChunkFailure.test(error.message)) {
+      window.location.reload();
+    }
   }
 
   public render() {
