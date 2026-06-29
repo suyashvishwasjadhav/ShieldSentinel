@@ -1276,14 +1276,14 @@ export default function ScanResult() {
                                     prev.includes(vulnType) ? prev.filter(v => v !== vulnType) : [...prev, vulnType]
                                   )}
                                   className={clsx(
-                                    "w-full flex items-center justify-between p-4 transition-all text-left",
+                                    "w-full flex flex-col sm:flex-row sm:items-center sm:justify-between p-4 transition-all text-left gap-2 sm:gap-0",
                                     isExpanded ? "bg-accent/5" : "hover:bg-white/[0.02]"
                                   )}
                                 >
-                                  <div className="flex items-center gap-4">
-                                    <SeverityBadge severity={severity as any} className="w-20 justify-center flex-shrink-0" />
-                                    <div className="min-w-0">
-                                      <h4 className="text-sm font-bold text-text truncate">
+                                  <div className="flex items-start gap-3 min-w-0">
+                                    <SeverityBadge severity={severity as any} className="w-20 justify-center flex-shrink-0 mt-0.5" />
+                                    <div className="min-w-0 flex-1">
+                                      <h4 className="text-sm font-bold text-text break-words leading-snug">
                                         {vulnType}
                                       </h4>
                                       <p className="text-[10px] text-muted font-mono mt-0.5">
@@ -1291,8 +1291,8 @@ export default function ScanResult() {
                                       </p>
                                     </div>
                                   </div>
-                                  <div className="flex items-center gap-3">
-                                    <span className="text-xs font-bold text-dim bg-surface px-2 py-1 rounded-lg border border-white/5">
+                                  <div className="flex items-center gap-3 flex-shrink-0 pl-[92px] sm:pl-0">
+                                    <span className="text-xs font-bold text-dim bg-surface px-2 py-1 rounded-lg border border-white/5 whitespace-nowrap">
                                       {items.length} Instances
                                     </span>
                                     <ChevronDown className={clsx(

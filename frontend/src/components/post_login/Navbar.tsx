@@ -138,9 +138,9 @@ export function Navbar() {
                     exit={{ opacity: 0, scale: 0.95, y: -4 }}
                     transition={{ duration: 0.15 }}
                     className="absolute right-0 top-full mt-2
-                               w-52 bg-card border
-                               border-[rgba(255,255,255,0.08)]
-                               rounded-xl shadow-card-hover
+                               w-52 bg-card/65 backdrop-blur-xl border
+                               border-white/[0.08]
+                               rounded-2xl shadow-2xl shadow-black/50
                                overflow-hidden z-50"
                   >
                     <div className="px-3 py-3 border-b
