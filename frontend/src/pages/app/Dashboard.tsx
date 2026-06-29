@@ -176,7 +176,7 @@ export default function Dashboard() {
               Security assessment overview
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               variant="secondary"
               size="sm"

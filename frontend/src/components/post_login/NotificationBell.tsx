@@ -153,7 +153,7 @@ export function NotificationBell() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: -4 }}
             transition={{ duration: 0.15 }}
-            className="absolute right-0 top-full mt-2 w-80 bg-card border border-[rgba(255,255,255,0.08)] rounded-2xl shadow-xl overflow-hidden z-50"
+            className="fixed md:absolute left-4 md:left-auto right-4 md:right-0 top-16 md:top-full mt-2 w-auto md:w-80 bg-card border border-[rgba(255,255,255,0.08)] rounded-2xl shadow-xl overflow-hidden z-50"
           >
             <div className="flex items-center justify-between px-4 py-3 border-b border-[rgba(255,255,255,0.06)]">
               <p className="text-sm font-medium text-text">Notifications</p>

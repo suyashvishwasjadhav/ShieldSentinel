@@ -17,7 +17,6 @@ import { SafeAvatar } from "../shared/SafeAvatar";
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { user, logout, isLoggedIn } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -30,7 +29,6 @@ export function Navbar() {
 
   useEffect(() => {
     setUserMenuOpen(false);
-    setMobileMenuOpen(false);
   }, [location.pathname]);
 
   const navLinks = [
@@ -67,8 +65,8 @@ export function Navbar() {
           </motion.div>
           <span className="font-head font-700 text-lg
                            tracking-tight">
-            <span className="text-text">Shield</span>
-            <span className="text-accent hidden sm:inline">Sentinel</span>
+            <span className="text-text hidden sm:inline">Shield</span>
+            <span className="text-accent">Sentinel</span>
           </span>
         </Link>
 
@@ -223,48 +221,8 @@ export function Navbar() {
               </Button>
             </>
           )}
-          {isLoggedIn && (
-            <button
-              onClick={() => setMobileMenuOpen(v => !v)}
-              className="p-2 rounded-lg text-muted hover:text-text hover:bg-card md:hidden transition-colors"
-              aria-label="Toggle mobile menu"
-            >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
-          )}
         </div>
       </div>
-
-      {/* Mobile navigation panel */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-surface/95 backdrop-blur-xl border-b border-[rgba(255,255,255,0.06)] px-4 py-3 space-y-1"
-          >
-            {navLinks.map(({ to, label, icon: Icon }) => {
-              const active = location.pathname === to;
-              return (
-                <Link
-                  key={to}
-                  to={to}
-                  className={clsx(
-                    "flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all",
-                    active
-                      ? "bg-accent/10 text-accent font-bold"
-                      : "text-muted hover:text-text hover:bg-surface"
-                  )}
-                >
-                  <Icon className="w-4 h-4" />
-                  {label}
-                </Link>
-              );
-            })}
-          </motion.div>
-        )}
-      </AnimatePresence>
     </motion.header>
   );
 }
