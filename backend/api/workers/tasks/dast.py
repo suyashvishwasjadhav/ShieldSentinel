@@ -28,7 +28,7 @@ class ScanCancelledException(Exception):
 
 def _emit(scan_id, msg, pct, db,
           tool=None, et="progress",
-          target_url=None, result=None):
+          target_url=None, result=None, severity=None):
     # Check if scan was cancelled to stop the worker loop early
     try:
         db.expire_all()
@@ -42,7 +42,7 @@ def _emit(scan_id, msg, pct, db,
 
     ws_emit(scan_id, msg, pct,
             tool=tool, event_type=et,
-            target_url=target_url, result=result)
+            target_url=target_url, result=result, severity=severity)
     try:
         ev = ScanEvent(
             scan_id=uuid.UUID(scan_id),

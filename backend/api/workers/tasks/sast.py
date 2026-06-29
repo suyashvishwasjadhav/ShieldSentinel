@@ -26,7 +26,7 @@ class ScanCancelledException(Exception):
 
 
 def _emit(scan_id, msg, pct, db,
-          tool=None, et="progress"):
+          tool=None, et="progress", result=None, severity=None):
     # Check if scan was cancelled to stop the worker loop early
     try:
         db.expire_all()
@@ -39,7 +39,7 @@ def _emit(scan_id, msg, pct, db,
         logger.warning(f"Error checking scan cancellation status: {e}")
 
     ws_emit(scan_id, msg, pct,
-            tool=tool, event_type=et)
+            tool=tool, event_type=et, result=result, severity=severity)
     try:
         ev = ScanEvent(
             scan_id=uuid.UUID(scan_id),

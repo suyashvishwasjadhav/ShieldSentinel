@@ -82,7 +82,8 @@ def ws_emit(scan_id: str, message: str,
             pct: int = None, tool: str = None,
             event_type: str = "progress",
             target_url: str = None,
-            result: str = None):
+            result: str = None,
+            severity: str = None):
     """
     Called from Celery tasks to emit progress events.
     Stores in Redis - WebSocket handler reads and forwards.
@@ -94,5 +95,6 @@ def ws_emit(scan_id: str, message: str,
         "tool": tool,
         "target_url": target_url,
         "result": result,
+        "severity": severity,
     }
     push_scan_event_sync(scan_id, event)

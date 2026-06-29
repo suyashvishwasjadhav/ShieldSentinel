@@ -245,6 +245,9 @@ export default function ScanResult() {
   const lastFindingsCount = useRef<number>(0);
   const finalActionTriggered = useRef(false);
 
+  // Live severity counters accumulated from WS stream during scan
+  const [liveCounts, setLiveCounts] = useState({ critical: 0, high: 0, medium: 0, low: 0 });
+
   // Audio for scan complete
   const playCompleteSound = () => {
     try {
@@ -377,8 +380,18 @@ export default function ScanResult() {
             playStartSound();
           }
 
-          // If it's a vulnerability, trigger a fetch to update the summary counts (C, H, M, L)
+          // If it's a vulnerability, update live severity counters immediately from the WS event
           if (data.result === "vulnerable") {
+            if (data.severity) {
+              const sev = (data.severity as string).toLowerCase();
+              setLiveCounts(prev => ({
+                ...prev,
+                critical: prev.critical + (sev === "critical" ? 1 : 0),
+                high: prev.high + (sev === "high" ? 1 : 0),
+                medium: prev.medium + (sev === "medium" ? 1 : 0),
+                low: prev.low + (sev === "low" ? 1 : 0),
+              }));
+            }
             fetchScan();
             toast.custom((t) => (
               <div className={`${t.visible ? 'animate-enter' : 'animate-leave'} max-w-md w-full bg-card/90 backdrop-blur-xl border border-danger/20 shadow-2xl rounded-2xl pointer-events-auto flex ring-1 ring-black ring-opacity-5`}>
@@ -547,6 +560,7 @@ export default function ScanResult() {
 
     setRescanLoading(true);
     finalActionTriggered.current = false;
+    setLiveCounts({ critical: 0, high: 0, medium: 0, low: 0 });
     try {
       await api.post(`/scans/${scanId}/rescan`, {
         selected_attacks: rescanMode === "custom" ? selectedRescanAttacks : [],
@@ -627,10 +641,20 @@ export default function ScanResult() {
     }
   }, [isRunning]);
 
-  const summary = scan?.summary || {
+  const backendSummary = scan?.summary || {
     critical: 0, high: 0, medium: 0,
     low: 0, total: 0, attacked: 0,
     defended: 0, not_tested: 0,
+  };
+
+  // During a live scan, use accumulated WS counts (they update instantly).
+  // Once scan is complete, prefer the authoritative backend summary.
+  const summary = {
+    ...backendSummary,
+    critical: isRunning ? Math.max(backendSummary.critical, liveCounts.critical) : backendSummary.critical,
+    high:     isRunning ? Math.max(backendSummary.high,     liveCounts.high)     : backendSummary.high,
+    medium:   isRunning ? Math.max(backendSummary.medium,   liveCounts.medium)   : backendSummary.medium,
+    low:      isRunning ? Math.max(backendSummary.low,      liveCounts.low)      : backendSummary.low,
   };
 
   if (loading) {
