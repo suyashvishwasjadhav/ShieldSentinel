@@ -769,7 +769,7 @@ export default function IDEView() {
         if (ws.readyState === WebSocket.OPEN) {
           ws.send(JSON.stringify({ type: "ping" }));
         }
-      }, 30000);
+      }, 10000);
     };
 
     ws.onmessage = (e) => {

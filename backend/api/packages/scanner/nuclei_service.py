@@ -49,6 +49,13 @@ class NucleiService:
             "aggressive": "info,low,medium,high,critical",
         }.get(intensity, "medium,high,critical")
 
+        rate_limit = {
+            "quick":      "150",
+            "standard":   "120",
+            "deep":       "80",
+            "aggressive": "200",
+        }.get(intensity, "120")
+
         # Prepare target list
         all_targets = list(set([target_url] + (discovered_urls or [])[:15]))
         with open(list_file, "w") as f:
@@ -65,7 +72,7 @@ class NucleiService:
                 "misconfig,auth,exposure,default,"
                 "takeover,jwt,xxe",
             "-timeout",      "12",
-            "-rate-limit",   "60",
+            "-rate-limit",   rate_limit,
             "-silent",
             "-no-interactsh",
             "-retries",      "1",

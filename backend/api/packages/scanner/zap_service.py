@@ -113,6 +113,10 @@ class ZAPService:
             return {}
 
     def wait_for_zap(self, timeout: int = 180):
+        # In production environment, if ZAP_URL is default (missing), skip ZAP immediately to avoid 3-minute block
+        if os.getenv("ENVIRONMENT") == "production" and os.getenv("ZAP_URL") is None:
+            raise ConnectionError("OWASP ZAP is not configured or deployed in production.")
+
         start = time.time()
         while time.time() - start < timeout:
             try:

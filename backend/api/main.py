@@ -282,6 +282,8 @@ async def scan_websocket(
                         await websocket.send_json({"type": "pong"})
                 except asyncio.TimeoutError:
                     pass
+                except WebSocketDisconnect:
+                    raise
                 except Exception:
                     pass
 

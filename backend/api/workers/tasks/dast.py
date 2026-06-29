@@ -39,6 +39,10 @@ def _emit(scan_id, msg, pct, db,
             result=result,
         )
         db.add(ev)
+        db.query(Scan).filter(Scan.id == uuid.UUID(scan_id)).update({
+            "progress_pct": pct,
+            "current_phase": msg
+        })
         db.commit()
     except Exception:
         db.rollback()
