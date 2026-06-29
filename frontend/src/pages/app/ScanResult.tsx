@@ -843,19 +843,21 @@ export default function ScanResult() {
                 {events.map((ev, i) => (
                   <div key={ev.id || i}
                     className={clsx(
-                      "terminal-line flex flex-wrap items-start gap-x-2 gap-y-0.5",
+                      "terminal-line flex flex-col md:flex-row md:items-start gap-x-2 gap-y-0.5",
                       getEventClass(ev),
                     )}>
-                    <span className="text-dim shrink-0 tabular-nums">
-                      {new Date(ev.created_at)
-                        .toLocaleTimeString()}
-                    </span>
-                    {ev.tool && (
-                      <span className="text-accent shrink-0 font-mono whitespace-nowrap">
-                        [{ev.tool}]
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="text-dim shrink-0 tabular-nums">
+                        {new Date(ev.created_at)
+                          .toLocaleTimeString()}
                       </span>
-                    )}
-                    <span className="min-w-0 flex-1 break-words">
+                      {ev.tool && (
+                        <span className="text-accent shrink-0 font-mono whitespace-nowrap">
+                          [{ev.tool}]
+                        </span>
+                      )}
+                    </div>
+                    <span className="min-w-0 md:flex-1 break-words">
                       {ev.message}
                     </span>
                   </div>
