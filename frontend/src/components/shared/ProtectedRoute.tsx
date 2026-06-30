@@ -12,8 +12,9 @@ export function ProtectedRoute({
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#050508] flex items-center justify-center">
-        <ShieldLoader size="xl" showLabel label="Authenticating…" />
+      <div className="min-h-screen flex items-center justify-center"
+           style={{ background: "var(--bg)" }}>
+        <ShieldLoader size="xl" />
       </div>
     );
   }

@@ -30,8 +30,9 @@ const Settings     = lazy(() => import("./pages/app/Settings"));
 const IDEView      = lazy(() => import("./pages/app/IDEView"));
 
 const PageLoader = () => (
-  <div className="min-h-screen bg-[#050508] flex items-center justify-center">
-    <ShieldLoader size="xl" showLabel label="Loading ShieldSentinel…" />
+  <div className="min-h-screen flex items-center justify-center"
+       style={{ background: "var(--bg)" }}>
+    <ShieldLoader size="xl" />
   </div>
 );
 
