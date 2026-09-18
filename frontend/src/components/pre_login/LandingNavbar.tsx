@@ -315,7 +315,7 @@ function SliderNav({
                 onNavigate(link.href);
               }
             }}
-            className="group relative z-10 px-4 py-2 text-sm font-bold tracking-tight uppercase transition-colors duration-150 inline-block"
+            className="group relative z-10 px-3 xl:px-4 py-2 text-xs xl:text-sm font-bold tracking-tight uppercase transition-colors duration-150 inline-block"
             style={{ color: isHovered || isActive ? "var(--color-text)" : "var(--color-muted)" }}
           >
             {/* per-letter bounce & underline */}
@@ -451,7 +451,7 @@ export function LandingNavbar({
               },
             },
           }}
-          className="hidden lg:flex items-center gap-8"
+          className="hidden lg:flex items-center gap-4 xl:gap-8"
         >
           <SliderNav links={navLinks} currentPath={location.pathname} onNavigate={handleScrollTo} />
 

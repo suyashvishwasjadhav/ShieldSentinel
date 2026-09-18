@@ -16,6 +16,24 @@ gsap.registerPlugin(ScrollTrigger, TextPlugin, MotionPathPlugin);
 
 /* ─── helpers ─────────────────────────────────────── */
 
+/** Wrap every character within each block line separately to enforce per-line layout in any device */
+function splitCharsLines(container: HTMLElement) {
+  const lines = container.querySelectorAll<HTMLElement>(".hero-title-line");
+  const allChars: HTMLElement[] = [];
+  lines.forEach((line) => {
+    const text = line.innerText.replace(/\u00a0/g, " ").trim();
+    line.innerHTML = text
+      .split("")
+      .map(
+        (ch) =>
+          `<span class="char" style="display:inline-block;will-change:transform,opacity">${ch === " " ? "&nbsp;" : ch}</span>`
+      )
+      .join("");
+    line.querySelectorAll<HTMLElement>(".char").forEach((c) => allChars.push(c));
+  });
+  return allChars;
+}
+
 /** Wrap every character of text in a span for per-char animations, keeping words unbroken */
 function splitChars(el: HTMLElement) {
   const text = el.innerText.replace(/\u00a0/g, " ").trim();
@@ -126,7 +144,7 @@ export default function Extension() {
     const ctx = gsap.context(() => {
 
       /* ── 1. HERO char-split entrance ── */
-      const titleChars = splitChars(heroTitleRef.current!);
+      const titleChars = splitCharsLines(heroTitleRef.current!);
       const subWords   = splitWords(heroSubRef.current!);
 
       gsap.timeline({ defaults: { ease: "expo.out" } })
@@ -399,8 +417,15 @@ export default function Extension() {
           </div>
 
           <h1 ref={heroTitleRef} style={S.heroTitle}>
-            SECURE. DETECT.&nbsp;
-            <span ref={glitchRef} style={{ color: "var(--accent)" }}>FIX.</span>
+            <span className="hero-title-line" style={{ display: "block" }}>SECURE.</span>
+            <span className="hero-title-line" style={{ display: "block" }}>DETECT.</span>
+            <span
+              ref={glitchRef}
+              className="hero-title-line"
+              style={{ display: "block", color: "var(--accent)" }}
+            >
+              FIX.
+            </span>
           </h1>
 
           <p ref={heroSubRef} style={S.heroSub}>
@@ -609,9 +634,9 @@ const S: Record<string, React.CSSProperties> = {
 
   hero:        { position: "relative", minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", borderBottom: "1px solid rgba(255,255,255,0.05)" },
   parallaxBg:  { position: "absolute", fontFamily: "'Bebas Neue',sans-serif", fontSize: "clamp(120px,22vw,340px)", color: "rgba(255,255,255,0.02)", letterSpacing: "0.04em", userSelect: "none", pointerEvents: "none", top: "50%", left: "50%", transform: "translate(-50%,-50%)", whiteSpace: "nowrap", zIndex: 0 },
-  heroInner:   { position: "relative", zIndex: 2, maxWidth: 860, padding: "0 40px", textAlign: "center", willChange: "transform,opacity" },
-  badge:       { display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, letterSpacing: "0.2em", color: "var(--muted)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 2, padding: "6px 16px", marginBottom: 32, background: "rgba(255,255,255,0.03)" },
-  heroTitle:   { fontFamily: "'Bebas Neue',sans-serif", fontSize: "clamp(64px,12vw,160px)", lineHeight: 0.92, letterSpacing: "0.02em", margin: "0 0 28px", color: "var(--text)" },
+  heroInner:   { position: "relative", zIndex: 2, maxWidth: 860, width: "100%", padding: "0 24px", textAlign: "center", willChange: "transform,opacity" },
+  badge:       { display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, letterSpacing: "0.2em", color: "var(--muted)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 2, padding: "6px 16px", marginBottom: 28, background: "rgba(255,255,255,0.03)" },
+  heroTitle:   { fontFamily: "'Bebas Neue',sans-serif", fontSize: "clamp(50px,10vw,120px)", lineHeight: 0.92, letterSpacing: "0.02em", margin: "0 0 24px", color: "var(--text)" },
   heroSub:     { fontSize: 16, lineHeight: 1.75, color: "var(--muted)", marginBottom: 40 },
   heroCTARow:  { display: "flex", gap: 16, justifyContent: "center", marginBottom: 56, flexWrap: "wrap" },
   ctaBtn:      { fontFamily: "'Share Tech Mono',monospace", fontSize: 13, letterSpacing: "0.12em", padding: "14px 32px", border: "1px solid", borderRadius: 2, cursor: "pointer", willChange: "transform" },
