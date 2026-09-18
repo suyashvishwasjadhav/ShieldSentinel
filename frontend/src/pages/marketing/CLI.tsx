@@ -1,7 +1,6 @@
 "use client";
 // ─────────────────────────────────────────────────────────────────────────────
-//  SentinelPage.tsx  –  Optimised + Enhanced
-//  npm i gsap lenis lucide-react
+//  SentinelPage.tsx  –  Cinematic 3D Animations with Smooth Touchpad & Touch Support
 // ─────────────────────────────────────────────────────────────────────────────
 import React, {
   useEffect,
@@ -16,9 +15,8 @@ import { TextPlugin }    from "gsap/TextPlugin";
 import Lenis              from "lenis";
 import { LandingFooter } from "../../components/pre_login/LandingFooter";
 
-
 gsap.registerPlugin(ScrollTrigger, TextPlugin);
-gsap.defaults({ force3D: true, overwrite: "auto" });
+gsap.defaults({ overwrite: "auto" });
 
 // ─── constants ───────────────────────────────────────────────────────────────
 const STEPS = [
@@ -92,31 +90,41 @@ const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%";
 function MatrixCanvas() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const canvas = ref.current!;
-    const ctx = canvas.getContext("2d")!;
+    const canvas = ref.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
     let W = 0, H = 0;
     let drops: number[] = [];
-    const FS = 13;
+    const FS = 14;
 
     function resize() {
+      if (!canvas) return;
       W = canvas.width  = window.innerWidth;
-      H = canvas.height = window.innerHeight;
+      H = canvas.height = Math.min(window.innerHeight, 900);
       drops = Array(Math.floor(W / FS)).fill(1);
     }
     resize();
     window.addEventListener("resize", resize, { passive: true });
 
     let raf = 0, last = 0;
-    // Cache the accent color to avoid layout thrashing in the draw loop
-    const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || "#39ff14";
+    let isVisible = true;
+
+    const onScroll = () => {
+      isVisible = window.scrollY < window.innerHeight;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    const accentColor = "#39ff14";
 
     function draw(ts: number) {
       raf = requestAnimationFrame(draw);
-      if (ts - last < 85) return;
+      if (!ctx || !isVisible || ts - last < 80) return;
       last = ts;
-      ctx.fillStyle = "rgba(0,0,0,0.055)";
+      ctx.fillStyle = "rgba(0,0,0,0.08)";
       ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = `${accentColor}22`;
+      ctx.fillStyle = `${accentColor}25`;
       ctx.font = `${FS}px monospace`;
       for (let i = 0; i < drops.length; i++) {
         ctx.fillText(Math.random() > 0.5 ? "1" : "0", i * FS, drops[i] * FS);
@@ -125,19 +133,14 @@ function MatrixCanvas() {
       }
     }
     raf = requestAnimationFrame(draw);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); };
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
-  return <canvas ref={ref} style={{ position:"fixed",inset:0,zIndex:0,opacity:.5,pointerEvents:"none" }} />;
-}
-
-function NoiseTexture() {
-  return (
-    <svg aria-hidden style={{ position:"fixed",inset:0,width:"100%",height:"100%",pointerEvents:"none",zIndex:900,opacity:.028,mixBlendMode:"overlay" }}>
-      <filter id="sn"><feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch"/></filter>
-      <rect width="100%" height="100%" filter="url(#sn)"/>
-    </svg>
-  );
+  return <canvas ref={ref} style={{ position:"absolute",top:0,left:0,width:"100%",height:"100vh",zIndex:0,opacity:.3,pointerEvents:"none" }} />;
 }
 
 function SplitChars({ text, className = "" }: { text: string; className?: string }) {
@@ -147,7 +150,7 @@ function SplitChars({ text, className = "" }: { text: string; className?: string
         <React.Fragment key={wordIdx}>
           <span style={{ display: "inline-block", whiteSpace: "nowrap" }}>
             {word.split("").map((c, i) => (
-              <span key={i} className="char" style={{ display: "inline-block", willChange: "transform,opacity" }}>
+              <span key={i} className="char" style={{ display: "inline-block" }}>
                 {c}
               </span>
             ))}
@@ -239,7 +242,7 @@ function HeroCLI() {
         {lines.map((l, i) => (
           <div key={i} className="cli-line" style={{ color: l.type === "cmd" ? "var(--green)" : l.type === "out" ? "var(--muted)" : "transparent" }}>
             {l.type === "cmd" && <span className="cli-prompt">›</span>}
-            {l.text || "\u00a0"}
+            {l.text || " "}
           </div>
         ))}
         <div className="cli-line" style={{ color:"var(--green)" }}>
@@ -270,7 +273,7 @@ function TerminalLine({ cmd, run }: { cmd: string; run: boolean }) {
   );
 }
 
-// ─── StepCard — now receives an animRef for GSAP targeting ───────────────────
+// ─── StepCard ───────────────────────────────────────────────────────────────
 function StepCard({ s, index }: { s: typeof STEPS[0]; index: number }) {
   const [inView, setInView] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -280,7 +283,6 @@ function StepCard({ s, index }: { s: typeof STEPS[0]; index: number }) {
     return () => obs.disconnect();
   }, []);
 
-  // Accent lines per card
   const accentColors = ["var(--accent)", "var(--cyan)", "#ff6b35"];
 
   return (
@@ -290,9 +292,7 @@ function StepCard({ s, index }: { s: typeof STEPS[0]; index: number }) {
       data-step-index={index}
       style={{ "--card-accent": accentColors[index] } as React.CSSProperties}
     >
-      {/* Progress bar top */}
       <div className="step-progress-bar" />
-      {/* Glow corner */}
       <div className="step-glow-corner" />
 
       <div className="step-num">{s.num}</div>
@@ -300,7 +300,6 @@ function StepCard({ s, index }: { s: typeof STEPS[0]; index: number }) {
       <div className="step-terminal"><TerminalLine cmd={s.cmd} run={inView} /></div>
       <p className="step-desc">{s.desc}</p>
 
-      {/* Index indicator line */}
       <div className="step-index-line">
         {[0,1,2].map(i => (
           <span key={i} className="step-index-dot" style={{ background: i === index ? accentColors[index] : "var(--border)" }} />
@@ -324,98 +323,102 @@ export default function Products() {
   const dockerRef = useRef<HTMLElement>(null);
   const ctaRef    = useRef<HTMLElement>(null);
 
-  // ── Lenis ─────────────────────────────────────────────────────────────────
+  // ── Smooth Scrolling (WITHOUT normalizeScroll collision) ──────────────────
   useEffect(() => {
+    // IMPORTANT: normalizeScroll(true) was the exact root cause of the touchpad glitch.
+    // Setting normalizeScroll to false restores native hardware momentum to the touchpad.
+    ScrollTrigger.normalizeScroll(false);
+
+    // On mobile touchscreens, native 120Hz momentum scroll is optimal
+    const isTouch = "ontouchstart" in window || navigator.maxTouchPoints > 0;
+    if (isTouch) {
+      return;
+    }
+
+    // On desktop, light Lenis without normalizeScroll gives buttery smooth scrub
     const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => 1 - Math.pow(1 - t, 4),
+      lerp: 0.08,
       smoothWheel: true,
-      wheelMultiplier: 1,
-      touchMultiplier: 2,
+      syncTouch: false,
     });
-    lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add((t) => lenis.raf(t * 1000));
-    ScrollTrigger.normalizeScroll(true);
+
+    lenis.on("scroll", ScrollTrigger.update);
+
+    const onTick = (time: number) => {
+      lenis.raf(time * 1000);
+    };
+    gsap.ticker.add(onTick);
+    gsap.ticker.lagSmoothing(0);
+
     return () => {
+      gsap.ticker.remove(onTick);
       lenis.destroy();
-      gsap.ticker.remove(lenis.raf);
+      ScrollTrigger.normalizeScroll(false);
     };
   }, []);
 
-  // ── GSAP ─────────────────────────────────────────────────────────────────
+  // ── GSAP CINEMATIC ANIMATIONS (Restored 3D Step Sequence + Pinned Scrub) ───
   useLayoutEffect(() => {
-    const ctx = gsap.context(() => {
+    ScrollTrigger.config({
+      ignoreMobileResize: true,
+    });
 
+    const ctx = gsap.context(() => {
       // ── HERO title burst ─────────────────────────────────────────────────
       const chars = asciiRef.current?.querySelectorAll(".char") ?? [];
       gsap.set(chars, {
         opacity: 0,
-        y: () => gsap.utils.random(-90, 90),
-        x: () => gsap.utils.random(-50, 50),
-        scale: () => gsap.utils.random(0.1, 2.8),
-        rotation: () => gsap.utils.random(-180, 180),
-        filter: "blur(6px)",
+        y: () => gsap.utils.random(-80, 80),
+        x: () => gsap.utils.random(-40, 40),
+        scale: () => gsap.utils.random(0.2, 2.5),
+        filter: "blur(5px)",
       });
       gsap.to(chars, {
-        opacity: 1, y: 0, x: 0, scale: 1, rotation: 0, filter: "blur(0px)",
-        duration: 1.05, stagger: { each: 0.022, from: "random" }, ease: "expo.out", delay: 0.5,
+        opacity: 1, y: 0, x: 0, scale: 1, filter: "blur(0px)",
+        duration: 1.0, stagger: { each: 0.022, from: "random" }, ease: "expo.out", delay: 0.35,
       });
 
       const isMobile = window.innerWidth < 860;
-      gsap.from(tagRef.current, { opacity: 0, y: 24, duration: 0.85, ease: "power3.out", delay: 1.65, force3D: true });
-      gsap.from(".hero-btn",   { opacity: 0, y: 28, stagger: 0.11, duration: 0.65, ease: "back.out(1.4)", delay: 2.0, force3D: true });
-      gsap.from(".hero-badge", { opacity: 0, scale: 0.65, stagger: 0.06, duration: 0.45, ease: "back.out(2)", delay: 1.45, force3D: true });
-      gsap.from(".hero-cli",   { opacity: 0, x: isMobile ? 0 : 55, y: isMobile ? 35 : 0, duration: 0.95, ease: "expo.out", delay: 1.85, force3D: true });
-      gsap.from(".scroll-arrow", { opacity: 0, delay: 2.9, duration: 0.55, force3D: true });
+      gsap.from(tagRef.current, { opacity: 0, y: 24, duration: 0.85, ease: "power3.out", delay: 1.4 });
+      gsap.from(".hero-btn",   { opacity: 0, y: 24, stagger: 0.1, duration: 0.6, ease: "back.out(1.4)", delay: 1.6 });
+      gsap.from(".hero-badge", { opacity: 0, scale: 0.7, stagger: 0.05, duration: 0.45, ease: "back.out(2)", delay: 1.2 });
+      gsap.from(".hero-cli",   { opacity: 0, x: isMobile ? 0 : 50, y: isMobile ? 30 : 0, duration: 0.9, ease: "expo.out", delay: 1.4 });
+      gsap.from(".scroll-arrow", { opacity: 0, delay: 2.4, duration: 0.5 });
 
       // ── PREREQS ───────────────────────────────────────────────────────────
       ScrollTrigger.create({
         trigger: prereqRef.current, start: "top 82%", once: true,
         onEnter: () => {
-          gsap.from(".prereq-row",          { opacity: 0, x: -55, stagger: 0.1,  duration: 0.6, ease: "power3.out" });
-          gsap.from(".prereq-section-title",{ opacity: 0, y: 28,                  duration: 0.6, ease: "power3.out" });
+          gsap.from(".prereq-row",          { opacity: 0, x: -50, stagger: 0.09, duration: 0.6, ease: "power3.out" });
+          gsap.from(".prereq-section-title",{ opacity: 0, y: 25, duration: 0.6, ease: "power3.out" });
         },
       });
 
       // ── STEPS — CINEMATIC SCRUBBED SCROLL SEQUENCE ────────────────────────
-      // Strategy:
-      //  1. Pin the section for 3× its own height of scroll distance
-      //  2. Each card enters sequentially: card 0 at progress 0–0.33,
-      //     card 1 at 0.33–0.66, card 2 at 0.66–1.0
-      //  3. Cards slide from bottom with 3D rotation + scale + blur,
-      //     then the previous card subtly recedes to the back
-      //  4. A progress counter at the top tracks which step is active
-
       const stepCards = stepsRef.current?.querySelectorAll<HTMLElement>(".step-card");
       const stepCounter = stepsRef.current?.querySelector<HTMLElement>(".steps-counter");
       const stepCounterNums = stepsRef.current?.querySelectorAll<HTMLElement>(".counter-num");
 
       if (stepCards && stepCards.length === 3 && stepCounter) {
-        // Set initial state — all cards hidden below with 3D tilt
         gsap.set(stepCards, {
           opacity: 0,
-          y: 140,
-          scale: 0.82,
-          rotateX: 22,
-          rotateY: (i) => (i === 0 ? -8 : i === 1 ? 0 : 8),
-          z: -80,
-          force3D: true,
+          y: 120,
+          scale: 0.85,
+          rotateX: 18,
+          rotateY: (i) => (i === 0 ? -6 : i === 1 ? 0 : 6),
+          z: -60,
           transformOrigin: "50% 110%",
         });
 
-        // Build the scrubbed timeline
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: stepsRef.current,
             start: "top top",
-            end: "+=280%",        // 2.8× section height of scroll
+            end: "+=260%",
             pin: true,
-            scrub: 1.2,
+            scrub: 0.8,
             anticipatePin: 1,
-            fastScrollEnd: true,
-            preventOverlaps: true,
             onUpdate: (self) => {
-              // Update active counter dot
               const prog = self.progress;
               const activeIdx = prog < 0.36 ? 0 : prog < 0.68 ? 1 : 2;
               stepCounterNums?.forEach((el, i) => {
@@ -425,72 +428,64 @@ export default function Products() {
           },
         });
 
-        // ── Card 0 enters ──
+        // Card 0 enters
         tl.to(stepCards[0], {
           opacity: 1, y: 0, scale: 1, rotateX: 0, rotateY: 0, z: 0,
-          duration: 0.28, ease: "expo.out",
+          duration: 0.28, ease: "power2.out",
         }, 0)
-        // progress bar for card 0
         .from(stepCards[0].querySelector(".step-progress-bar"), {
-          scaleX: 0, duration: 0.18, ease: "expo.out",
+          scaleX: 0, duration: 0.18, ease: "power2.out",
         }, 0.02)
-
-        // Card 0 recedes (pushes back, dims) as card 1 enters
+        // Card 0 recedes
         .to(stepCards[0], {
-          y: -28, scale: 0.92, opacity: 0.38, z: -55, rotateX: -6,
+          y: -28, scale: 0.92, opacity: 0.38, z: -50, rotateX: -5,
           duration: 0.22, ease: "power2.inOut",
         }, 0.32)
-
-        // ── Card 1 enters ──
+        // Card 1 enters
         .to(stepCards[1], {
           opacity: 1, y: 0, scale: 1, rotateX: 0, rotateY: 0, z: 0,
-          duration: 0.28, ease: "expo.out",
+          duration: 0.28, ease: "power2.out",
         }, 0.34)
         .from(stepCards[1].querySelector(".step-progress-bar"), {
-          scaleX: 0, duration: 0.18, ease: "expo.out",
+          scaleX: 0, duration: 0.18, ease: "power2.out",
         }, 0.36)
-
-        // Card 1 recedes, card 0 recedes further
+        // Card 1 recedes, Card 0 recedes further
         .to(stepCards[0], {
-          y: -45, scale: 0.84, opacity: 0.15, z: -110,
+          y: -42, scale: 0.85, opacity: 0.15, z: -100,
           duration: 0.22, ease: "power2.inOut",
         }, 0.64)
         .to(stepCards[1], {
-          y: -28, scale: 0.92, opacity: 0.38, z: -55, rotateX: -6,
+          y: -28, scale: 0.92, opacity: 0.38, z: -50, rotateX: -5,
           duration: 0.22, ease: "power2.inOut",
         }, 0.64)
-
-        // ── Card 2 enters ──
+        // Card 2 enters
         .to(stepCards[2], {
           opacity: 1, y: 0, scale: 1, rotateX: 0, rotateY: 0, z: 0,
-          duration: 0.28, ease: "expo.out",
+          duration: 0.28, ease: "power2.out",
         }, 0.66)
         .from(stepCards[2].querySelector(".step-progress-bar"), {
-          scaleX: 0, duration: 0.18, ease: "expo.out",
+          scaleX: 0, duration: 0.18, ease: "power2.out",
         }, 0.68)
-
-        // Final state: all 3 cards fully visible and settled
+        // Settle all cards
         .to(stepCards[0], {
           y: 0, scale: 1, opacity: 1, z: 0, rotateX: 0,
-          duration: 0.22, ease: "expo.out",
+          duration: 0.22, ease: "power2.out",
         }, 0.88)
         .to(stepCards[1], {
           y: 0, scale: 1, opacity: 1, z: 0, rotateX: 0,
-          duration: 0.22, ease: "expo.out",
+          duration: 0.22, ease: "power2.out",
         }, 0.90)
-
-        // Counter bar slides in
         .from(stepCounter, {
-          opacity: 0, y: -18, duration: 0.2, ease: "power2.out",
+          opacity: 0, y: -16, duration: 0.2, ease: "power2.out",
         }, 0);
       }
 
+      // ── COMMANDS (Horizontal pinned scroll) ───────────────────────────────
       const track = cmdsRef.current?.querySelector<HTMLElement>(".cmd-track");
       if (track) {
         gsap.to(track, {
           x: () => -(track.scrollWidth - window.innerWidth + 100),
           ease: "none",
-          force3D: true,
           scrollTrigger: {
             trigger: cmdsRef.current,
             start: "top top",
@@ -498,16 +493,15 @@ export default function Products() {
             scrub: 0.8,
             pin: true,
             anticipatePin: 1,
-            fastScrollEnd: true,
-            preventOverlaps: true,
+            invalidateOnRefresh: true,
           },
         });
       }
 
       // ── MODES ─────────────────────────────────────────────────────────────
       gsap.from(".mode-card", {
-        scrollTrigger: { trigger: modesRef.current, start: "top 80%", once: true, fastScrollEnd: true },
-        opacity: 0, scale: 0.82, y: 45, stagger: 0.17, duration: 0.85, ease: "expo.out",
+        scrollTrigger: { trigger: modesRef.current, start: "top 80%", once: true },
+        opacity: 0, scale: 0.85, y: 40, stagger: 0.15, duration: 0.75, ease: "expo.out",
       });
 
       modesRef.current?.querySelectorAll<HTMLElement>(".mode-name").forEach((el) => {
@@ -522,36 +516,36 @@ export default function Products() {
               ).join("");
               iter += 0.55;
               if (iter >= orig.length) { el.textContent = orig; clearInterval(id); }
-            }, 34);
+            }, 32);
           },
         });
       });
 
       // ── DOCKER ────────────────────────────────────────────────────────────
       gsap.from(".docker-card", {
-        scrollTrigger: { trigger: dockerRef.current, start: "top 80%", once: true, fastScrollEnd: true },
-        opacity: 0, y: 36, stagger: 0.055, duration: 0.5, ease: "back.out(1.4)",
+        scrollTrigger: { trigger: dockerRef.current, start: "top 80%", once: true },
+        opacity: 0, y: 30, stagger: 0.05, duration: 0.5, ease: "back.out(1.4)",
       });
       gsap.from(".docker-title .char", {
         scrollTrigger: { trigger: dockerRef.current, start: "top 84%", once: true },
-        opacity: 0, scale: 2.2, rotation: () => gsap.utils.random(-28, 28),
-        stagger: 0.04, duration: 0.65, ease: "expo.out",
+        opacity: 0, scale: 2.0, rotation: () => gsap.utils.random(-20, 20),
+        stagger: 0.035, duration: 0.6, ease: "expo.out",
       });
 
       // ── CTA ───────────────────────────────────────────────────────────────
       gsap.from(".cta-title .char", {
         scrollTrigger: { trigger: ctaRef.current, start: "top 84%", once: true },
-        opacity: 0, y: 55, scale: 0.55, stagger: 0.045, duration: 0.75, ease: "back.out(1.7)",
+        opacity: 0, y: 45, scale: 0.6, stagger: 0.04, duration: 0.7, ease: "back.out(1.7)",
       });
       gsap.from(".cta-btn", {
         scrollTrigger: { trigger: ctaRef.current, start: "top 80%", once: true },
-        opacity: 0, scale: 0, rotation: -8, duration: 0.65, ease: "back.out(2)", delay: 0.3,
+        opacity: 0, scale: 0.5, rotation: -6, duration: 0.6, ease: "back.out(2)", delay: 0.25,
       });
 
       // ── PARALLAX labels ───────────────────────────────────────────────────
       gsap.utils.toArray<HTMLElement>(".par-label").forEach((el) => {
         gsap.to(el, {
-          yPercent: -22, ease: "none",
+          yPercent: -18, ease: "none",
           scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true },
         });
       });
@@ -567,9 +561,9 @@ export default function Products() {
         :root{
           --font:'JetBrains Mono','Courier New',monospace;
         }
-        .cli-page-wrapper{background:var(--bg);color:var(--text);font-family:var(--font);overflow-x:hidden;width:100%;min-height:100vh;}
+        .cli-page-wrapper{background:var(--bg);color:var(--text);font-family:var(--font);overflow-x:hidden;width:100%;min-height:100vh;-webkit-overflow-scrolling:touch;}
         .cli-page-wrapper ::selection{background:var(--accent);color:#fff}
-        .cli-page-wrapper ::-webkit-scrollbar{width:3px}
+        .cli-page-wrapper ::-webkit-scrollbar{width:4px}
         .cli-page-wrapper ::-webkit-scrollbar-thumb{background:var(--accent)}
 
         @keyframes blink    {0%,100%{opacity:1}50%{opacity:0}}
@@ -581,8 +575,6 @@ export default function Products() {
         @keyframes pulse-ring {0%{transform:scale(1);opacity:.7}100%{transform:scale(1.5);opacity:0}}
 
         .grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:var(--bg)}
-
-
 
         /* HERO */
         .hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:3.5rem;padding:6rem 5vw 5rem;position:relative;z-index:1;overflow:hidden}
@@ -597,15 +589,15 @@ export default function Products() {
         @media(max-width:860px){.morph-line{justify-content:center}}
         .morph-label{color:var(--muted);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase}
         .morph-suffix{color:var(--muted);font-size:.78rem}
-        .hero-tagline{font-size:clamp(.78rem,1.35vw,.92rem);color:var(--muted);line-height:1.85;max-width:450px;will-change:opacity,transform}
+        .hero-tagline{font-size:clamp(.78rem,1.35vw,.92rem);color:var(--muted);line-height:1.85;max-width:450px}
         @media(max-width:860px){.hero-tagline{max-width:100%}}
         .hero-badges{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.2rem}
         @media(max-width:860px){.hero-badges{justify-content:center}}
-        .hero-badge{font-size:.6rem;letter-spacing:.11em;text-transform:uppercase;padding:.25rem .7rem;border:1px solid var(--border);color:var(--muted);transition:all .18s;will-change:transform,opacity;cursor:default}
+        .hero-badge{font-size:.6rem;letter-spacing:.11em;text-transform:uppercase;padding:.25rem .7rem;border:1px solid var(--border);color:var(--muted);transition:all .18s;cursor:default}
         .hero-badge:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-glow)}
         .hero-actions{display:flex;gap:.9rem;flex-wrap:wrap;margin-top:.4rem}
         @media(max-width:860px){.hero-actions{justify-content:center}}
-        .hero-btn{padding:.75rem 1.9rem;font-family:var(--font);font-size:.72rem;letter-spacing:.11em;text-transform:uppercase;cursor:pointer;text-decoration:none;display:inline-block;transition:all .2s;will-change:transform,opacity}
+        .hero-btn{padding:.75rem 1.9rem;font-family:var(--font);font-size:.72rem;letter-spacing:.11em;text-transform:uppercase;cursor:pointer;text-decoration:none;display:inline-block;transition:all .2s}
         .hero-btn-primary{background:var(--accent);color:#fff;border:none;font-weight:700}
         .hero-btn-primary:hover{background:var(--text);color:var(--bg);box-shadow:0 0 26px var(--accent-glow);transform:scale(1.04)}
         .hero-btn-secondary{background:transparent;color:var(--accent);border:1px solid var(--border)}
@@ -615,7 +607,7 @@ export default function Products() {
         .scroll-arrow{position:absolute;bottom:1.8rem;left:50%;transform:translateX(-50%);color:var(--muted);font-size:1.25rem}
 
         /* CLI PANEL */
-        .hero-cli{background:var(--surface);border:1px solid var(--border);border-radius:3px;overflow:hidden;box-shadow:0 0 55px var(--accent-glow);will-change:transform,opacity}
+        .hero-cli{background:var(--surface);border:1px solid var(--border);border-radius:3px;overflow:hidden;box-shadow:0 0 55px var(--accent-glow)}
         .cli-titlebar{display:flex;align-items:center;gap:.4rem;padding:.55rem .95rem;background:var(--card);border-bottom:1px solid var(--border)}
         .cli-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
         .cli-title{color:var(--muted);font-size:.64rem;letter-spacing:.09em;margin:0 auto}
@@ -625,7 +617,7 @@ export default function Products() {
 
         /* TICKER */
         .ticker-wrap{overflow:hidden;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--accent-glow);padding:.55rem 0;position:relative;z-index:1}
-        .ticker-track{display:flex;white-space:nowrap;animation:marquee 26s linear infinite;will-change:transform}
+        .ticker-track{display:flex;white-space:nowrap;animation:marquee 26s linear infinite}
         .ticker-item{font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:0 2.2rem;flex-shrink:0}
         .ticker-dot{color:var(--accent);margin-right:.45rem;font-size:.48rem}
 
@@ -638,7 +630,7 @@ export default function Products() {
 
         /* PREREQS */
         .prereq-grid{display:flex;flex-direction:column;gap:.45rem;max-width:640px}
-        .prereq-row{display:grid;grid-template-columns:1fr 105px 1fr;align-items:center;gap:1.4rem;border:1px solid var(--border);padding:.85rem 1.3rem;background:var(--surface);transition:background .16s,border-color .16s;will-change:transform,opacity}
+        .prereq-row{display:grid;grid-template-columns:1fr 105px 1fr;align-items:center;gap:1.4rem;border:1px solid var(--border);padding:.85rem 1.3rem;background:var(--surface);transition:background .16s,border-color .16s}
         .prereq-row:hover{background:var(--card-hover);border-color:var(--accent)}
         .prereq-ver{text-align:center;font-size:.7rem;padding:.18rem .5rem;border:1px solid var(--border);color:var(--accent);letter-spacing:.07em}
         .prereq-cmd{color:var(--muted);font-size:.76rem}
@@ -648,23 +640,18 @@ export default function Products() {
            STEPS SECTION — Cinematic Scroll Sequence
         ═══════════════════════════════════════════════════════ */
         .steps-section{
-          perspective: 1400px;   /* 3D depth for child transforms */
+          perspective: 1400px;
         }
-
-        /* Header stays above the card stage */
         .steps-header{
           margin-bottom: 2.6rem;
           position: relative;
           z-index: 2;
         }
-
-        /* Counter bar — shows which step is "live" */
         .steps-counter{
           display: flex;
           align-items: center;
           gap: .55rem;
           margin-bottom: 2.2rem;
-          will-change: opacity, transform;
         }
         .counter-label{
           font-size: .6rem;
@@ -688,32 +675,25 @@ export default function Products() {
           background: var(--accent-glow);
           box-shadow: 0 0 12px var(--accent-glow);
         }
-
-        /* Card stage — stacking context, centered */
         .steps-stage{
           position: relative;
           perspective: 1200px;
           perspective-origin: 50% 30%;
-          min-height: 340px;   /* reserve space so layout doesn't collapse */
+          min-height: 340px;
         }
-
-        /* Grid still, but cards overlap in 3D during animation */
         .steps-grid{
           display: grid;
           grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
           gap: 1.3rem;
           transform-style: preserve-3d;
         }
-
-        /* Individual cards */
         .step-card{
           border: 1px solid var(--border);
-          padding: 2.1rem 1.7rem 2.1rem;
+          padding: 2.1rem 1.7rem;
           background: var(--card);
           position: relative;
           overflow: hidden;
           transition: border-color .22s, box-shadow .22s;
-          will-change: transform, opacity, filter;
           transform-style: preserve-3d;
           transform-origin: 50% 110%;
         }
@@ -721,8 +701,6 @@ export default function Products() {
           border-color: var(--card-accent, var(--accent));
           box-shadow: 0 16px 46px var(--accent-glow);
         }
-
-        /* Animated top progress bar */
         .step-progress-bar{
           position: absolute;
           top: 0; left: 0; right: 0;
@@ -730,8 +708,6 @@ export default function Products() {
           background: linear-gradient(90deg, transparent, var(--card-accent, var(--accent)), transparent);
           transform-origin: left center;
         }
-
-        /* Glow corner */
         .step-glow-corner{
           position: absolute;
           top: -30px; right: -30px;
@@ -743,7 +719,6 @@ export default function Products() {
           transition: opacity .3s;
         }
         .step-card:hover .step-glow-corner{ opacity: .18; }
-
         .step-num{font-size:4.2rem;font-weight:900;color:var(--accent-glow);position:absolute;top:.7rem;right:1.1rem;line-height:1;pointer-events:none;user-select:none}
         .step-title{font-size:1rem;font-weight:700;margin-bottom:1rem;letter-spacing:.04em}
         .step-terminal{background:var(--surface);border:1px solid var(--border);padding:.7rem 1rem;margin-bottom:.9rem;font-size:.73rem;overflow-x:auto}
@@ -751,26 +726,14 @@ export default function Products() {
         .prompt{color:var(--accent);margin-right:.3rem}
         .blink{color:var(--accent);animation:blink 1s step-end infinite}
         .step-desc{font-size:.78rem;color:var(--muted);line-height:1.8}
-
-        /* Step progress dots */
-        .step-index-line{
-          display: flex;
-          gap: .38rem;
-          margin-top: 1.2rem;
-          padding-top: .9rem;
-          border-top: 1px solid var(--border);
-        }
-        .step-index-dot{
-          width: 6px; height: 6px;
-          border-radius: 50%;
-          transition: background .3s;
-        }
+        .step-index-line{display: flex; gap: .38rem; margin-top: 1.2rem; padding-top: .9rem; border-top: 1px solid var(--border);}
+        .step-index-dot{width: 6px; height: 6px; border-radius: 50%; transition: background .3s;}
 
         /* CMD HORIZ SCROLL */
         .cmd-section{overflow:hidden;padding:0!important;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
         .cmd-header{padding:4.5rem clamp(1.4rem,6vw,6rem) 2.2rem}
-        .cmd-track{display:flex;gap:1.3rem;padding:2.2rem clamp(1.4rem,6vw,6rem);padding-right:38vw;width:max-content;will-change:transform}
-        .cmd-card{flex-shrink:0;width:290px;border:1px solid var(--border);padding:1.7rem;background:var(--surface);position:relative;overflow:hidden;transition:border-color .22s,background .22s;will-change:transform}
+        .cmd-track{display:flex;gap:1.3rem;padding:2.2rem clamp(1.4rem,6vw,6rem);padding-right:38vw;width:max-content}
+        .cmd-card{flex-shrink:0;width:290px;border:1px solid var(--border);padding:1.7rem;background:var(--surface);position:relative;overflow:hidden;transition:border-color .22s,background .22s}
         .cmd-card:hover{border-color:var(--accent);background:var(--card-hover)}
         .cmd-card-label{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:1rem;display:flex;align-items:center;gap:.45rem}
         .cmd-card-label::before{content:'';width:14px;height:1px;background:var(--border)}
@@ -782,7 +745,7 @@ export default function Products() {
 
         /* MODES */
         .modes-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1.3rem}
-        .mode-card{padding:2.6rem 2.1rem;border:1px solid var(--border);position:relative;overflow:hidden;background:var(--card);transition:transform .22s,box-shadow .22s;will-change:transform,opacity}
+        .mode-card{padding:2.6rem 2.1rem;border:1px solid var(--border);position:relative;overflow:hidden;background:var(--card);transition:transform .22s,box-shadow .22s}
         .mode-card:hover{transform:scale(1.022);box-shadow:0 0 36px var(--accent-glow)}
         .mode-tag{display:inline-block;padding:.22rem .85rem;font-size:.65rem;letter-spacing:.13em;text-transform:uppercase;font-weight:700;margin-bottom:1.2rem;border:1px solid currentColor}
         .mode-name{font-size:2.2rem;font-weight:900;margin-bottom:.45rem;letter-spacing:.04em}
@@ -794,7 +757,7 @@ export default function Products() {
         .docker-inner{display:grid;grid-template-columns:1fr 1fr;gap:4.5rem;align-items:center}
         @media(max-width:768px){.docker-inner{grid-template-columns:1fr}}
         .docker-stack-grid{display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
-        .docker-card{border:1px solid var(--border);padding:1rem;background:var(--surface);transition:background .16s,border-color .16s,transform .16s;will-change:transform,opacity}
+        .docker-card{border:1px solid var(--border);padding:1rem;background:var(--surface);transition:background .16s,border-color .16s,transform .16s}
         .docker-card:hover{background:var(--card-hover);border-color:var(--accent);transform:translateX(3px)}
         .docker-card-name{font-size:.72rem;font-weight:700;color:var(--accent);letter-spacing:.06em;text-transform:uppercase}
         .docker-card-ver{font-size:.65rem;color:var(--muted);margin-top:.22rem}
@@ -810,25 +773,21 @@ export default function Products() {
 
         /* CTA */
         .cta-inner{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8rem 2rem;position:relative}
-        .cta-title{font-size:clamp(2.4rem,7vw,5.4rem);font-weight:900;line-height:1;color:var(--text);margin-bottom:1.6rem;position:relative;z-index:1;will-change:transform,opacity}
+        .cta-title{font-size:clamp(2.4rem,7vw,5.4rem);font-weight:900;line-height:1;color:var(--text);margin-bottom:1.6rem;position:relative;z-index:1}
         .cta-sub{color:var(--muted);font-size:.86rem;margin-bottom:2.6rem;line-height:1.85;max-width:440px;position:relative;z-index:1}
-        .cta-btn{display:inline-block;padding:1.05rem 2.8rem;background:var(--accent);color:#fff;font-family:var(--font);font-size:.82rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;border:none;cursor:pointer;text-decoration:none;transition:all .26s;position:relative;z-index:1;will-change:transform,opacity}
+        .cta-btn{display:inline-block;padding:1.05rem 2.8rem;background:var(--accent);color:#fff;font-family:var(--font);font-size:.82rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;border:none;cursor:pointer;text-decoration:none;transition:all .26s;position:relative;z-index:1}
         .cta-btn:hover{background:var(--text);color:var(--bg);box-shadow:0 0 38px var(--accent-glow);transform:scale(1.05)}
         .warn{margin-top:2rem;font-size:.65rem;color:var(--warning);letter-spacing:.1em;position:relative;z-index:1}
-
       `}</style>
 
-      {/* Fixed layers */}
-      <MatrixCanvas />
+      {/* Fixed Background */}
       <div className="grid-bg" />
-      <NoiseTexture />
-
-
 
       <div className="cli-page-wrapper" ref={wrapRef}>
 
         {/* ── HERO ──────────────────────────────────────────────────────────── */}
         <section className="hero" id="hero">
+          <MatrixCanvas />
           <div className="v-line v-l" />
           <div className="v-line v-r" />
 
@@ -897,8 +856,6 @@ export default function Products() {
 
         {/* ── INSTALL STEPS — Cinematic Scroll Sequence ─────────────────────── */}
         <section ref={stepsRef} id="install" className="steps-section">
-
-          {/* Fixed header */}
           <div className="steps-header">
             <div className="eyebrow par-label">Installation / Three Steps</div>
             <h2 className="sec-title">Get <span>Running</span></h2>
@@ -920,7 +877,6 @@ export default function Products() {
               {STEPS.map((s, i) => <StepCard key={s.num} s={s} index={i} />)}
             </div>
           </div>
-
         </section>
 
         <div className="divider" />
