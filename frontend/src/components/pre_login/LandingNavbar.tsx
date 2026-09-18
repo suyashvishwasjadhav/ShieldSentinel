@@ -6,7 +6,7 @@ import {
   useMotionValue,
   useSpring,
 } from "framer-motion";
-import { Shield, Menu, X, ArrowRight, LayoutDashboard, Zap } from "lucide-react";
+import { Shield, Menu, X, ArrowRight, ArrowUpRight, LayoutDashboard, Zap } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import { ThemeToggle } from "../shared/ThemeToggle";
 import { gsap } from "gsap";
@@ -168,135 +168,60 @@ function useMagnetic(strength = 0.4) {
   return { ref, sx, sy, onMove, onLeave };
 }
 
-// ─── Premium Premium Button (User's style) ───────────────────────────────────
-function PremiumButton({
-  children,
+// ─── Unique Animated Navbar Button (Unified Design Language) ──────────────────
+function NavbarAuthButton({
+  label,
+  variant = "primary",
   onClick,
+  icon,
   className = "",
-  type = "button",
-  variant = "accent"
 }: {
-  children: React.ReactNode;
+  label: string;
+  variant?: "primary" | "secondary";
   onClick?: () => void;
+  icon?: React.ReactNode;
   className?: string;
-  type?: "button" | "submit";
-  variant?: "accent" | "emerald" | "secondary";
 }) {
-  let defaultBg = "";
-  let hoverBg = "";
-  let textColor = "text-white";
-  let hoverTextColor = "hover:text-black";
-  let iconBgHoverClass = "group-hover:bg-gray-50";
-  let iconColorClass = "group-hover:text-black text-white";
-  let iconBorderClass = "border-white/30 group-hover:border-gray-700";
-
-  if (variant === "secondary") {
-    // Starts Transparent, Hovers Teal
-    defaultBg = "bg-transparent border-accent/40";
-    hoverBg = "before:bg-accent hover:text-white";
-    textColor = "text-text";
-    hoverTextColor = "hover:text-white";
-    iconBgHoverClass = "group-hover:bg-accent";
-    iconColorClass = "group-hover:text-white text-accent";
-    iconBorderClass = "border-accent/30 group-hover:border-white/30";
-  } else {
-    // Starts Teal/Emerald, Hovers Surface
-    defaultBg = variant === "emerald" ? "bg-emerald-500 border-emerald-500" : "bg-accent border-accent";
-    hoverBg = "before:bg-surface hover:text-text";
-    textColor = "text-white";
-    hoverTextColor = "hover:text-text";
-    iconBgHoverClass = "group-hover:bg-surface";
-    iconColorClass = "group-hover:text-text text-white";
-    iconBorderClass = "border-white/30 group-hover:border-border";
-  }
+  const isPrimary = variant === "primary";
+  const mag = useMagnetic(0.3);
 
   return (
-    <button
-      type={type}
+    <motion.button
+      ref={mag.ref as React.Ref<HTMLButtonElement>}
+      style={{ x: mag.sx, y: mag.sy }}
+      onMouseMove={mag.onMove}
+      onMouseLeave={mag.onLeave}
+      whileHover={{ scale: 1.04 }}
+      whileTap={{ scale: 0.95 }}
       onClick={onClick}
-      className={`flex justify-center gap-2 items-center mx-auto shadow-xl text-xs font-black uppercase tracking-widest ${defaultBg} ${textColor} backdrop-blur-md isolation-auto before:absolute before:w-full before:transition-all before:duration-700 before:hover:w-full before:-left-full before:hover:left-0 before:rounded-full ${hoverBg} before:-z-10 before:aspect-square before:hover:scale-150 before:hover:duration-700 relative z-10 px-3.5 py-1.5 overflow-hidden border-2 rounded-full group ${className}`}
+      className={`relative group inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full text-xs font-black uppercase tracking-wider overflow-hidden select-none whitespace-nowrap flex-nowrap transition-all duration-300 ${
+        isPrimary
+          ? "bg-gradient-to-r from-accent via-[#e62020] to-accent text-white shadow-[0_0_18px_rgba(var(--accent-rgb),0.35)] hover:shadow-[0_0_28px_rgba(var(--accent-rgb),0.6)] border border-white/25"
+          : "bg-surface/70 backdrop-blur-md border border-border text-text hover:border-accent/50 hover:bg-accent/10 hover:text-accent shadow-sm"
+      } ${className}`}
     >
-      {children}
-      <svg
-        className={`w-6 h-6 justify-end group-hover:rotate-90 ${iconBgHoverClass} ${iconColorClass} ease-linear duration-300 rounded-full border ${iconBorderClass} group-hover:border-none p-1.5 rotate-45 flex-shrink-0 transition-all`}
-        viewBox="0 0 16 19"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <path
-          d="M7 18C7 18.5523 7.44772 19 8 19C8.55228 19 9 18.5523 9 18H7ZM8.70711 0.292893C8.31658 -0.0976311 7.68342 -0.0976311 7.29289 0.292893L0.928932 6.65685C0.538408 7.04738 0.538408 7.68054 0.928932 8.07107C1.31946 8.46159 1.95262 8.46159 2.34315 8.07107L8 2.41421L13.6569 8.07107C14.0474 8.46159 14.6805 8.46159 15.0711 8.07107C15.4616 7.68054 15.4616 7.04738 15.0711 6.65685L8.70711 0.292893ZM9 18L9 1H7L7 18H9Z"
-          className="fill-current"
-        />
-      </svg>
-    </button>
-  );
-}
+      {/* Moving light beam / shimmer sweep across the button */}
+      <span className="absolute inset-0 w-[200%] -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-out bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none" />
 
-// ─── Glitch Login/Logout Button ───────────────────────────────────────────────
-function AuthButton({ onClick, label = "Log in" }: { onClick?: () => void, label?: string }) {
-  const [glitching, setGlitching] = useState(false);
-  const mag = useMagnetic(0.5);
+      {/* Subtle pulse border highlight for primary */}
+      {isPrimary && (
+        <span className="absolute inset-0 rounded-full border border-white/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+      )}
 
-  const trigger = () => {
-    setGlitching(true);
-    setTimeout(() => setGlitching(false), 540);
-  };
+      {/* Label text - strictly whitespace-nowrap */}
+      <span className="relative z-10 whitespace-nowrap">{label}</span>
 
-  return (
-    <>
-      <style>{`
-        @keyframes g1 { 0%,100%{transform:translateX(-3px) skewX(-2deg)} 50%{transform:translateX(3px) skewX(2deg)} }
-        @keyframes g2 { 0%,100%{transform:translateX(3px) skewX(1deg)}  50%{transform:translateX(-3px) skewX(-1deg)} }
-      `}</style>
-
-      <motion.button
-        ref={mag.ref as React.Ref<HTMLButtonElement>}
-        style={{ x: mag.sx, y: mag.sy }}
-        onMouseMove={mag.onMove}
-        onMouseLeave={mag.onLeave}
-        onMouseEnter={trigger}
-        onClick={onClick}
-        whileTap={{ scale: 0.93 }}
-        className="relative group px-4 py-2 rounded-xl text-sm font-black tracking-widest uppercase
-          border border-white/10 hover:border-accent/50 overflow-hidden
-          text-muted hover:text-text transition-colors duration-200"
-      >
-        {/* hover fill */}
-        <motion.span
-          className="absolute inset-0 bg-accent/20 rounded-xl pointer-events-none z-[-1]"
-          initial={{ opacity: 0 }}
-          whileHover={{ opacity: 1 }}
-          transition={{ duration: 0.2 }}
-        />
-
-        {/* scan-line sweep */}
-        <span className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100
-          bg-gradient-to-b from-transparent via-accent/10 to-transparent
-          -translate-y-full group-hover:translate-y-full transition-transform duration-700 ease-in-out" />
-
-        {/* RGB glitch layers */}
-        {glitching && (
-          <>
-            <span className="absolute inset-0 flex items-center justify-center
-              text-[var(--accent)] text-sm font-black tracking-widest uppercase
-              pointer-events-none mix-blend-screen"
-              style={{ clipPath: "polygon(0 28%,100% 28%,100% 52%,0 52%)", animation: "g1 0.18s steps(1) infinite" }}>
-              {label}
-            </span>
-            <span className="absolute inset-0 flex items-center justify-center
-              text-[var(--dim)] text-sm font-black tracking-widest uppercase
-              pointer-events-none mix-blend-screen"
-              style={{ clipPath: "polygon(0 56%,100% 56%,100% 78%,0 78%)", animation: "g2 0.18s steps(1) infinite" }}>
-              {label}
-            </span>
-          </>
+      {/* Animated icon */}
+      <span className="relative z-10 flex items-center justify-center transition-transform duration-300 group-hover:translate-x-0.5">
+        {icon ? (
+          icon
+        ) : isPrimary ? (
+          <ArrowUpRight className="w-3.5 h-3.5 group-hover:-translate-y-0.5 transition-transform duration-300" />
+        ) : (
+          <ArrowRight className="w-3.5 h-3.5 opacity-70 group-hover:opacity-100 transition-opacity duration-300" />
         )}
-
-        <span className="relative z-10 flex items-center gap-2">
-          <Zap className="w-3.5 h-3.5 text-accent flex-shrink-0" />
-          <WaveText text={label} activeColor />
-        </span>
-      </motion.button>
-    </>
+      </span>
+    </motion.button>
   );
 }
 
@@ -554,26 +479,26 @@ export function LandingNavbar({
             </div>
 
             {isLoggedIn ? (
-              <div className="w-[220px] shrink-0 flex items-center justify-end gap-3 ml-2">
+              <div className="w-[230px] shrink-0 flex items-center justify-end gap-2.5 ml-2 whitespace-nowrap">
                 <Link to="/dashboard">
-                  <PremiumButton>
-                    Dashboard
-                  </PremiumButton>
+                  <NavbarAuthButton
+                    label="Dashboard"
+                    variant="primary"
+                    icon={<LayoutDashboard className="w-3.5 h-3.5" />}
+                  />
                 </Link>
-                <AuthButton label="Log out" onClick={logout} />
+                <NavbarAuthButton label="Log out" variant="secondary" onClick={logout} />
               </div>
             ) : (
-              <div className="w-[220px] shrink-0 flex items-center justify-end gap-3 ml-2">
+              <div className="w-[230px] shrink-0 flex items-center justify-end gap-2.5 ml-2 whitespace-nowrap">
                 {!(hideLogin || location.pathname === "/login") && (
                   <Link to="/login">
-                    <AuthButton label="Log in" />
+                    <NavbarAuthButton label="Log in" variant="secondary" />
                   </Link>
                 )}
                 {!(hideJoinNow || location.pathname === "/signup") && (
                   <Link to="/signup">
-                    <PremiumButton variant="secondary">
-                      Join Now
-                    </PremiumButton>
+                    <NavbarAuthButton label="Join Now" variant="primary" />
                   </Link>
                 )}
               </div>
@@ -679,30 +604,30 @@ export function LandingNavbar({
                 {isLoggedIn ? (
                   <>
                     <Link to="/dashboard" onClick={() => setIsMenuOpen(false)}>
-                      <PremiumButton className="w-full !py-4 justify-center">
-                        Dashboard
-                      </PremiumButton>
+                      <NavbarAuthButton
+                        label="Dashboard"
+                        variant="primary"
+                        icon={<LayoutDashboard className="w-4 h-4" />}
+                        className="w-full !py-3.5"
+                      />
                     </Link>
-                    <button
+                    <NavbarAuthButton
+                      label="Log out"
+                      variant="secondary"
                       onClick={() => { logout(); setIsMenuOpen(false); }}
-                      className="w-full py-4 rounded-2xl border border-white/10 text-muted font-bold
-                        hover:bg-white/5 transition-colors"
-                    >
-                      Log out
-                    </button>
+                      className="w-full !py-3.5"
+                    />
                   </>
                 ) : (
                   <>
                     {!hideLogin && (
                       <Link to="/login" onClick={() => setIsMenuOpen(false)}>
-                        <AuthButton label="Log in" />
+                        <NavbarAuthButton label="Log in" variant="secondary" className="w-full !py-3.5" />
                       </Link>
                     )}
                     {!hideJoinNow && (
                       <Link to="/signup" onClick={() => setIsMenuOpen(false)}>
-                        <PremiumButton variant="secondary" className="w-full !py-4 justify-center">
-                          Join Now
-                        </PremiumButton>
+                        <NavbarAuthButton label="Join Now" variant="primary" className="w-full !py-3.5" />
                       </Link>
                     )}
                   </>
