@@ -770,8 +770,20 @@ export default function Products() {
             </div>
 
             <div className="hero-actions">
-              <a href="#install" className="hero-btn hero-btn-primary">Install Now →</a>
-              <a href="#commands" className="hero-btn hero-btn-secondary">View CLI Commands</a>
+              <button
+                type="button"
+                onClick={() => document.getElementById("install")?.scrollIntoView({ behavior: "smooth" })}
+                className="hero-btn hero-btn-primary"
+              >
+                Install Now →
+              </button>
+              <button
+                type="button"
+                onClick={() => document.getElementById("commands")?.scrollIntoView({ behavior: "smooth" })}
+                className="hero-btn hero-btn-secondary"
+              >
+                View CLI Commands
+              </button>
             </div>
           </div>
 

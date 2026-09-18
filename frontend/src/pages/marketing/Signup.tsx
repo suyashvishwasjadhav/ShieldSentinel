@@ -13,7 +13,6 @@ import { authApi } from "../../lib/api";
 import { useAuth } from "../../contexts/AuthContext";
 import { Button } from "../../components/ui/Button";
 import { SafeAvatar } from "../../components/shared/SafeAvatar";
-import { LandingNavbar } from "../../components/pre_login/LandingNavbar";
 import toast from "react-hot-toast";
 import { clsx } from "clsx";
 
@@ -1106,9 +1105,6 @@ export default function Signup() {
         }
         .btn-google:disabled { opacity: 0.5; cursor: not-allowed; }
       `}</style>
-
-      {/* Navbar */}
-      <LandingNavbar hideJoinNow={true} />
 
       {/* Main content row — grows below the navbar */}
       <div className="flex flex-1 min-h-0 pt-16 overflow-hidden">

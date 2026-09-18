@@ -86,7 +86,7 @@ const AppShellRoute = ({ children }: { children: React.ReactNode }) => (
 export default function App() {
   const { isLoggedIn } = useAuth();
   const location = useLocation();
-  const isMarketingPage = ["/", "/home", "/about", "/pricing", "/faq", "/cli", "/extension"].includes(location.pathname);
+  const isMarketingPage = ["/", "/home", "/about", "/pricing", "/faq", "/cli", "/extension", "/login", "/signup"].includes(location.pathname);
 
   return (
     <ErrorBoundary>

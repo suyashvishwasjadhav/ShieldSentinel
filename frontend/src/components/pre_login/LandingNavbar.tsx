@@ -19,43 +19,32 @@ function AnimatedLogo() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ delay: 0.2 });
+      const tl = gsap.timeline({ delay: 0.1 });
 
-      // Setup initial state: Shield pushed right, Text pushed left + hidden
       gsap.set(shieldRef.current, {
-        x: 60,       // Center it horizontally over where text will slide out
-        scale: 0,
-        rotate: 180,
+        scale: 0.8,
+        opacity: 0,
+        rotate: -20,
       });
 
       gsap.set(textRef.current, {
-        x: -40,      // Text tucked behind shield
-        clipPath: "inset(0 100% 0 0)", // Clipped from right
+        x: -16,
         opacity: 0,
       });
 
-      // 1. Shield pops in (no text)
       tl.to(shieldRef.current, {
         scale: 1,
+        opacity: 1,
         rotate: 0,
-        duration: 0.7,
-        ease: "back.out(1.5)",
-      });
-
-      // 2. Shield swipes left, Text slides right and reveals
-      tl.to(shieldRef.current, {
-        x: 0,
-        duration: 0.85,
-        ease: "power3.inOut",
-      }, "+=0.2");
-
-      tl.to(textRef.current, {
+        duration: 0.5,
+        ease: "back.out(1.7)",
+      })
+      .to(textRef.current, {
         x: 0,
         opacity: 1,
-        clipPath: "inset(0 0% 0 0)",
-        duration: 0.85,
-        ease: "power3.inOut",
-      }, "<");
+        duration: 0.45,
+        ease: "power2.out",
+      }, "-=0.15");
 
     }, containerRef);
     return () => ctx.revert();
@@ -75,17 +64,19 @@ function AnimatedLogo() {
         }}
         transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
         className="w-9 h-9 rounded-xl bg-accent/15 flex items-center justify-center
-          border border-accent/40 relative z-20"
+          border border-accent/40 relative z-20 shrink-0"
       >
         <Shield className="w-5 h-5 text-accent drop-shadow-[0_0_8px_rgba(var(--accent-rgb),0.5)]" />
       </motion.div>
 
-      <div
-        ref={textRef}
-        className="text-xl font-head font-900 tracking-tighter text-text flex relative z-10 whitespace-nowrap"
-      >
-        <span>Shield</span>
-        <span className="text-accent italic ml-0.5">Sentinel</span>
+      <div className="overflow-hidden">
+        <div
+          ref={textRef}
+          className="text-xl font-head font-900 tracking-tighter text-text flex relative z-10 whitespace-nowrap"
+        >
+          <span>Shield</span>
+          <span className="text-accent italic ml-0.5">Sentinel</span>
+        </div>
       </div>
     </div>
   );
@@ -312,15 +303,23 @@ function AuthButton({ onClick, label = "Log in" }: { onClick?: () => void, label
 // ─── Sliding-pill nav with letter bounce on hover ─────────────────────────────
 function SliderNav({
   links,
+  currentPath,
   onNavigate,
 }: {
   links: { name: string; href: string }[];
+  currentPath: string;
   onNavigate: (href: string) => void;
 }) {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
-  const [activeIdx, setActiveIdx] = useState<number | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const btnRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const linkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+
+  const activeIdx = links.findIndex((l) => {
+    if (l.href.startsWith("#")) {
+      return currentPath === "/" && window.location.hash === l.href;
+    }
+    return currentPath === l.href;
+  });
 
   const pillX = useMotionValue(0);
   const pillW = useMotionValue(0);
@@ -329,27 +328,27 @@ function SliderNav({
   const [pillVisible, setPillVisible] = useState(false);
 
   const moveTo = (idx: number) => {
-    const btn = btnRefs.current[idx];
+    const el = linkRefs.current[idx];
     const container = containerRef.current;
-    if (!btn || !container) return;
-    const b = btn.getBoundingClientRect();
+    if (!el || !container) return;
+    const b = el.getBoundingClientRect();
     const c = container.getBoundingClientRect();
     pillX.set(b.left - c.left);
     pillW.set(b.width);
   };
 
+  useEffect(() => {
+    if (activeIdx !== -1 && linkRefs.current[activeIdx]) {
+      moveTo(activeIdx);
+      setPillVisible(true);
+    } else {
+      setPillVisible(false);
+    }
+  }, [activeIdx, currentPath]);
+
   return (
-    <motion.div
+    <div
       ref={containerRef}
-      variants={{
-        hidden: {},
-        visible: {
-          transition: {
-            staggerChildren: 0.08,
-            staggerDirection: 1, // Left to Right
-          },
-        },
-      }}
       className="relative flex items-center gap-0.5"
     >
       {/* sliding pill background */}
@@ -371,17 +370,10 @@ function SliderNav({
         const isHovered = hoveredIdx === i;
 
         return (
-          <motion.button
+          <Link
             key={link.name}
-            ref={(el) => (btnRefs.current[i] = el)}
-            variants={{
-              hidden: { x: -25, opacity: 0 },
-              visible: {
-                x: 0,
-                opacity: 1,
-                transition: { type: "spring", stiffness: 200, damping: 22 },
-              },
-            }}
+            to={link.href.startsWith("#") ? `/${link.href}` : link.href}
+            ref={(el) => (linkRefs.current[i] = el)}
             onMouseEnter={() => {
               setPillVisible(true);
               setHoveredIdx(i);
@@ -389,16 +381,16 @@ function SliderNav({
             }}
             onMouseLeave={() => {
               setHoveredIdx(null);
-              if (activeIdx !== null) moveTo(activeIdx);
+              if (activeIdx !== -1) moveTo(activeIdx);
               else setPillVisible(false);
             }}
-            onClick={() => {
-              setActiveIdx(i);
-              moveTo(i);
-              onNavigate(link.href);
+            onClick={(e) => {
+              if (link.href.startsWith("#")) {
+                e.preventDefault();
+                onNavigate(link.href);
+              }
             }}
-            className="group relative z-10 px-4 py-2 text-sm font-bold tracking-tight uppercase
-              transition-colors duration-150"
+            className="group relative z-10 px-4 py-2 text-sm font-bold tracking-tight uppercase transition-colors duration-150 inline-block"
             style={{ color: isHovered || isActive ? "var(--color-text)" : "var(--color-muted)" }}
           >
             {/* per-letter bounce & underline */}
@@ -424,10 +416,10 @@ function SliderNav({
                 transition={{ type: "spring", stiffness: 500, damping: 30 }}
               />
             )}
-          </motion.button>
+          </Link>
         );
       })}
-    </motion.div>
+    </div>
   );
 }
 
@@ -492,6 +484,9 @@ export function LandingNavbar({
       ? "bg-bg/75 backdrop-blur-2xl border-border/60 shadow-[0_1px_48px_rgba(0,0,0,0.4)]"
       : "bg-transparent border-transparent";
 
+  const effectiveHideLogin = hideLogin || location.pathname === "/login";
+  const effectiveHideJoinNow = hideJoinNow || location.pathname === "/signup";
+
   return (
     <motion.nav
       initial="hidden"
@@ -501,18 +496,16 @@ export function LandingNavbar({
         visible: {
           opacity: 1,
           transition: {
-            staggerChildren: 0.15,
-            delayChildren: 0.2,
-            staggerDirection: 1, // Left to Right stagger
+            duration: 0.3,
           },
         },
       }}
       className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-500 border-b ${glass}`}
     >
-      <div className="max-w-7xl mx-auto px-6 flex items-center justify-between flex-nowrap py-2.5">
+      <div className="max-w-7xl mx-auto px-6 flex items-center justify-between flex-nowrap py-2.5 relative">
 
-        {/* ── Logo ── */}
-        <div className="shrink-0">
+        {/* ── Logo (Left) ── */}
+        <div className="w-[200px] shrink-0 flex items-center z-10">
           <Link
             to="/"
             className="block"
@@ -522,73 +515,44 @@ export function LandingNavbar({
           </Link>
         </div>
 
-        {/* ── Desktop ── */}
-        <motion.div
-          variants={{
-            hidden: { opacity: 0 },
-            visible: {
-              opacity: 1,
-              transition: {
-                staggerChildren: 0.1,
-                staggerDirection: 1, // Left to Right within desktop group
-              },
-            },
-          }}
-          className="hidden lg:flex items-center gap-8"
-        >
-          <SliderNav links={navLinks} onNavigate={handleScrollTo} />
+        {/* ── Desktop Center (Locked to exact center, never moves) ── */}
+        <div className="hidden lg:flex items-center justify-center absolute left-1/2 -translate-x-1/2 z-10 pointer-events-auto">
+          <SliderNav links={navLinks} currentPath={location.pathname} onNavigate={handleScrollTo} />
+        </div>
 
-          <motion.div
-            variants={{
-              hidden: { scaleY: 0, opacity: 0 },
-              visible: { scaleY: 1, opacity: 1 },
-            }}
-            className="h-6 w-px bg-border"
-          />
+        {/* ── Desktop Actions (Right) ── */}
+        <div className="hidden lg:flex items-center justify-end gap-3 z-10 ml-auto w-[240px] shrink-0">
+          <ThemeToggle />
 
-          <motion.div
-            className="flex items-center gap-3"
-            variants={{
-              hidden: { x: -30, opacity: 0 },
-              visible: {
-                x: 0,
-                opacity: 1,
-                transition: { type: "spring", stiffness: 200, damping: 22 },
-              },
-            }}
-          >
-            <ThemeToggle />
-
-            {isLoggedIn ? (
-              <div className="flex items-center gap-3">
-                <Link to="/dashboard">
-                  <PremiumButton>
-                    Dashboard
+          {isLoggedIn ? (
+            <div className="flex items-center gap-3">
+              <Link to="/dashboard">
+                <PremiumButton>
+                  Dashboard
+                </PremiumButton>
+              </Link>
+              <AuthButton label="Log out" onClick={logout} />
+            </div>
+          ) : (
+            <div className="flex items-center gap-3">
+              {!effectiveHideLogin && (
+                <Link to="/login">
+                  <AuthButton label="Log in" />
+                </Link>
+              )}
+              {!effectiveHideJoinNow && (
+                <Link to="/signup">
+                  <PremiumButton variant="secondary">
+                    Join Now
                   </PremiumButton>
                 </Link>
-                <AuthButton label="Log out" onClick={logout} />
-              </div>
-            ) : (
-              <div className="flex items-center gap-3 ml-2">
-                {!hideLogin && (
-                  <Link to="/login">
-                    <AuthButton label="Log in" />
-                  </Link>
-                )}
-                {!hideJoinNow && (
-                  <Link to="/signup">
-                    <PremiumButton variant="secondary">
-                      Join Now
-                    </PremiumButton>
-                  </Link>
-                )}
-              </div>
-            )}
-          </motion.div>
-        </motion.div>
+              )}
+            </div>
+          )}
+        </div>
 
         {/* ── Mobile Toggle ── */}
-        <div className="lg:hidden shrink-0 flex items-center gap-3">
+        <div className="lg:hidden shrink-0 flex items-center gap-3 z-10">
           <ThemeToggle />
           <motion.button
             whileTap={{ scale: 0.88 }}
@@ -639,8 +603,16 @@ export function LandingNavbar({
                     show: { x: 0, opacity: 1, transition: { ease: [0.22, 1, 0.36, 1], duration: 0.42 } },
                   }}
                 >
-                  <button
-                    onClick={() => handleScrollTo(link.href)}
+                  <Link
+                    to={link.href.startsWith("#") ? `/${link.href}` : link.href}
+                    onClick={(e) => {
+                      if (link.href.startsWith("#")) {
+                        e.preventDefault();
+                        handleScrollTo(link.href);
+                      } else {
+                        setIsMenuOpen(false);
+                      }
+                    }}
                     className="group w-full flex items-center gap-4 py-3.5
                       border-b border-white/5 last:border-0"
                   >
@@ -663,7 +635,7 @@ export function LandingNavbar({
                     </span>
                     <ArrowRight className="ml-auto w-4 h-4 text-white/20 group-hover:text-accent
                       group-hover:translate-x-1 transition-all" />
-                  </button>
+                  </Link>
                 </motion.div>
               ))}
 

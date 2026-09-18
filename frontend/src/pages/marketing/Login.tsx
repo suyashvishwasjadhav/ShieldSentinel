@@ -9,7 +9,6 @@ import { Shield, Eye, EyeOff, Mail, Lock, AlertCircle, ArrowRight, WifiOff } fro
 import { authApi } from "../../lib/api";
 import { useAuth } from "../../contexts/AuthContext";
 import { Button } from "../../components/ui/Button";
-import { LandingNavbar } from "../../components/pre_login/LandingNavbar";
 import toast from "react-hot-toast";
 import { clsx } from "clsx";
 
@@ -538,7 +537,6 @@ export default function Login() {
 
   return (
     <div className="min-h-screen bg-bg flex flex-col overflow-hidden" style={{ fontFamily: "'JetBrains Mono', 'Fira Code', monospace" }}>
-      <LandingNavbar hideLogin={true} />
       <div className="flex flex-1 pt-16 overflow-hidden">
       {/* ══ LEFT PANEL ══ */}
       <div className="hidden lg:flex lg:w-[55%] relative overflow-y-auto items-center justify-center">
