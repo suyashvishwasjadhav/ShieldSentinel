@@ -34,21 +34,21 @@ const features: Feature[] = [
     icon: Code2,
     title: "Neural Remediation",
     desc: "One-click AI fixes tailored to your code style, verified against live execution.",
-    accent: "var(--accent-hover, #0d9488)",
+    accent: "var(--accent)",
     tag: "AI",
   },
   {
     icon: Lock,
     title: "WAF Automation",
     desc: "Instant policy generation for Cloudflare and AWS, neutralizing threats at the edge.",
-    accent: "var(--accent-hover, #2dd4bf)",
+    accent: "var(--accent)",
     tag: "WAF",
   },
   {
     icon: FileSearch,
     title: "Audit Compliance",
     desc: "Real-time compliance mapping for ISO27001, SOC2, and PCI-DSS frameworks.",
-    accent: "var(--accent-hover, #0d9488)",
+    accent: "var(--accent)",
     tag: "AUDIT",
   },
   {
@@ -62,7 +62,7 @@ const features: Feature[] = [
     icon: BarChart3,
     title: "Threat Surface Map",
     desc: "Visualize your entire attack surface and interconnected risk pathways.",
-    accent: "#2dd4bf",
+    accent: "var(--accent)",
     tag: "MAP",
   },
 ];
@@ -132,8 +132,9 @@ function FeatureCard({ feat, index }: { feat: Feature; index: number }) {
       <motion.div
         className="relative h-full rounded-[2rem] p-10 border border-border cursor-pointer overflow-hidden shadow-sm"
         style={{
-          background: "rgba(10,10,10,0.8)",
+          background: "var(--card)",
           backdropFilter: "blur(20px)",
+          WebkitBackdropFilter: "blur(20px)",
           transformStyle: "preserve-3d",
         }}
         whileHover={{ scale: 1.02 }}
@@ -141,7 +142,7 @@ function FeatureCard({ feat, index }: { feat: Feature; index: number }) {
       >
         {/* Glowing corner accent */}
         <div
-          className="absolute -top-12 -right-12 w-36 h-36 rounded-full opacity-30 blur-2xl pointer-events-none"
+          className="absolute -top-12 -right-12 w-36 h-36 rounded-full opacity-25 blur-2xl pointer-events-none"
           style={{ background: feat.accent }}
         />
         {/* Bottom shine */}
@@ -178,20 +179,12 @@ function FeatureCard({ feat, index }: { feat: Feature; index: number }) {
 
         {/* Text */}
         <h3
-          className="text-2xl font-black tracking-tighter text-slate-900 mb-4 leading-tight"
+          className="text-2xl font-black tracking-tighter text-[var(--text)] mb-4 leading-tight"
           style={{ fontFamily: "'Syne', sans-serif" }}
         >
           {feat.title}
         </h3>
-        <p className="text-slate-600 text-sm leading-relaxed font-medium">{feat.desc}</p>
-
-        {/* Index number watermark */}
-        <div
-          className="absolute bottom-8 right-10 text-6xl font-black opacity-[0.1] select-none pointer-events-none"
-          style={{ fontFamily: "'Syne', sans-serif", color: feat.accent }}
-        >
-          {String(index + 1).padStart(2, "0")}
-        </div>
+        <p className="text-[var(--muted)] text-sm leading-relaxed font-medium">{feat.desc}</p>
       </motion.div>
     </TiltCard>
   );
@@ -378,7 +371,7 @@ export function FeaturesGrid() {
         />
         <div
           className="absolute bottom-1/3 right-1/4 w-[500px] h-[500px] rounded-full opacity-[0.08] blur-[100px] pointer-events-none"
-          style={{ background: "radial-gradient(circle, var(--accent-hover, #0d9488), transparent)" }}
+          style={{ background: "radial-gradient(circle, var(--accent), transparent)" }}
         />
 
         <div className="max-w-7xl mx-auto px-6 md:px-10">
@@ -433,7 +426,7 @@ export function FeaturesGrid() {
               className="px-8 py-4 rounded-full text-sm font-bold tracking-wider uppercase text-bg hover:shadow-accent transition-shadow"
               style={{
                 fontFamily: "'JetBrains Mono', monospace",
-                background: "linear-gradient(135deg, var(--accent), var(--accent-hover, #0d9488))",
+                background: "linear-gradient(135deg, var(--accent), #ff4d4d)",
               }}
               whileHover={{ scale: 1.04 }}
               whileTap={{ scale: 0.97 }}

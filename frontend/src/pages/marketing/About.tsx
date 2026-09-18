@@ -293,7 +293,7 @@ export default function About() {
                 </span>
                 <h2 className="text-3xl sm:text-4xl font-head font-800 text-text mb-6 leading-tight">
                   Security for the{" "}
-                  <span className="gradient-text">modern web</span>
+                  <span className="gradient-text inline-block">modern web</span>
                 </h2>
                 <p className="text-muted leading-relaxed mb-6">
                   Traditional security tools are expensive, complex, and built for
@@ -428,57 +428,6 @@ export default function About() {
           </div>
         </section>
 
-        {/* ═══════════════════════════════════
-          TEAM
-      ════════════════════════════════════ */}
-        {/* ═══════════════════════════════════
-530:           TEAM — Commented out by user request
-531:       ════════════════════════════════════ */}
-532:         {/* 
-533:         <section className="relative py-32 overflow-hidden">
-534:           <div className="max-w-5xl mx-auto px-4">
-535:             <div className="text-center mb-20">
-536:               <AnimatedHeading
-537:                 text="Meet the team"
-538:                 className="text-4xl sm:text-5xl font-head font-800 text-text mb-6"
-539:               />
-540:               <RevealSection delay={0.15}>
-541:                 <p className="text-muted text-lg max-w-xl mx-auto">
-542:                   Security experts and engineers building the future of application security.
-543:                 </p>
-544:               </RevealSection>
-545:             </div>
-546: 
-547:             <motion.div
-548:               className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6"
-549:               initial="hidden"
-550:               whileInView="visible"
-551:               viewport={{ once: true, margin: "-10%" }}
-552:               variants={staggerContainer}
-553:             >
-554:               {team.map((member, i) => (
-555:                 <motion.div
-556:                   key={i}
-557:                   variants={fadeUp}
-558:                   custom={i}
-559:                   whileHover={{ y: -10, scale: 1.03, transition: { duration: 0.25, ease: "easeOut" } }}
-560:                   className="text-center bg-card/60 border border-[rgba(255,255,255,0.06)] rounded-2xl p-8 hover:border-accent/20 transition-colors duration-300"
-561:                   style={{ willChange: "transform" }}
-562:                 >
-563:                   <div className="relative w-16 h-16 mx-auto mb-5">
-564:                     <div className="w-16 h-16 rounded-full bg-gradient-to-br from-accent/30 to-purple-500/20 border border-accent/20 flex items-center justify-center text-2xl font-head font-700 text-accent">
-565:                       {member.name[0]}
-566:                     </div>
-567:                   </div>
-568:                   <h3 className="text-base font-head font-600 text-text mb-1">{member.name}</h3>
-569:                   <p className="text-xs text-accent mb-3">{member.role}</p>
-570:                   <p className="text-xs text-muted leading-relaxed">{member.bio}</p>
-571:                 </motion.div>
-572:               ))}
-573:             </motion.div>
-574:           </div>
-575:         </section>
-576:         */}
 
         {/* ═══════════════════════════════════
           CTA
@@ -508,7 +457,7 @@ export default function About() {
                   >
                     Join thousands of developers
                     <br />
-                    <span className="gradient-text">shipping secure code</span>
+                    <span className="gradient-text inline-block">shipping secure code</span>
                   </motion.h2>
 
                   <motion.p

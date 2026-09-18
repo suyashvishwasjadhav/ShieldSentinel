@@ -182,7 +182,7 @@ function FindFix({ onComplete }: { onComplete?: () => void }) {
               marginBottom: "0.1em",
             }}
           >
-            <CharSpans text="Find &" dataGroup="ff1" style={{ color: "rgba(250,250,250,0.32)" }} />
+            <CharSpans text="Find &" dataGroup="ff1" style={{ color: "var(--text)" }} />
           </div>
 
           {/* [ FIX ] */}

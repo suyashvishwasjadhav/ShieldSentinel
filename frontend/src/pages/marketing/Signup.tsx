@@ -1069,14 +1069,6 @@ export default function Signup() {
         }
         .pulse-ring { animation: pulse-ring 2.5s ease-out infinite; }
 
-        .neon-line {
-          background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb),0.7), transparent);
-          animation: neon-slide 3s ease-in-out infinite;
-        }
-        @keyframes neon-slide {
-          0%, 100% { transform: translateX(-100%); }
-          50% { transform: translateX(100%); }
-        }
 
         .glass-card {
           background: var(--card);
@@ -1159,7 +1151,7 @@ export default function Signup() {
         </div>
       </div>
       {/* ── RIGHT PANEL ── */}
-      <div className="flex-1 flex items-center justify-center px-5 py-8 sm:px-10 relative overflow-y-auto min-h-0">
+      <div className="flex-1 flex items-center justify-center px-5 py-8 sm:px-10 relative overflow-y-auto overflow-x-hidden min-h-0">
         <div className="absolute inset-0 bg-bg" />
         <div className="absolute inset-0 opacity-[0.02]"
           style={{
@@ -1167,7 +1159,6 @@ export default function Signup() {
             backgroundSize: "28px 28px",
           }}
         />
-        <div className="absolute top-0 left-0 right-0 h-px neon-line" />
 
         <div ref={rightPanelRef} className="relative z-10 w-full max-w-[420px]">
 

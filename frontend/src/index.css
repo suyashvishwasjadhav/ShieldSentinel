@@ -52,7 +52,6 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 html {
-  scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -80,8 +79,10 @@ h1, h2, h3, h4, h5, h6 {
 .font-700 { font-weight: 700; }
 
 .gradient-text {
+  display: inline-block;
   background: linear-gradient(135deg, var(--text) 0%, var(--muted) 100%);
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
