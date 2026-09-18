@@ -336,6 +336,7 @@ export function FeaturesGrid() {
         }
         .shimmer-modern {
           display: inline-block;
+          padding-right: 0.04em;
           background: linear-gradient(
             90deg,
             var(--text) 0%,
@@ -353,6 +354,7 @@ export function FeaturesGrid() {
         }
         .shimmer-warfare {
           display: inline-block;
+          padding-right: 0.04em;
           background: linear-gradient(
             90deg,
             var(--accent) 0%,
@@ -384,23 +386,22 @@ export function FeaturesGrid() {
           style={{ background: "radial-gradient(circle, var(--accent), transparent)" }}
         />
 
-        <div className="max-w-7xl mx-auto px-6 md:px-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-10">
           {/* ── Section header ─────────────────────────────────────────── */}
-          <div className="text-center mb-24">
+          <div className="text-center mb-24 flex flex-col items-center justify-center">
             {/* Eyebrow */}
         
 
             <h2
               ref={titleRef}
-              className="text-6xl md:text-9xl font-black tracking-tighter uppercase mb-6"
+              className="text-4xl sm:text-6xl md:text-8xl lg:text-9xl font-black tracking-tighter uppercase mb-6 text-center w-full"
               style={{
                 fontFamily: "'Syne', sans-serif",
-                lineHeight: 0.9,
+                lineHeight: 0.92,
               }}
             >
-              <span className="title-line shimmer-modern">Modern</span>
-              <br />
-              <span className="title-line shimmer-warfare">Warfare.</span>
+              <span className="title-line shimmer-modern block mx-auto">Modern</span>
+              <span className="title-line shimmer-warfare block mx-auto">Warfare.</span>
             </h2>
 
             <div className="animated-divider h-px max-w-xs mx-auto mb-8 bg-gradient-to-r from-transparent via-accent/30 to-transparent" />
