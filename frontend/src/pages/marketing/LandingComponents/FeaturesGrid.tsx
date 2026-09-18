@@ -234,27 +234,23 @@ export function FeaturesGrid() {
         );
       }
 
-      // ── Card corner push-in animation ─────────────────────────────────
-      // Each card starts off-screen bottom-right (translateX +150, translateY +150)
-      // with rotation and sub-scale, then animates to its natural position.
+      // ── Card corner push-in animation ───────────────────────────────────
       const cards = gridRef.current?.querySelectorAll<HTMLElement>(".feature-card");
       if (cards && cards.length > 0) {
-        // Set initial state for ALL cards immediately (no flicker)
         gsap.set(cards, {
-          x: 150,
-          y: 150,
-          rotation: (i) => 5 + (i % 3) * 2,   // 5°, 7°, 9° cycling
-          scale: 0.88,
+          x: 60,
+          y: 40,
+          rotation: (i) => 2 + (i % 3),
+          scale: 0.94,
           opacity: 0,
           transformOrigin: "bottom right",
         });
 
-        // Create a single timeline per scroll trigger so they sequence nicely
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: gridRef.current,
-            start: "top 78%",
-            toggleActions: "play none none reverse",
+            start: "top 92%",
+            toggleActions: "play none none none",
           },
         });
 
@@ -267,12 +263,19 @@ export function FeaturesGrid() {
               rotation: 0,
               scale: 1,
               opacity: 1,
-              duration: 0.8,
+              duration: 0.7,
               ease: "expo.out",
             },
-            i * 0.1
+            i * 0.08
           );
         });
+
+        // Safety: if ScrollTrigger never fires (already in viewport, mobile quirk)
+        // force cards visible after 3s
+        const safetyTimer = setTimeout(() => {
+          gsap.set(cards, { x: 0, y: 0, rotation: 0, scale: 1, opacity: 1 });
+        }, 3000);
+        tl.eventCallback("onStart", () => clearTimeout(safetyTimer));
       }
 
       // ── Horizontal rule decorations ────────────────────────────────────

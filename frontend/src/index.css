@@ -53,8 +53,6 @@
 
 html {
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
-  max-width: 100vw;
 }
 
 body {
@@ -63,12 +61,11 @@ body {
   font-family: "Inter", sans-serif;
   line-height: 1.7;
   overflow-x: hidden;
-  max-width: 100vw;
 }
 
 #root {
-  overflow-x: hidden;
-  max-width: 100vw;
+  overflow: clip;
+  overflow-clip-margin: 0px;
 }
 
 h1, h2, h3, h4, h5, h6 {
