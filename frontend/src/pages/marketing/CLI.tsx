@@ -86,62 +86,6 @@ const DEMO_LINES: { type: "cmd" | "out" | "blank"; text: string; delay?: number 
 
 const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%";
 
-// ─── Canvas matrix rain ───────────────────────────────────────────────────────
-function MatrixCanvas() {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const canvas = ref.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let W = 0, H = 0;
-    let drops: number[] = [];
-    const FS = 14;
-
-    function resize() {
-      if (!canvas) return;
-      W = canvas.width  = window.innerWidth;
-      H = canvas.height = Math.min(window.innerHeight, 900);
-      drops = Array(Math.floor(W / FS)).fill(1);
-    }
-    resize();
-    window.addEventListener("resize", resize, { passive: true });
-
-    let raf = 0, last = 0;
-    let isVisible = true;
-
-    const onScroll = () => {
-      isVisible = window.scrollY < window.innerHeight;
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-
-    const accentColor = "#39ff14";
-
-    function draw(ts: number) {
-      raf = requestAnimationFrame(draw);
-      if (!ctx || !isVisible || ts - last < 80) return;
-      last = ts;
-      ctx.fillStyle = "rgba(0,0,0,0.08)";
-      ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = `${accentColor}25`;
-      ctx.font = `${FS}px monospace`;
-      for (let i = 0; i < drops.length; i++) {
-        ctx.fillText(Math.random() > 0.5 ? "1" : "0", i * FS, drops[i] * FS);
-        if (drops[i] * FS > H && Math.random() > 0.975) drops[i] = 0;
-        drops[i]++;
-      }
-    }
-    raf = requestAnimationFrame(draw);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("resize", resize);
-      window.removeEventListener("scroll", onScroll);
-    };
-  }, []);
-
-  return <canvas ref={ref} style={{ position:"absolute",top:0,left:0,width:"100%",height:"100vh",zIndex:0,opacity:.3,pointerEvents:"none" }} />;
-}
 
 function SplitChars({ text, className = "" }: { text: string; className?: string }) {
   return (
@@ -791,7 +735,6 @@ export default function Products() {
 
         {/* ── HERO ──────────────────────────────────────────────────────────── */}
         <section className="hero" id="hero">
-          <MatrixCanvas />
           <div className="v-line v-l" />
           <div className="v-line v-r" />
 
