@@ -484,9 +484,6 @@ export function LandingNavbar({
       ? "bg-bg/75 backdrop-blur-2xl border-border/60 shadow-[0_1px_48px_rgba(0,0,0,0.4)]"
       : "bg-transparent border-transparent";
 
-  const effectiveHideLogin = hideLogin || location.pathname === "/login";
-  const effectiveHideJoinNow = hideJoinNow || location.pathname === "/signup";
-
   return (
     <motion.nav
       initial="hidden"
@@ -496,16 +493,18 @@ export function LandingNavbar({
         visible: {
           opacity: 1,
           transition: {
-            duration: 0.3,
+            staggerChildren: 0.15,
+            delayChildren: 0.2,
+            staggerDirection: 1,
           },
         },
       }}
       className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-500 border-b ${glass}`}
     >
-      <div className="max-w-7xl mx-auto px-6 flex items-center justify-between flex-nowrap py-2.5 relative">
+      <div className="max-w-7xl mx-auto px-6 flex items-center justify-between flex-nowrap py-2.5">
 
-        {/* ── Logo (Left) ── */}
-        <div className="w-[200px] shrink-0 flex items-center z-10">
+        {/* ── Logo ── */}
+        <div className="shrink-0">
           <Link
             to="/"
             className="block"
@@ -515,44 +514,75 @@ export function LandingNavbar({
           </Link>
         </div>
 
-        {/* ── Desktop Center (Locked to exact center, never moves) ── */}
-        <div className="hidden lg:flex items-center justify-center absolute left-1/2 -translate-x-1/2 z-10 pointer-events-auto">
+        {/* ── Desktop ── */}
+        <motion.div
+          variants={{
+            hidden: { opacity: 0 },
+            visible: {
+              opacity: 1,
+              transition: {
+                staggerChildren: 0.1,
+                staggerDirection: 1,
+              },
+            },
+          }}
+          className="hidden lg:flex items-center gap-8"
+        >
           <SliderNav links={navLinks} currentPath={location.pathname} onNavigate={handleScrollTo} />
-        </div>
 
-        {/* ── Desktop Actions (Right) ── */}
-        <div className="hidden lg:flex items-center justify-end gap-3 z-10 ml-auto w-[240px] shrink-0">
-          <ThemeToggle />
+          <motion.div
+            variants={{
+              hidden: { scaleY: 0, opacity: 0 },
+              visible: { scaleY: 1, opacity: 1 },
+            }}
+            className="h-6 w-px bg-border shrink-0"
+          />
 
-          {isLoggedIn ? (
-            <div className="flex items-center gap-3">
-              <Link to="/dashboard">
-                <PremiumButton>
-                  Dashboard
-                </PremiumButton>
-              </Link>
-              <AuthButton label="Log out" onClick={logout} />
+          <motion.div
+            className="flex items-center gap-3"
+            variants={{
+              hidden: { x: -30, opacity: 0 },
+              visible: {
+                x: 0,
+                opacity: 1,
+                transition: { type: "spring", stiffness: 200, damping: 22 },
+              },
+            }}
+          >
+            <div className="shrink-0 flex items-center">
+              <ThemeToggle />
             </div>
-          ) : (
-            <div className="flex items-center gap-3">
-              {!effectiveHideLogin && (
-                <Link to="/login">
-                  <AuthButton label="Log in" />
-                </Link>
-              )}
-              {!effectiveHideJoinNow && (
-                <Link to="/signup">
-                  <PremiumButton variant="secondary">
-                    Join Now
+
+            {isLoggedIn ? (
+              <div className="w-[220px] shrink-0 flex items-center justify-end gap-3 ml-2">
+                <Link to="/dashboard">
+                  <PremiumButton>
+                    Dashboard
                   </PremiumButton>
                 </Link>
-              )}
-            </div>
-          )}
-        </div>
+                <AuthButton label="Log out" onClick={logout} />
+              </div>
+            ) : (
+              <div className="w-[220px] shrink-0 flex items-center justify-end gap-3 ml-2">
+                {!(hideLogin || location.pathname === "/login") && (
+                  <Link to="/login">
+                    <AuthButton label="Log in" />
+                  </Link>
+                )}
+                {!(hideJoinNow || location.pathname === "/signup") && (
+                  <Link to="/signup">
+                    <PremiumButton variant="secondary">
+                      Join Now
+                    </PremiumButton>
+                  </Link>
+                )}
+              </div>
+            )}
+          </motion.div>
+        </motion.div>
 
         {/* ── Mobile Toggle ── */}
-        <div className="lg:hidden shrink-0 flex items-center gap-3 z-10">
+        <div className="lg:hidden shrink-0 flex items-center gap-3">
           <ThemeToggle />
           <motion.button
             whileTap={{ scale: 0.88 }}
