@@ -187,8 +187,8 @@ export default function Pricing() {
             </h1>
           </div>
           <div className="overflow-hidden mb-8" style={{ perspective: "600px" }}>
-            <h1 className="pricing-hero-line text-5xl sm:text-6xl md:text-7xl font-head font-800 leading-[1.05] tracking-tight">
-              <span className="bg-gradient-to-r from-[#a5b4fc] via-[#6366f1] to-[#8b5cf6] bg-clip-text text-transparent">stage of growth</span>
+            <h1 className="pricing-hero-line text-5xl sm:text-6xl md:text-7xl font-head font-800 text-text leading-[1.05] tracking-tight">
+              stage of growth
             </h1>
           </div>
 
