@@ -67,24 +67,6 @@ const features: Feature[] = [
   },
 ];
 
-// ---------------------------------------------------------------------------
-// splitText helper (inline so no external dependency)
-// ---------------------------------------------------------------------------
-function splitText(text: string) {
-  return text.split("").map((char, i) => (
-    <span
-      key={i}
-      className="char inline-block"
-      style={{
-        whiteSpace: char === " " ? "pre" : "normal",
-        color: "inherit",
-        WebkitTextFillColor: "currentColor",
-      }}
-    >
-      {char}
-    </span>
-  ));
-}
 
 // ---------------------------------------------------------------------------
 // Tilt card wrapper (framer-motion magnetic tilt)
@@ -211,18 +193,17 @@ export function FeaturesGrid() {
     // GSAP ScrollTrigger animations which work well with or without Lenis.
 
     const ctx = gsap.context(() => {
-      // ── Title char reveal ──────────────────────────────────────────────
+      // ── Title line reveal ──────────────────────────────────────────────
       if (titleRef.current) {
-        const chars = titleRef.current.querySelectorAll<HTMLElement>(".char");
+        const lines = titleRef.current.querySelectorAll<HTMLElement>(".title-line");
         gsap.fromTo(
-          chars,
-          { y: 60, opacity: 0, rotateX: -90, transformOrigin: "50% 100%" },
+          lines,
+          { y: 50, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            rotateX: 0,
-            stagger: 0.025,
-            duration: 0.7,
+            stagger: 0.15,
+            duration: 0.8,
             ease: "power4.out",
             scrollTrigger: {
               trigger: titleRef.current,
@@ -343,6 +324,49 @@ export function FeaturesGrid() {
           50%       { transform: translateY(-12px) scale(1.2); opacity: 1; }
         }
         .dot-float { animation: floatDot var(--dur, 3s) ease-in-out infinite; }
+
+        /* Animated moving gradient text (Safari & WebKit compatible) */
+        @keyframes shimmerModern {
+          0%   { background-position: 0% 50%; }
+          100% { background-position: 200% 50%; }
+        }
+        @keyframes shimmerWarfare {
+          0%   { background-position: 0% 50%; }
+          100% { background-position: 200% 50%; }
+        }
+        .shimmer-modern {
+          display: inline-block;
+          background: linear-gradient(
+            90deg,
+            var(--text) 0%,
+            var(--accent) 25%,
+            #ff4444 45%,
+            var(--text) 65%,
+            var(--accent) 85%,
+            var(--text) 100%
+          );
+          background-size: 200% auto;
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+          animation: shimmerModern 6s linear infinite;
+        }
+        .shimmer-warfare {
+          display: inline-block;
+          background: linear-gradient(
+            90deg,
+            var(--accent) 0%,
+            #ff6060 25%,
+            #ff1a1a 50%,
+            #ff8080 75%,
+            var(--accent) 100%
+          );
+          background-size: 200% auto;
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+          animation: shimmerWarfare 5s linear infinite;
+        }
       `}</style>
 
       <section
@@ -372,14 +396,11 @@ export function FeaturesGrid() {
               style={{
                 fontFamily: "'Syne', sans-serif",
                 lineHeight: 0.9,
-                color: "var(--text)",
               }}
             >
-              <span>{splitText("Modern")}</span>
+              <span className="title-line shimmer-modern">Modern</span>
               <br />
-              <span style={{ color: "var(--accent)" }}>
-                {splitText("Warfare.")}
-              </span>
+              <span className="title-line shimmer-warfare">Warfare.</span>
             </h2>
 
             <div className="animated-divider h-px max-w-xs mx-auto mb-8 bg-gradient-to-r from-transparent via-accent/30 to-transparent" />
