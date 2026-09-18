@@ -72,7 +72,15 @@ const features: Feature[] = [
 // ---------------------------------------------------------------------------
 function splitText(text: string) {
   return text.split("").map((char, i) => (
-    <span key={i} className="char inline-block" style={{ whiteSpace: char === " " ? "pre" : "normal" }}>
+    <span
+      key={i}
+      className="char inline-block"
+      style={{
+        whiteSpace: char === " " ? "pre" : "normal",
+        color: "inherit",
+        WebkitTextFillColor: "currentColor",
+      }}
+    >
       {char}
     </span>
   ));
@@ -329,28 +337,6 @@ export function FeaturesGrid() {
           perspective: 1200px;
         }
 
-        /* Animated gradient border on heading */
-        @keyframes borderShimmer {
-          0%   { background-position: 0% 50%; }
-          100% { background-position: 200% 50%; }
-        }
-        .shimmer-text {
-          background: linear-gradient(
-            90deg,
-            var(--text) 0%,
-            var(--accent) 25%,
-            var(--accent-hover, #2dd4bf) 45%,
-            var(--text) 65%,
-            var(--accent) 85%,
-            var(--text) 100%
-          );
-          background-size: 200% auto;
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-          background-clip: text;
-          animation: borderShimmer 6s linear infinite;
-        }
-
         /* Floating particle dots */
         @keyframes floatDot {
           0%, 100% { transform: translateY(0px) scale(1); opacity: 0.6; }
@@ -382,12 +368,18 @@ export function FeaturesGrid() {
 
             <h2
               ref={titleRef}
-              className="shimmer-text text-6xl md:text-9xl font-black tracking-tighter uppercase mb-6"
-              style={{ fontFamily: "'Syne', sans-serif", lineHeight: 0.9 }}
+              className="text-6xl md:text-9xl font-black tracking-tighter uppercase mb-6"
+              style={{
+                fontFamily: "'Syne', sans-serif",
+                lineHeight: 0.9,
+                color: "var(--text)",
+              }}
             >
-              {splitText("Modern")}
+              <span>{splitText("Modern")}</span>
               <br />
-              {splitText("Warfare.")}
+              <span style={{ color: "var(--accent)" }}>
+                {splitText("Warfare.")}
+              </span>
             </h2>
 
             <div className="animated-divider h-px max-w-xs mx-auto mb-8 bg-gradient-to-r from-transparent via-accent/30 to-transparent" />
