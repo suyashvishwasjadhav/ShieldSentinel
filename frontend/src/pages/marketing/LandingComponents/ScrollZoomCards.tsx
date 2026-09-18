@@ -31,7 +31,7 @@ const CARDS: Card[] = [
         subtitle: "Leverages bleeding-edge vulnerability research to identify undocumented exploitation paths.",
         tag: "RESEARCH",
         color: "var(--bg)",
-        accent: "#0d9488",
+        accent: "var(--accent)",
     },
     {
         id: 3,
@@ -39,7 +39,7 @@ const CARDS: Card[] = [
         subtitle: "Maps your entire external attack surface, including hidden subdomains and rogue APIs.",
         tag: "RECON",
         color: "var(--surface)",
-        accent: "#2dd4bf",
+        accent: "var(--accent)",
     },
     {
         id: 4,
@@ -47,7 +47,7 @@ const CARDS: Card[] = [
         subtitle: "Deduplicates findings intelligently. Stop wading through endless false positives.",
         tag: "TRIAGE",
         color: "var(--bg)",
-        accent: "#0d9488",
+        accent: "var(--accent)",
     },
 ];
 

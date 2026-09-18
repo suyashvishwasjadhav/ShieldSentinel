@@ -534,13 +534,17 @@ export default function Products() {
 
       // ── CTA ───────────────────────────────────────────────────────────────
       gsap.from(".cta-title .char", {
-        scrollTrigger: { trigger: ctaRef.current, start: "top 84%", once: true },
+        scrollTrigger: { trigger: ctaRef.current, start: "top 92%", once: true },
         opacity: 0, y: 45, scale: 0.6, stagger: 0.04, duration: 0.7, ease: "back.out(1.7)",
       });
-      gsap.from(".cta-btn", {
-        scrollTrigger: { trigger: ctaRef.current, start: "top 80%", once: true },
-        opacity: 0, scale: 0.5, rotation: -6, duration: 0.6, ease: "back.out(2)", delay: 0.25,
-      });
+      gsap.fromTo(".cta-btn",
+        { opacity: 0, y: 24 },
+        {
+          scrollTrigger: { trigger: ctaRef.current, start: "top 92%", once: true },
+          opacity: 1, y: 0, duration: 0.6, ease: "power2.out", delay: 0.1,
+          clearProps: "all",
+        }
+      );
 
       // ── PARALLAX labels ───────────────────────────────────────────────────
       gsap.utils.toArray<HTMLElement>(".par-label").forEach((el) => {
@@ -720,7 +724,7 @@ export default function Products() {
         }
         .step-card:hover .step-glow-corner{ opacity: .18; }
         .step-num{font-size:4.2rem;font-weight:900;color:var(--accent-glow);position:absolute;top:.7rem;right:1.1rem;line-height:1;pointer-events:none;user-select:none}
-        .step-title{font-size:1rem;font-weight:700;margin-bottom:1rem;letter-spacing:.04em}
+        .step-title{font-size:1rem;font-weight:700;margin-bottom:1rem;letter-spacing:.04em;padding-right:4.5rem}
         .step-terminal{background:var(--surface);border:1px solid var(--border);padding:.7rem 1rem;margin-bottom:.9rem;font-size:.73rem;overflow-x:auto}
         .terminal-line{display:block}
         .prompt{color:var(--accent);margin-right:.3rem}
@@ -732,16 +736,16 @@ export default function Products() {
         /* CMD HORIZ SCROLL */
         .cmd-section{overflow:hidden;padding:0!important;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
         .cmd-header{padding:4.5rem clamp(1.4rem,6vw,6rem) 2.2rem}
-        .cmd-track{display:flex;gap:1.3rem;padding:2.2rem clamp(1.4rem,6vw,6rem);padding-right:38vw;width:max-content}
-        .cmd-card{flex-shrink:0;width:290px;border:1px solid var(--border);padding:1.7rem;background:var(--surface);position:relative;overflow:hidden;transition:border-color .22s,background .22s}
+        .cmd-track{display:flex;gap:1.3rem;padding:2.2rem clamp(1.4rem,6vw,6rem) 4.5rem;padding-right:38vw;width:max-content}
+        .cmd-card{flex-shrink:0;width:380px;border:1px solid var(--border);padding:1.4rem 1.6rem;background:var(--surface);position:relative;overflow:hidden;transition:border-color .22s,background .22s;display:flex;flex-direction:column;justify-content:flex-start}
         .cmd-card:hover{border-color:var(--accent);background:var(--card-hover)}
-        .cmd-card-label{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:1rem;display:flex;align-items:center;gap:.45rem}
+        .cmd-card-top{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-bottom:1.1rem}
+        .cmd-card-label{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:.45rem;margin-bottom:0}
         .cmd-card-label::before{content:'';width:14px;height:1px;background:var(--border)}
-        .cmd-card-code{font-size:.76rem;color:var(--accent);line-height:1.65;word-break:break-all}
+        .cmd-card-code{font-size:.78rem;color:var(--accent);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         .cmd-card-code::before{content:'$ ';color:var(--muted)}
-        .cmd-idx{position:absolute;bottom:1.1rem;right:1.1rem;font-size:2.6rem;font-weight:900;color:var(--accent-glow);line-height:1;pointer-events:none}
-        .scroll-hint{padding:1.4rem clamp(1.4rem,6vw,6rem) 3.5rem;font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:.7rem}
-        .hint-arrow{animation:float 2s ease-in-out infinite}
+        .cmd-idx{font-size:.82rem;font-weight:800;color:var(--accent);opacity:.75;letter-spacing:.08em;font-family:var(--font);border:1px solid var(--border);padding:.18rem .5rem;border-radius:2px;background:var(--card);line-height:1;flex-shrink:0;user-select:none}
+        .cmd-card:hover .cmd-idx{opacity:1;border-color:var(--accent);background:var(--accent-glow)}
 
         /* MODES */
         .modes-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1.3rem}
@@ -775,7 +779,7 @@ export default function Products() {
         .cta-inner{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8rem 2rem;position:relative}
         .cta-title{font-size:clamp(2.4rem,7vw,5.4rem);font-weight:900;line-height:1;color:var(--text);margin-bottom:1.6rem;position:relative;z-index:1}
         .cta-sub{color:var(--muted);font-size:.86rem;margin-bottom:2.6rem;line-height:1.85;max-width:440px;position:relative;z-index:1}
-        .cta-btn{display:inline-block;padding:1.05rem 2.8rem;background:var(--accent);color:#fff;font-family:var(--font);font-size:.82rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;border:none;cursor:pointer;text-decoration:none;transition:all .26s;position:relative;z-index:1}
+        .cta-btn{display:inline-block;padding:1.05rem 2.8rem;background:var(--accent);color:#fff;font-family:var(--font);font-size:.82rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;border:none;cursor:pointer;text-decoration:none;transition:background .26s,color .26s,box-shadow .26s,transform .26s;position:relative;z-index:1}
         .cta-btn:hover{background:var(--text);color:var(--bg);box-shadow:0 0 38px var(--accent-glow);transform:scale(1.05)}
         .warn{margin-top:2rem;font-size:.65rem;color:var(--warning);letter-spacing:.1em;position:relative;z-index:1}
       `}</style>
@@ -890,13 +894,14 @@ export default function Products() {
           <div className="cmd-track">
             {COMMANDS.map((c, i) => (
               <div className="cmd-card" key={c.cmd}>
-                <div className="cmd-card-label">{c.label}</div>
+                <div className="cmd-card-top">
+                  <div className="cmd-card-label">{c.label}</div>
+                  <div className="cmd-idx">{String(i + 1).padStart(2, "0")}</div>
+                </div>
                 <div className="cmd-card-code">{c.cmd}</div>
-                <div className="cmd-idx">{String(i + 1).padStart(2, "0")}</div>
               </div>
             ))}
           </div>
-          <div className="scroll-hint"><span className="hint-arrow">→</span>Scroll to explore all commands</div>
         </section>
 
         <div className="divider" />
